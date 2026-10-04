@@ -173,9 +173,12 @@ const isHero = variant === 'hero';
       };
 
       const setPlaying = (playing: boolean) => {
+        // Paused mid-way reads "Lanjutkan"; "Dengarkan" is only for the start (or after it ended).
+        const resumable = !playing && audio.currentTime > 0 && !audio.ended;
+        const action = playing ? 'Jeda' : resumable ? 'Lanjutkan' : 'Putar';
         this.dataset.state = playing ? 'playing' : 'paused';
-        button.setAttribute('aria-label', `${playing ? 'Jeda' : 'Putar'} ringkasan audio: ${title}`);
-        if (label) label.textContent = playing ? 'Jeda' : 'Dengarkan';
+        button.setAttribute('aria-label', `${action} ringkasan audio: ${title}`);
+        if (label) label.textContent = playing ? 'Jeda' : resumable ? 'Lanjutkan' : 'Dengarkan';
       };
 
       button.addEventListener('click', () => {
