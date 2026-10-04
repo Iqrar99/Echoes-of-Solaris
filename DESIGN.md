@@ -10,6 +10,7 @@ colors:
   buih-50: '#f3eee2'
   buih-200: '#cddbd3'
   buih-400: '#93b8ae'
+  ganggang-300: '#7fd1c1'
   sinyal-300: '#ffb39c'
   sinyal-400: '#ff8a68'
   sinyal-500: '#f2663f'
@@ -187,7 +188,13 @@ A cold, deep teal ground with warm foam text and one hot signal accent.
 - **Foam** (buih-50): headings, entry titles, action links, the solid button fill.
 - **Mist** (buih-200): body and prose text, form labels.
 - **Drift** (buih-400): metadata, descriptions, placeholders, footer copy; at 45% opacity, the unplayed waveform bars;
-  at 60% opacity, link underlines.
+  at 60% opacity, link underlines. Also the h3 sub-headings inside story prose.
+
+### Accent
+
+- **Seagrass** (ganggang-300, #7fd1c1): h2 section headings inside story prose (character pages), so long lore
+  reads in clear sections instead of an unbroken wall of foam. 8.87:1 on laut-900. It is a sea tint, not a signal:
+  it never marks on-air state, actions, focus, links or dividers, so the Signal Reserve Rule still holds.
 
 ### Named Rules
 

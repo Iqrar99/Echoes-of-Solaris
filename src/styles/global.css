@@ -27,6 +27,9 @@
   --color-buih-200: #cddbd3;
   --color-buih-400: #93b8ae;
 
+  /* Seagrass: story headings inside prose only. Never on-air state, actions or focus. */
+  --color-ganggang-300: #7fd1c1;
+
   /* Signal: on-air state, primary action, focus. Never decoration. */
   --color-sinyal-300: #ffb39c;
   --color-sinyal-400: #ff8a68;

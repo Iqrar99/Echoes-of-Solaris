@@ -44,6 +44,11 @@
         "displayName": "Drift",
         "tonalRamp": ["#93b8ae", "#cddbd3", "#f3eee2"]
       },
+      "ganggang-300": {
+        "role": "accent",
+        "displayName": "Seagrass",
+        "tonalRamp": ["#7fd1c1"]
+      },
       "sinyal-300": {
         "role": "primary",
         "displayName": "Signal Glow",
