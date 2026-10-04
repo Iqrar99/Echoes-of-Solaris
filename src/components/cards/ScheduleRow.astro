@@ -1,0 +1,47 @@
+---
+/** One line of the homepage broadcast schedule ("Daftar Siaran"). */
+import AudioSummary from '@/components/audio/AudioSummary.astro';
+import type { ScheduleEntry } from '@/data/schedule';
+import { formatShortDate } from '@/lib/format';
+
+interface Props {
+  entry: ScheduleEntry;
+}
+
+const { entry } = Astro.props;
+---
+
+<li class="schedule-row grid grid-cols-1 gap-x-6 gap-y-3 border-t border-laut-700 py-4 sm:grid-cols-[1fr_auto] sm:items-center lg:grid-cols-1">
+  <div class="min-w-0">
+    <h3 class="flex items-center gap-2 font-sans text-lg leading-snug font-semibold text-buih-50">
+      <span class="row-lamp hidden size-2 shrink-0 rounded-full bg-sinyal-400" aria-hidden="true"></span>
+      <a href={entry.href} class="line-clamp-2 hover:underline">
+        {entry.title}
+      </a>
+    </h3>
+    <p class="mt-1 text-sm text-buih-400">
+      {entry.section}
+      <span aria-hidden="true" class="px-1">
+        ·
+      </span>
+      Baca {entry.readingMinutes} menit
+      <span aria-hidden="true" class="px-1">
+        ·
+      </span>
+      <time datetime={entry.lastUpdated.toISOString().slice(0, 10)}>{formatShortDate(entry.lastUpdated)}</time>
+    </p>
+  </div>
+  <div class="sm:justify-self-end lg:justify-self-start">
+    {entry.audio ? (
+      <AudioSummary src={entry.audio} title={entry.title} seconds={entry.audioSeconds} seed={entry.id} />
+    ) : (
+      <p class="text-sm text-buih-400">Audio menyusul</p>
+    )}
+  </div>
+</li>
+
+<style>
+  .schedule-row:has(eos-audio[data-state='playing']) .row-lamp {
+    display: block;
+  }
+</style>

@@ -22,6 +22,11 @@ const audioSchema = assetSchema.refine((value) => value.endsWith('.m4a'), {
   message: 'audio harus berformat .m4a',
 });
 
+/** Length of the audio summary as shown in schedules, e.g. `12:05` or `1:02:09`. */
+const audioDurationSchema = z
+  .string()
+  .regex(/^(?:\d+:[0-5]\d:[0-5]\d|\d+:[0-5]\d)$/, 'durasi audio harus berformat m:ss atau j:mm:ss');
+
 /**
  * Metadata every content type reuses (spec §13). Content-specific schemas
  * extend this so SEO, search, audio and reactions can treat entries uniformly.
@@ -35,4 +40,5 @@ export const baseContentSchema = z.object({
   portrait: assetSchema.optional(),
   cover: assetSchema.optional(),
   audio: audioSchema.optional(),
+  audioDuration: audioDurationSchema.optional(),
 });

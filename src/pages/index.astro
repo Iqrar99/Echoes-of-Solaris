@@ -1,52 +1,291 @@
 ---
+/**
+ * Homepage "Siaran Malam" (spec §25): the archive presented as a lore
+ * broadcast. The newest entry with an audio summary is on air; everything
+ * else is listed as a schedule. All content stays readable without JavaScript.
+ */
+import AudioSummary from '@/components/audio/AudioSummary.astro';
+import Waveform from '@/components/audio/Waveform.astro';
+import ScheduleRow from '@/components/cards/ScheduleRow.astro';
+import { getSchedule } from '@/data/schedule';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { selectOnAir, sortByLastUpdated, waveformBars } from '@/lib/content/feed';
+import { formatShortDate } from '@/lib/format';
 
-const categories = [
-  {
-    title: 'Karakter',
-    href: '/characters',
-    description: 'Latar belakang dan kisah para Resonator.',
-  },
-  {
-    title: 'Main Story',
-    href: '/main-story',
-    description: 'Alur cerita utama, per Chapter dan Act.',
-  },
-  {
-    title: 'Companion Quest',
-    href: '/companion-quests',
-    description: 'Kisah personal bersama para karakter.',
-  },
-];
+const SCHEDULE_LIMIT = 6;
+
+const { entries, channels, firstAct } = await getSchedule();
+const onAir = selectOnAir(entries);
+const schedule = sortByLastUpdated(entries)
+  .filter((entry) => entry !== onAir)
+  .slice(0, SCHEDULE_LIMIT);
 ---
 
 <BaseLayout>
-  <section class="mx-auto max-w-6xl px-4 pt-16 pb-12 sm:pt-24">
-    <p class="text-sm tracking-[0.2em] text-solaris-400 uppercase">Arsip Lore Wuthering Waves</p>
-    <h1 class="mt-3 max-w-3xl font-serif text-4xl leading-tight text-mist-50 sm:text-5xl">
-      Baca dan dengarkan kisah Solaris-3 dalam Bahasa Indonesia.
-    </h1>
-    <p class="mt-5 max-w-prose text-base leading-relaxed text-mist-400">
-      Ringkasan dan terjemahan tidak resmi untuk latar belakang karakter, Main Story, dan Companion Quest.
-    </p>
+  <section aria-labelledby="judul" class="border-b border-laut-700 bg-laut-800">
+    <div class="mx-auto max-w-6xl px-4 pt-10 pb-10 sm:pt-16 sm:pb-14">
+      <div class="grid gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end">
+        <h1
+          id="judul"
+          class="font-wide max-w-[15ch] text-[clamp(2.25rem,7.5vw,5rem)] leading-[0.95] font-bold tracking-[-0.03em] text-buih-50"
+        >
+          Kisah <span class="whitespace-nowrap">Solaris-3,</span> dibaca atau didengar.
+        </h1>
+        <p class="max-w-[54ch] font-serif text-base leading-relaxed text-buih-200 sm:text-lg lg:text-base">
+          Terjemahan dan ringkasan tidak resmi dari teks bahasa Inggris Wuthering Waves: latar belakang karakter, Main
+          Story, dan Companion Quest. Dengarkan ringkasan audionya, atau baca teks lengkapnya.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-x-12 gap-y-12 border-t border-laut-600 pt-6 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <section aria-labelledby="mengudara">
+          <h2 id="mengudara" class="sr-only">
+            {onAir ? 'Baru Mengudara' : 'Siaran perdana'}
+          </h2>
+          {onAir ? (
+            <article aria-labelledby="mengudara-judul">
+              <h3
+                id="mengudara-judul"
+                class="font-wide text-[clamp(1.75rem,5vw,3rem)] leading-tight font-semibold tracking-[-0.02em] text-buih-50"
+              >
+                <a href={onAir.href} class="hover:underline">
+                  {onAir.title}
+                </a>
+              </h3>
+              <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-buih-400">
+                <span class="inline-flex items-center gap-2 font-semibold text-buih-50">
+                  <span class="on-air-lamp size-2.5 rounded-full bg-sinyal-400" aria-hidden="true" />
+                  Baru mengudara
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{onAir.section}</span>
+                <span aria-hidden="true">·</span>
+                <span>Baca {onAir.readingMinutes} menit</span>
+                <span aria-hidden="true">·</span>
+                <time datetime={onAir.lastUpdated.toISOString().slice(0, 10)}>
+                  {formatShortDate(onAir.lastUpdated)}
+                </time>
+                <span class="ml-1 rounded-full border border-buih-400/60 px-2.5 py-0.5 text-xs font-medium text-buih-200">
+                  Mengandung spoiler
+                </span>
+              </p>
+              {onAir.introduction && (
+                <p class="mt-4 max-w-[60ch] font-serif leading-relaxed text-buih-200">{onAir.introduction}</p>
+              )}
+              <div class="mt-6">
+                {onAir.audio ? (
+                  <AudioSummary
+                    src={onAir.audio}
+                    title={onAir.title}
+                    seconds={onAir.audioSeconds}
+                    seed={onAir.id}
+                    variant="hero"
+                  />
+                ) : (
+                  <div>
+                    <Waveform bars={waveformBars(onAir.id, 64)} class="h-12 w-full opacity-50 sm:hidden" />
+                    <Waveform bars={waveformBars(onAir.id, 120)} class="hidden h-12 w-full opacity-50 sm:block" />
+                    <p class="mt-3 text-sm text-buih-400">Ringkasan audio untuk entri ini menyusul.</p>
+                  </div>
+                )}
+              </div>
+              <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+                <a
+                  href={onAir.href}
+                  class="inline-flex min-h-11 items-center font-semibold text-buih-50 underline decoration-buih-400/60 hover:decoration-buih-50"
+                >
+                  Baca teks lengkap
+                </a>
+                {firstAct && firstAct.id !== onAir.id && (
+                  <a
+                    href={firstAct.href}
+                    class="inline-flex min-h-11 items-center font-semibold text-buih-50 underline decoration-buih-400/60 hover:decoration-buih-50"
+                  >
+                    Baru di sini? Mulai dari {firstAct.section.replace('Main Story · ', '')}
+                  </a>
+                )}
+              </p>
+            </article>
+          ) : (
+            <div>
+              <p class="font-wide text-[clamp(1.5rem,4vw,2.25rem)] leading-tight font-semibold text-buih-50">
+                Siaran perdana sedang disiapkan.
+              </p>
+              <p class="mt-3 max-w-[60ch] font-serif leading-relaxed text-buih-200">
+                Entri pertama akan muncul di sini begitu terbit, lengkap dengan ringkasan audionya. Sementara itu, lihat
+                kanal yang akan mengudara di bawah.
+              </p>
+              <Waveform bars={waveformBars('siaran-perdana', 64)} class="mt-6 h-12 w-full opacity-40 sm:hidden" />
+              <Waveform
+                bars={waveformBars('siaran-perdana', 120)}
+                class="mt-6 hidden h-12 w-full opacity-40 sm:block"
+              />
+              <a
+                href="#kanal"
+                class="mt-6 inline-flex min-h-11 items-center font-semibold text-buih-50 underline decoration-buih-400/60 hover:decoration-buih-50"
+              >
+                Lihat kanal
+              </a>
+            </div>
+          )}
+        </section>
+
+        <section aria-labelledby="daftar-siaran">
+          <h2 id="daftar-siaran" class="font-wide text-xl font-bold tracking-[-0.01em] text-buih-50">
+            Daftar Siaran
+          </h2>
+          {schedule.length > 0 ? (
+            <ul class="mt-3 border-b border-laut-700">
+              {schedule.map((entry) => (
+                <ScheduleRow entry={entry} />
+              ))}
+            </ul>
+          ) : (
+            <p class="mt-3 border-t border-laut-700 pt-4 text-sm text-buih-400">
+              {onAir ? 'Entri lain akan menyusul di sini.' : 'Belum ada entri yang terbit.'}
+            </p>
+          )}
+        </section>
+      </div>
+    </div>
   </section>
 
-  <section aria-labelledby="kategori" class="mx-auto max-w-6xl px-4">
-    <h2 id="kategori" class="font-serif text-2xl text-mist-50">
-      Kategori
-    </h2>
-    <ul class="mt-6 grid gap-4 sm:grid-cols-3">
-      {categories.map((category) => (
-        <li>
+  <div class="mx-auto grid max-w-6xl gap-x-16 gap-y-14 px-4 pt-14 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div class="space-y-14">
+      <section aria-labelledby="lanjutkan" data-continue hidden>
+        <h2 id="lanjutkan" class="font-wide text-2xl font-bold tracking-[-0.01em] text-buih-50">
+          Lanjutkan Membaca
+        </h2>
+        <div class="mt-4 border-t border-laut-700 pt-5">
+          <p class="text-sm text-buih-400" data-continue-section></p>
+          <p class="mt-1 text-lg font-semibold text-buih-50" data-continue-title></p>
+          <div class="mt-3 h-1 rounded-full bg-laut-700" data-continue-bar hidden>
+            <div class="h-full w-(--value) rounded-full bg-buih-200"></div>
+          </div>
+          <p class="mt-2 text-sm text-buih-400 tabular-nums" data-continue-progress hidden></p>
           <a
-            href={category.href}
-            class="block h-full rounded-lg border border-night-700 bg-night-900 p-5 transition-colors hover:border-solaris-500/60"
+            href="/"
+            data-continue-link
+            class="mt-4 inline-flex min-h-11 items-center font-semibold text-buih-50 underline decoration-buih-400/60 hover:decoration-buih-50"
           >
-            <span class="font-serif text-xl text-mist-50">{category.title}</span>
-            <span class="mt-2 block text-sm text-mist-400">{category.description}</span>
+            Lanjutkan membaca
           </a>
-        </li>
-      ))}
-    </ul>
-  </section>
+        </div>
+      </section>
+
+      <section aria-labelledby="kanal">
+        <h2 id="kanal" class="font-wide text-2xl font-bold tracking-[-0.01em] text-buih-50">
+          Kanal
+        </h2>
+        <ul class="mt-4 border-b border-laut-700">
+          {channels.map((channel) => (
+            <li class="border-t border-laut-700">
+              <a href={channel.href} class="group flex items-baseline justify-between gap-4 py-4">
+                <span>
+                  <span class="font-narrow block text-2xl font-semibold text-buih-50 group-hover:underline">
+                    {channel.name}
+                  </span>
+                  <span class="mt-0.5 block text-sm text-buih-400">{channel.description}</span>
+                </span>
+                <span class="shrink-0 text-sm text-buih-400 tabular-nums">
+                  {channel.count > 0 ? `${channel.count} entri` : 'Segera'}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <div class="space-y-14">
+      <section aria-labelledby="cari">
+        <h2 id="cari" class="font-wide text-2xl font-bold tracking-[-0.01em] text-buih-50">
+          Cari
+        </h2>
+        <form action="/search" method="get" role="search" class="mt-4">
+          <label for="cari-q" class="text-sm text-buih-200">
+            Cari karakter, Chapter, atau quest
+          </label>
+          <div class="mt-2 flex gap-2">
+            <input
+              id="cari-q"
+              name="q"
+              type="search"
+              autocomplete="off"
+              class="min-h-11 min-w-0 flex-1 rounded-md border border-laut-600 bg-laut-950 px-3 text-buih-50 placeholder:text-buih-400"
+              placeholder="Contoh: Jiyan"
+            />
+            <button
+              type="submit"
+              class="min-h-11 rounded-md bg-buih-50 px-4 font-semibold text-laut-950 transition-colors hover:bg-buih-200"
+            >
+              Cari
+            </button>
+          </div>
+        </form>
+      </section>
+      <section aria-labelledby="catatan">
+        <h2 id="catatan" class="text-sm font-semibold text-buih-200">
+          Catatan siaran
+        </h2>
+        <p class="mt-2 font-serif text-sm leading-relaxed text-buih-400">
+          Halaman lore di arsip ini mengandung spoiler cerita Wuthering Waves. Teks diterjemahkan dari bahasa Inggris,
+          dan ringkasan audio dibuat dengan Google NotebookLM.
+        </p>
+      </section>
+    </div>
+  </div>
 </BaseLayout>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .on-air-lamp {
+      animation: lamp 2.4s var(--ease-out-expo) infinite alternate;
+    }
+  }
+
+  @keyframes lamp {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-sinyal-400) 60%, transparent);
+    }
+
+    to {
+      box-shadow: 0 0 0 6px transparent;
+    }
+  }
+</style>
+
+<script>
+  import { LAST_VISITED_KEY, parseLastVisited } from '@/lib/progress/last-visited';
+
+  // Continue Reading appears only when this browser has saved progress (spec §23).
+  const section = document.querySelector<HTMLElement>('[data-continue]');
+  let stored: string | null = null;
+  try {
+    stored = localStorage.getItem(LAST_VISITED_KEY);
+  } catch {
+    // Storage can be blocked; the section simply stays hidden.
+  }
+  const lastVisited = parseLastVisited(stored);
+
+  if (section && lastVisited) {
+    const set = (selector: string, text: string) => {
+      const element = section.querySelector<HTMLElement>(selector);
+      if (element) element.textContent = text;
+    };
+    set('[data-continue-section]', lastVisited.section);
+    set('[data-continue-title]', lastVisited.title);
+    section.querySelector<HTMLAnchorElement>('[data-continue-link]')?.setAttribute('href', lastVisited.href);
+    if (lastVisited.progress !== undefined) {
+      const bar = section.querySelector<HTMLElement>('[data-continue-bar]');
+      const label = section.querySelector<HTMLElement>('[data-continue-progress]');
+      bar?.style.setProperty('--value', `${lastVisited.progress}%`);
+      if (bar) bar.hidden = false;
+      if (label) {
+        label.hidden = false;
+        label.textContent = `${lastVisited.progress}% selesai`;
+      }
+    }
+    section.hidden = false;
+  }
+</script>

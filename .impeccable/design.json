@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-04T06:35:20+00:00",
+  "title": "Design System: Echoes of Solaris",
+  "extensions": {
+    "colorMeta": {
+      "laut-950": {
+        "role": "neutral",
+        "displayName": "Abyss",
+        "tonalRamp": ["#021a1c", "#05272a", "#0a3639", "#124b4b", "#1d6560"]
+      },
+      "laut-900": {
+        "role": "neutral",
+        "displayName": "Night Sea",
+        "tonalRamp": ["#021a1c", "#05272a", "#0a3639", "#124b4b", "#1d6560"]
+      },
+      "laut-800": {
+        "role": "neutral",
+        "displayName": "Shallow Night",
+        "tonalRamp": ["#021a1c", "#05272a", "#0a3639", "#124b4b", "#1d6560"]
+      },
+      "laut-700": {
+        "role": "neutral",
+        "displayName": "Hairline Sea",
+        "tonalRamp": ["#021a1c", "#05272a", "#0a3639", "#124b4b", "#1d6560"]
+      },
+      "laut-600": {
+        "role": "neutral",
+        "displayName": "Rule Tide",
+        "tonalRamp": ["#021a1c", "#05272a", "#0a3639", "#124b4b", "#1d6560"]
+      },
+      "buih-50": {
+        "role": "neutral",
+        "displayName": "Foam",
+        "tonalRamp": ["#93b8ae", "#cddbd3", "#f3eee2"]
+      },
+      "buih-200": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "tonalRamp": ["#93b8ae", "#cddbd3", "#f3eee2"]
+      },
+      "buih-400": {
+        "role": "neutral",
+        "displayName": "Drift",
+        "tonalRamp": ["#93b8ae", "#cddbd3", "#f3eee2"]
+      },
+      "sinyal-300": {
+        "role": "primary",
+        "displayName": "Signal Glow",
+        "tonalRamp": ["#f2663f", "#ff8a68", "#ffb39c"]
+      },
+      "sinyal-400": {
+        "role": "primary",
+        "displayName": "Signal Coral",
+        "tonalRamp": ["#f2663f", "#ff8a68", "#ffb39c"]
+      },
+      "sinyal-500": {
+        "role": "primary",
+        "displayName": "Signal Ember",
+        "tonalRamp": ["#f2663f", "#ff8a68", "#ffb39c"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The single page h1, Archivo wide, capped near 15ch."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The on-air entry title."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings in the wide station voice."
+      },
+      "channel": {
+        "displayName": "Channel",
+        "purpose": "Channel names; the only use of the narrow (72%) width."
+      },
+      "entry-title": {
+        "displayName": "Entry title",
+        "purpose": "Schedule row titles, two-line clamp."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Literata prose: intros and reading text at 54ch to 68ch."
+      },
+      "ui": {
+        "displayName": "UI",
+        "purpose": "Button labels and action links."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Meta lines, clocks and counts in tabular numerals."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "The site name in the station header only."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The easing for every animation (--ease-out-expo)."
+      },
+      {
+        "name": "control-transition",
+        "value": "200ms",
+        "purpose": "Colour and transform transitions on play buttons; active press scales to 0.98."
+      },
+      {
+        "name": "waveform-progress",
+        "value": "clip-path 0.25s linear",
+        "purpose": "The played waveform layer following the playhead."
+      },
+      {
+        "name": "waveform-breathe",
+        "value": "scaleY(1) to scaleY(0.72), 1.4s alternate infinite, -97ms stagger per bar",
+        "purpose": "Played bars breathe while audio plays; reduced motion disables it."
+      },
+      {
+        "name": "lamp-pulse",
+        "value": "box-shadow ring 0 to 6px, 2.4s alternate infinite",
+        "purpose": "The on-air lamp pulse; reduced motion disables it."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Hero Play Pill",
+      "kind": "button",
+      "refersTo": "button-play-hero",
+      "description": "The primary listen action of the on-air entry; the only filled signal control.",
+      "html": "<button type=\"button\" class=\"ds-play-pill\" aria-label=\"Putar ringkasan audio\"><span class=\"ds-play-disc\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5Z\" fill=\"currentColor\"/></svg></span><span>Dengarkan</span></button>",
+      "css": ".ds-play-pill { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 24px 8px 8px; border: 0; border-radius: 9999px; background: var(--color-sinyal-400, #ff8a68); color: var(--color-laut-950, #021a1c); font-family: var(--font-sans, 'Archivo Variable', sans-serif); font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 200ms, transform 200ms; } .ds-play-pill:hover { background: var(--color-sinyal-300, #ffb39c); } .ds-play-pill:active { transform: scale(0.98); } .ds-play-pill:focus-visible { outline: 2px solid var(--color-sinyal-400, #ff8a68); outline-offset: 2px; } .ds-play-disc { display: grid; place-items: center; width: 40px; height: 40px; padding: 10px; box-sizing: border-box; border-radius: 9999px; background: var(--color-laut-950, #021a1c); color: var(--color-sinyal-400, #ff8a68); } .ds-play-disc svg { width: 100%; height: 100%; }"
+    },
+    {
+      "name": "Row Play Button",
+      "kind": "button",
+      "refersTo": "button-play-row",
+      "description": "Outline circle play control for schedule rows; fills with signal only while playing.",
+      "html": "<div class=\"ds-row-play-demo\"><button type=\"button\" class=\"ds-play-row\" aria-label=\"Putar ringkasan audio\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5Z\" fill=\"currentColor\"/></svg></button><button type=\"button\" class=\"ds-play-row is-playing\" aria-label=\"Jeda ringkasan audio\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6.5\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\" fill=\"currentColor\"/><rect x=\"13.5\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\" fill=\"currentColor\"/></svg></button></div>",
+      "css": ".ds-row-play-demo { display: flex; gap: 12px; padding: 16px; background: var(--color-laut-900, #05272a); } .ds-play-row { display: grid; place-items: center; width: 44px; height: 44px; padding: 12px; box-sizing: border-box; border: 1px solid var(--color-laut-600, #1d6560); border-radius: 9999px; background: transparent; color: var(--color-buih-50, #f3eee2); cursor: pointer; transition: color 200ms, border-color 200ms; } .ds-play-row svg { width: 100%; height: 100%; } .ds-play-row:hover { border-color: var(--color-sinyal-400, #ff8a68); color: var(--color-sinyal-300, #ffb39c); } .ds-play-row:focus-visible { outline: 2px solid var(--color-sinyal-400, #ff8a68); outline-offset: 2px; } .ds-play-row.is-playing { border-color: var(--color-sinyal-400, #ff8a68); background: var(--color-sinyal-400, #ff8a68); color: var(--color-laut-950, #021a1c); }"
+    },
+    {
+      "name": "Solid Button",
+      "kind": "button",
+      "refersTo": "button-solid",
+      "description": "Foam-filled form submit button, e.g. the search submit.",
+      "html": "<button type=\"submit\" class=\"ds-btn-solid\">Cari</button>",
+      "css": ".ds-btn-solid { min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--color-buih-50, #f3eee2); color: var(--color-laut-950, #021a1c); font-family: var(--font-sans, 'Archivo Variable', sans-serif); font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 150ms; } .ds-btn-solid:hover { background: var(--color-buih-200, #cddbd3); } .ds-btn-solid:focus-visible { outline: 2px solid var(--color-sinyal-400, #ff8a68); outline-offset: 2px; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Labelled search input in an Abyss well with a Rule Tide border.",
+      "html": "<form class=\"ds-search\" role=\"search\"><label for=\"ds-q\" class=\"ds-search-label\">Cari karakter, Chapter, atau quest</label><div class=\"ds-search-row\"><input id=\"ds-q\" type=\"search\" class=\"ds-input\" placeholder=\"Contoh: Jiyan\"><button type=\"submit\" class=\"ds-btn-solid\">Cari</button></div></form>",
+      "css": ".ds-search { padding: 16px; background: var(--color-laut-900, #05272a); font-family: var(--font-sans, 'Archivo Variable', sans-serif); } .ds-search-label { font-size: 0.875rem; color: var(--color-buih-200, #cddbd3); } .ds-search-row { display: flex; gap: 8px; margin-top: 8px; } .ds-input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--color-laut-600, #1d6560); border-radius: 6px; background: var(--color-laut-950, #021a1c); color: var(--color-buih-50, #f3eee2); font: inherit; } .ds-input::placeholder { color: var(--color-buih-400, #93b8ae); } .ds-input:focus-visible { outline: 2px solid var(--color-sinyal-400, #ff8a68); outline-offset: 2px; } .ds-btn-solid { min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--color-buih-50, #f3eee2); color: var(--color-laut-950, #021a1c); font: inherit; font-weight: 600; cursor: pointer; } .ds-btn-solid:hover { background: var(--color-buih-200, #cddbd3); }"
+    },
+    {
+      "name": "Station Header",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Wordmark with tagline and primary navigation; the current page is Foam with a 2px underline.",
+      "html": "<header class=\"ds-header\"><a href=\"#\" class=\"ds-brand\"><span class=\"ds-wordmark\">Echoes of Solaris</span><span class=\"ds-tagline\">Siaran lore Wuthering Waves berbahasa Indonesia · tidak resmi</span></a><nav aria-label=\"Navigasi utama\"><ul class=\"ds-nav\"><li><a href=\"#\" class=\"ds-nav-link\" aria-current=\"page\">Beranda</a></li><li><a href=\"#\" class=\"ds-nav-link\">Karakter</a></li><li><a href=\"#\" class=\"ds-nav-link\">Main Story</a></li><li><a href=\"#\" class=\"ds-nav-link\">Companion Quest</a></li><li><a href=\"#\" class=\"ds-nav-link\">Cari</a></li></ul></nav></header>",
+      "css": ".ds-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 12px 16px; border-bottom: 1px solid var(--color-laut-700, #124b4b); background: var(--color-laut-800, #0a3639); font-family: var(--font-sans, 'Archivo Variable', sans-serif); } .ds-brand { display: inline-flex; flex-direction: column; justify-content: center; min-height: 44px; text-decoration: none; } .ds-wordmark { font-size: 1rem; font-weight: 700; font-stretch: 118%; letter-spacing: 0.06em; line-height: 1.25; text-transform: uppercase; color: var(--color-buih-50, #f3eee2); } .ds-tagline { font-size: 0.75rem; line-height: 1.25; color: var(--color-buih-400, #93b8ae); } .ds-nav { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; } .ds-nav-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; border-radius: 4px; color: var(--color-buih-200, #cddbd3); text-decoration: none; transition: color 150ms; } .ds-nav-link:hover { color: var(--color-buih-50, #f3eee2); } .ds-nav-link:focus-visible { outline: 2px solid var(--color-sinyal-400, #ff8a68); outline-offset: 2px; } .ds-nav-link[aria-current='page'] { color: var(--color-buih-50, #f3eee2); text-decoration: underline 2px var(--color-buih-50, #f3eee2); text-underline-offset: 8px; }"
+    },
+    {
+      "name": "Spoiler Chip",
+      "kind": "chip",
+      "refersTo": "chip-spoiler",
+      "description": "Outline chip at the end of a meta line flagging spoilers.",
+      "html": "<p class=\"ds-meta\"><span>Main Story · Chapter 1</span><span aria-hidden=\"true\">·</span><span>Baca 23 menit</span><span class=\"ds-chip\">Mengandung spoiler</span></p>",
+      "css": ".ds-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; padding: 16px; background: var(--color-laut-800, #0a3639); font-family: var(--font-sans, 'Archivo Variable', sans-serif); font-size: 0.875rem; color: var(--color-buih-400, #93b8ae); } .ds-chip { margin-left: 4px; padding: 2px 10px; border: 1px solid color-mix(in oklab, var(--color-buih-400, #93b8ae) 60%, transparent); border-radius: 9999px; font-size: 0.75rem; font-weight: 500; color: var(--color-buih-200, #cddbd3); }"
+    },
+    {
+      "name": "Schedule Row",
+      "kind": "card",
+      "refersTo": "entry-title",
+      "description": "A hairline-ruled list row: title, meta line, row play button with mini waveform and duration.",
+      "html": "<ul class=\"ds-schedule\"><li class=\"ds-row\"><h3 class=\"ds-row-title\"><a href=\"#\">Jiyan</a></h3><p class=\"ds-row-meta\">Karakter · Baca 1 menit · 2 Okt 2026</p><div class=\"ds-row-audio\"><button type=\"button\" class=\"ds-play-row\" aria-label=\"Putar ringkasan audio: Jiyan\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5Z\" fill=\"currentColor\"/></svg></button><svg class=\"ds-mini-wave\" viewBox=\"0 0 192 40\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><rect x=\"0.8\" y=\"14.4\" width=\"2.4\" height=\"11.2\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"4.8\" y=\"9.8\" width=\"2.4\" height=\"20.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"8.8\" y=\"5.3\" width=\"2.4\" height=\"29.4\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"12.8\" y=\"13.4\" width=\"2.4\" height=\"13.2\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"16.8\" y=\"12.8\" width=\"2.4\" height=\"14.4\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"20.8\" y=\"14.4\" width=\"2.4\" height=\"11.2\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"24.8\" y=\"12.5\" width=\"2.4\" height=\"15.0\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"28.8\" y=\"4.3\" width=\"2.4\" height=\"31.4\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"32.8\" y=\"7.3\" width=\"2.4\" height=\"25.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"36.8\" y=\"14.1\" width=\"2.4\" height=\"11.9\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"40.8\" y=\"10.3\" width=\"2.4\" height=\"19.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"44.8\" y=\"13.5\" width=\"2.4\" height=\"13.0\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"48.8\" y=\"12.6\" width=\"2.4\" height=\"14.8\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"52.8\" y=\"12.3\" width=\"2.4\" height=\"15.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"56.8\" y=\"11.0\" width=\"2.4\" height=\"18.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"60.8\" y=\"5.8\" width=\"2.4\" height=\"28.4\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"64.8\" y=\"10.4\" width=\"2.4\" height=\"19.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"68.8\" y=\"9.7\" width=\"2.4\" height=\"20.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"72.8\" y=\"10.6\" width=\"2.4\" height=\"18.9\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"76.8\" y=\"10.7\" width=\"2.4\" height=\"18.7\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"80.8\" y=\"10.2\" width=\"2.4\" height=\"19.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"84.8\" y=\"14.6\" width=\"2.4\" height=\"10.9\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"88.8\" y=\"8.0\" width=\"2.4\" height=\"23.9\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"92.8\" y=\"6.8\" width=\"2.4\" height=\"26.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"96.8\" y=\"13.3\" width=\"2.4\" height=\"13.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"100.8\" y=\"12.1\" width=\"2.4\" height=\"15.8\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"104.8\" y=\"7.7\" width=\"2.4\" height=\"24.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"108.8\" y=\"4.4\" width=\"2.4\" height=\"31.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"112.8\" y=\"9.9\" width=\"2.4\" height=\"20.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"116.8\" y=\"2.6\" width=\"2.4\" height=\"34.8\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"120.8\" y=\"7.2\" width=\"2.4\" height=\"25.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"124.8\" y=\"5.0\" width=\"2.4\" height=\"30.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"128.8\" y=\"0.2\" width=\"2.4\" height=\"39.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"132.8\" y=\"14.2\" width=\"2.4\" height=\"11.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"136.8\" y=\"12.4\" width=\"2.4\" height=\"15.2\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"140.8\" y=\"10.9\" width=\"2.4\" height=\"18.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"144.8\" y=\"1.4\" width=\"2.4\" height=\"37.2\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"148.8\" y=\"14.3\" width=\"2.4\" height=\"11.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"152.8\" y=\"8.2\" width=\"2.4\" height=\"23.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"156.8\" y=\"0.7\" width=\"2.4\" height=\"38.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"160.8\" y=\"4.6\" width=\"2.4\" height=\"30.7\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"164.8\" y=\"4.9\" width=\"2.4\" height=\"30.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"168.8\" y=\"11.2\" width=\"2.4\" height=\"17.7\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"172.8\" y=\"12.4\" width=\"2.4\" height=\"15.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"176.8\" y=\"10.9\" width=\"2.4\" height=\"18.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"180.8\" y=\"10.8\" width=\"2.4\" height=\"18.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"184.8\" y=\"12.0\" width=\"2.4\" height=\"16.0\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"188.8\" y=\"11.4\" width=\"2.4\" height=\"17.2\" rx=\"1.2\" fill=\"currentColor\"/></svg><span class=\"ds-row-time\">18:42</span></div></li><li class=\"ds-row\"><h3 class=\"ds-row-title\"><a href=\"#\">Companion Quest Jiyan</a></h3><p class=\"ds-row-meta\">Companion Quest · Baca 1 menit · 4 Okt 2026</p><p class=\"ds-row-meta\">Audio menyusul</p></li></ul>",
+      "css": ".ds-schedule { margin: 0; padding: 0 16px; list-style: none; background: var(--color-laut-800, #0a3639); border-bottom: 1px solid var(--color-laut-700, #124b4b); font-family: var(--font-sans, 'Archivo Variable', sans-serif); } .ds-row { padding: 16px 0; border-top: 1px solid var(--color-laut-700, #124b4b); } .ds-row-title { margin: 0; font-size: 1.125rem; line-height: 1.375; font-weight: 600; color: var(--color-buih-50, #f3eee2); } .ds-row-title a { color: inherit; text-decoration: none; } .ds-row-title a:hover { text-decoration: underline; } .ds-row-meta { margin: 4px 0 0; font-size: 0.875rem; color: var(--color-buih-400, #93b8ae); } .ds-row-audio { display: flex; align-items: center; gap: 12px; margin-top: 12px; } .ds-mini-wave { display: block; width: 96px; height: 28px; color: color-mix(in oklab, var(--color-buih-400, #93b8ae) 45%, transparent); } .ds-row-time { font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--color-buih-400, #93b8ae); } .ds-play-row { display: grid; place-items: center; width: 44px; height: 44px; padding: 12px; box-sizing: border-box; border: 1px solid var(--color-laut-600, #1d6560); border-radius: 9999px; background: transparent; color: var(--color-buih-50, #f3eee2); cursor: pointer; transition: color 200ms, border-color 200ms; } .ds-play-row svg { width: 100%; height: 100%; } .ds-play-row:hover { border-color: var(--color-sinyal-400, #ff8a68); color: var(--color-sinyal-300, #ffb39c); } .ds-play-row:focus-visible { outline: 2px solid var(--color-sinyal-400, #ff8a68); outline-offset: 2px; }"
+    },
+    {
+      "name": "Waveform Horizon",
+      "kind": "custom",
+      "refersTo": "button-play-hero",
+      "description": "Signature: the seeded decorative waveform; the played layer is signal colour clipped to the playhead, and played bars breathe while playing.",
+      "html": "<div class=\"ds-wave-demo\"><div class=\"ds-wave\"><svg class=\"ds-wave-base\" viewBox=\"0 0 192 40\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><rect x=\"0.8\" y=\"14.4\" width=\"2.4\" height=\"11.2\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"4.8\" y=\"9.8\" width=\"2.4\" height=\"20.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"8.8\" y=\"5.3\" width=\"2.4\" height=\"29.4\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"12.8\" y=\"13.4\" width=\"2.4\" height=\"13.2\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"16.8\" y=\"12.8\" width=\"2.4\" height=\"14.4\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"20.8\" y=\"14.4\" width=\"2.4\" height=\"11.2\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"24.8\" y=\"12.5\" width=\"2.4\" height=\"15.0\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"28.8\" y=\"4.3\" width=\"2.4\" height=\"31.4\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"32.8\" y=\"7.3\" width=\"2.4\" height=\"25.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"36.8\" y=\"14.1\" width=\"2.4\" height=\"11.9\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"40.8\" y=\"10.3\" width=\"2.4\" height=\"19.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"44.8\" y=\"13.5\" width=\"2.4\" height=\"13.0\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"48.8\" y=\"12.6\" width=\"2.4\" height=\"14.8\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"52.8\" y=\"12.3\" width=\"2.4\" height=\"15.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"56.8\" y=\"11.0\" width=\"2.4\" height=\"18.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"60.8\" y=\"5.8\" width=\"2.4\" height=\"28.4\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"64.8\" y=\"10.4\" width=\"2.4\" height=\"19.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"68.8\" y=\"9.7\" width=\"2.4\" height=\"20.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"72.8\" y=\"10.6\" width=\"2.4\" height=\"18.9\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"76.8\" y=\"10.7\" width=\"2.4\" height=\"18.7\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"80.8\" y=\"10.2\" width=\"2.4\" height=\"19.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"84.8\" y=\"14.6\" width=\"2.4\" height=\"10.9\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"88.8\" y=\"8.0\" width=\"2.4\" height=\"23.9\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"92.8\" y=\"6.8\" width=\"2.4\" height=\"26.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"96.8\" y=\"13.3\" width=\"2.4\" height=\"13.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"100.8\" y=\"12.1\" width=\"2.4\" height=\"15.8\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"104.8\" y=\"7.7\" width=\"2.4\" height=\"24.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"108.8\" y=\"4.4\" width=\"2.4\" height=\"31.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"112.8\" y=\"9.9\" width=\"2.4\" height=\"20.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"116.8\" y=\"2.6\" width=\"2.4\" height=\"34.8\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"120.8\" y=\"7.2\" width=\"2.4\" height=\"25.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"124.8\" y=\"5.0\" width=\"2.4\" height=\"30.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"128.8\" y=\"0.2\" width=\"2.4\" height=\"39.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"132.8\" y=\"14.2\" width=\"2.4\" height=\"11.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"136.8\" y=\"12.4\" width=\"2.4\" height=\"15.2\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"140.8\" y=\"10.9\" width=\"2.4\" height=\"18.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"144.8\" y=\"1.4\" width=\"2.4\" height=\"37.2\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"148.8\" y=\"14.3\" width=\"2.4\" height=\"11.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"152.8\" y=\"8.2\" width=\"2.4\" height=\"23.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"156.8\" y=\"0.7\" width=\"2.4\" height=\"38.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"160.8\" y=\"4.6\" width=\"2.4\" height=\"30.7\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"164.8\" y=\"4.9\" width=\"2.4\" height=\"30.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"168.8\" y=\"11.2\" width=\"2.4\" height=\"17.7\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"172.8\" y=\"12.4\" width=\"2.4\" height=\"15.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"176.8\" y=\"10.9\" width=\"2.4\" height=\"18.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"180.8\" y=\"10.8\" width=\"2.4\" height=\"18.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"184.8\" y=\"12.0\" width=\"2.4\" height=\"16.0\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"188.8\" y=\"11.4\" width=\"2.4\" height=\"17.2\" rx=\"1.2\" fill=\"currentColor\"/></svg><svg class=\"ds-wave-played\" viewBox=\"0 0 192 40\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><rect x=\"0.8\" y=\"14.4\" width=\"2.4\" height=\"11.2\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"4.8\" y=\"9.8\" width=\"2.4\" height=\"20.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"8.8\" y=\"5.3\" width=\"2.4\" height=\"29.4\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"12.8\" y=\"13.4\" width=\"2.4\" height=\"13.2\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"16.8\" y=\"12.8\" width=\"2.4\" height=\"14.4\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"20.8\" y=\"14.4\" width=\"2.4\" height=\"11.2\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"24.8\" y=\"12.5\" width=\"2.4\" height=\"15.0\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"28.8\" y=\"4.3\" width=\"2.4\" height=\"31.4\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"32.8\" y=\"7.3\" width=\"2.4\" height=\"25.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"36.8\" y=\"14.1\" width=\"2.4\" height=\"11.9\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"40.8\" y=\"10.3\" width=\"2.4\" height=\"19.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"44.8\" y=\"13.5\" width=\"2.4\" height=\"13.0\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"48.8\" y=\"12.6\" width=\"2.4\" height=\"14.8\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"52.8\" y=\"12.3\" width=\"2.4\" height=\"15.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"56.8\" y=\"11.0\" width=\"2.4\" height=\"18.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"60.8\" y=\"5.8\" width=\"2.4\" height=\"28.4\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"64.8\" y=\"10.4\" width=\"2.4\" height=\"19.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"68.8\" y=\"9.7\" width=\"2.4\" height=\"20.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"72.8\" y=\"10.6\" width=\"2.4\" height=\"18.9\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"76.8\" y=\"10.7\" width=\"2.4\" height=\"18.7\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"80.8\" y=\"10.2\" width=\"2.4\" height=\"19.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"84.8\" y=\"14.6\" width=\"2.4\" height=\"10.9\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"88.8\" y=\"8.0\" width=\"2.4\" height=\"23.9\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"92.8\" y=\"6.8\" width=\"2.4\" height=\"26.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"96.8\" y=\"13.3\" width=\"2.4\" height=\"13.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"100.8\" y=\"12.1\" width=\"2.4\" height=\"15.8\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"104.8\" y=\"7.7\" width=\"2.4\" height=\"24.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"108.8\" y=\"4.4\" width=\"2.4\" height=\"31.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"112.8\" y=\"9.9\" width=\"2.4\" height=\"20.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"116.8\" y=\"2.6\" width=\"2.4\" height=\"34.8\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"120.8\" y=\"7.2\" width=\"2.4\" height=\"25.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"124.8\" y=\"5.0\" width=\"2.4\" height=\"30.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"128.8\" y=\"0.2\" width=\"2.4\" height=\"39.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"132.8\" y=\"14.2\" width=\"2.4\" height=\"11.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"136.8\" y=\"12.4\" width=\"2.4\" height=\"15.2\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"140.8\" y=\"10.9\" width=\"2.4\" height=\"18.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"144.8\" y=\"1.4\" width=\"2.4\" height=\"37.2\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"148.8\" y=\"14.3\" width=\"2.4\" height=\"11.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"152.8\" y=\"8.2\" width=\"2.4\" height=\"23.5\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"156.8\" y=\"0.7\" width=\"2.4\" height=\"38.6\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"160.8\" y=\"4.6\" width=\"2.4\" height=\"30.7\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"164.8\" y=\"4.9\" width=\"2.4\" height=\"30.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"168.8\" y=\"11.2\" width=\"2.4\" height=\"17.7\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"172.8\" y=\"12.4\" width=\"2.4\" height=\"15.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"176.8\" y=\"10.9\" width=\"2.4\" height=\"18.1\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"180.8\" y=\"10.8\" width=\"2.4\" height=\"18.3\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"184.8\" y=\"12.0\" width=\"2.4\" height=\"16.0\" rx=\"1.2\" fill=\"currentColor\"/><rect x=\"188.8\" y=\"11.4\" width=\"2.4\" height=\"17.2\" rx=\"1.2\" fill=\"currentColor\"/></svg></div><p class=\"ds-wave-clock\">0:38 / 1:35</p></div>",
+      "css": ".ds-wave-demo { padding: 16px; background: var(--color-laut-800, #0a3639); } .ds-wave { position: relative; height: 64px; border-radius: 2px; } .ds-wave svg { display: block; width: 100%; height: 100%; } .ds-wave-base { color: color-mix(in oklab, var(--color-buih-400, #93b8ae) 45%, transparent); } .ds-wave-played { position: absolute; inset: 0; color: var(--color-sinyal-400, #ff8a68); clip-path: inset(0 60% 0 0); transition: clip-path 0.25s linear; } .ds-wave:hover .ds-wave-played { clip-path: inset(0 30% 0 0); } @media (prefers-reduced-motion: no-preference) { .ds-wave-played rect { transform-box: fill-box; transform-origin: center; animation: ds-breathe 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite alternate; } .ds-wave-played rect:nth-child(odd) { animation-delay: -0.4s; } } @keyframes ds-breathe { from { transform: scaleY(1); } to { transform: scaleY(0.72); } } .ds-wave-clock { margin: 8px 0 0; font-family: var(--font-sans, 'Archivo Variable', sans-serif); font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--color-buih-400, #93b8ae); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Siaran Malam",
+    "overview": "The site is a late-night lore broadcast. A deep night-sea field carries every page, foam-white text reads on it, and a single warm signal colour marks what is on air. The newest entry with an audio summary is presented as the current broadcast with a playable waveform; everything else is a schedule: rows separated by hairline rules, never a grid of equal cards.\n\nDensity is calm and editorial. Headings speak in a wide, heavy station voice; prose is set in a reading serif at a comfortable measure; metadata is small, tinted and tabular. Depth comes from two sea tones (a lighter band for the station header and the on-air block, a darker field for the rest), not from shadows. The one graphic is a decorative per-entry waveform, seeded from the entry id so each entry has its own horizon, which doubles as the seek bar of the audio player.\n\nReading comes first: every effect is optional, every animation stops under reduced motion, and the page is fully readable with JavaScript disabled (the native `<audio>` control stands in for the waveform player).",
+    "keyCharacteristics": [
+      "Night-sea teal field, foam-tinted text, no neutral greys.",
+      "One signal colour, reserved for on-air state, the primary play action and focus.",
+      "Archivo at two widths (wide for the station voice, narrow for channel names); Literata for prose.",
+      "Hairline rules instead of cards; flat surfaces, no shadows.",
+      "A seeded decorative waveform as the signature graphic and the seek surface."
+    ],
+    "rules": [
+      {
+        "name": "The Signal Reserve Rule",
+        "body": "Sinyal means \"on air\", \"press here to listen\" or \"you are here (focus)\". It never decorates: no signal headings, dividers, underlines, backgrounds or illustrations. If a screen shows signal colour where nothing is playing, focusable or the primary listen action, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Foam Not Grey Rule",
+        "body": "Every text colour is a buih tint drawn from the sea. Do not introduce neutral greys (`slate`, `zinc`, `gray`) for text or rules.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Widths Rule",
+        "body": "Width carries role: wide (118%) is the station speaking (h1, section and entry headings, wordmark), narrow (72%) names a channel, normal width is UI and metadata. Literata is for prose only, never for controls or headings.",
+        "section": "typography"
+      },
+      {
+        "name": "The Wordmark Is The Only Caps Rule",
+        "body": "Uppercase tracked type belongs to the wordmark. Sections and statuses are named in sentence case at their own heading level, not with small uppercase labels above the title.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Group content with rules and tonal bands, never with cards, raised panels or drop shadows. Use laut-700 for row dividers and laut-600 where a rule must hold more weight (the hero divider, input and button borders).",
+        "section": "elevation"
+      },
+      {
+        "name": "The One On Air Rule",
+        "body": "Only one summary plays at a time: starting any player pauses every other one on the page.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do keep signal colour (sinyal-400, hover sinyal-300) for on-air state, the primary listen action and focus only.",
+      "Do separate listed content with 1px laut-700 rules and tonal bands.",
+      "Do set headings in Archivo wide (118%), channel names in Archivo narrow (72%), and prose in Literata at 54ch to 68ch.",
+      "Do give every control and link a 44px minimum target and rely on the global 2px signal focus outline (offset 2px).",
+      "Do use tabular numerals for times, durations, counts and percentages.",
+      "Do gate every animation behind `prefers-reduced-motion: no-preference`, with `--ease-out-expo` as the easing.",
+      "Do keep pages readable without JavaScript; enhance native elements (the `<audio>` control) rather than replace them.",
+      "Do keep UI copy, labels and `aria-label`s in formal Indonesian, and keep the unofficial attribution in the footer."
+    ],
+    "donts": [
+      "Don't use sinyal for decoration: not for link underlines, headings, rules, backgrounds or illustration.",
+      "Don't introduce neutral greys; tint text and rules from the buih and laut ramps.",
+      "Don't present listings as grids of equal cards, and don't add drop shadows or raised panels.",
+      "Don't add small uppercase labels above titles; name a section with its own heading and put status in the meta line.",
+      "Don't use Literata for controls, navigation or headings, or Archivo for long-form prose.",
+      "Don't offer an audio download control or let more than one summary play at once."
+    ]
+  }
+}

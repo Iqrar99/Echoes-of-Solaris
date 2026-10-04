@@ -23,3 +23,4 @@ npm-debug.log*
 
 # impeccable local overrides
 .impeccable/config.local.json
+.impeccable/review/

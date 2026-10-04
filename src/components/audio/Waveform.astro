@@ -1,0 +1,53 @@
+---
+/**
+ * Decorative waveform (the audio is not analysed). Two identical layers sit on
+ * top of each other; the signal layer is clipped to `--progress` so playback
+ * paints the bars it has passed.
+ */
+interface Props {
+  bars: number[];
+  class?: string | undefined;
+}
+
+const { bars, class: className } = Astro.props;
+const step = 4;
+const height = 40;
+const width = bars.length * step;
+const shapes = bars.map((bar, index) => {
+  const barHeight = Math.max(2, bar * height);
+  return { x: index * step + 0.8, y: (height - barHeight) / 2, height: barHeight };
+});
+---
+
+<div class:list={['waveform relative', className]} aria-hidden="true">
+  {['base', 'played'].map((layer) => (
+    <svg
+      class:list={[
+        'block h-full w-full',
+        layer === 'base' ? 'text-buih-400/45' : 'waveform-played absolute inset-0 text-sinyal-400',
+      ]}
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="none"
+      focusable="false"
+    >
+      {shapes.map((shape, index) => (
+        <rect
+          x={shape.x}
+          y={shape.y}
+          width="2.4"
+          height={shape.height}
+          rx="1.2"
+          fill="currentColor"
+          style={`--i:${index}`}
+        />
+      ))}
+    </svg>
+  ))}
+</div>
+
+<style>
+  .waveform-played {
+    clip-path: inset(0 calc(100% - var(--progress, 0%)) 0 0);
+    transition: clip-path 0.25s linear;
+  }
+</style>
