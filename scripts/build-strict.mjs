@@ -5,8 +5,12 @@
  * make them fatal (spec §48, §58).
  */
 import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-const child = spawn('npx', ['astro', 'build'], {
+// Run Astro's CLI with the current Node binary instead of `npx`, which needs a
+// shell on Windows (`npx.cmd`) and fails there with `spawn npx ENOENT`.
+const astro = fileURLToPath(new URL('../node_modules/astro/bin/astro.mjs', import.meta.url));
+const child = spawn(process.execPath, [astro, 'build'], {
   stdio: ['inherit', 'pipe', 'pipe'],
 });
 const errors = [];

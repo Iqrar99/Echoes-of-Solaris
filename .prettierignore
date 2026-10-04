@@ -7,3 +7,7 @@ LICENSE
 # vendored Impeccable skill (pbakaus/impeccable)
 .claude/skills/impeccable/
 .claude/agents/impeccable-*.md
+
+# local-only folders (agent worktrees, Impeccable live state)
+.claude/worktrees/
+.impeccable/
