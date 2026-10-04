@@ -1,0 +1,216 @@
+---
+/**
+ * Character page (spec §10): portrait, introduction, audio summary, backstory,
+ * related characters and the stories that feature the character. Links come
+ * from validated slugs (spec §50). Everything renders without JavaScript.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+
+import AudioSummary from '@/components/audio/AudioSummary.astro';
+import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
+import { getSchedule } from '@/data/schedule';
+import { site } from '@/data/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { parseDuration, readingMinutes } from '@/lib/content/feed';
+import { featuresCharacter, linkableCharacters } from '@/lib/content/related';
+import { includeDrafts, isVisible } from '@/lib/content/status';
+import { formatShortDate } from '@/lib/format';
+import { LAST_VISITED_KEY } from '@/lib/progress/last-visited';
+
+export const getStaticPaths = (async () => {
+  const characters = await getCollection('characters', (entry) => isVisible(entry.data.status, includeDrafts));
+  return characters.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+
+const [{ entries }, characters, acts, quests] = await Promise.all([
+  getSchedule(),
+  getCollection('characters'),
+  getCollection('mainStoryActs'),
+  getCollection('companionQuests'),
+]);
+
+// The schedule only holds visible entries, so looking stories up there drops drafts and Acts of hidden chapters.
+const scheduled = new Map(entries.map((item) => [item.id, item]));
+const visibleCharacters = new Set(
+  entries.filter((item) => item.channel === 'characters').map((item) => item.id.replace('characters/', '')),
+);
+const names = new Map(characters.map((character) => [character.id, character.data.name]));
+
+const relatedCharacters = linkableCharacters(
+  data.relatedCharacters.map((ref) => ref.id),
+  entry.id,
+  visibleCharacters,
+).map((slug) => ({ slug, name: names.get(slug) ?? slug }));
+
+const storiesFrom = (prefix: string, items: { id: string; character?: string | undefined; related: string[] }[]) =>
+  items
+    .filter((item) => featuresCharacter({ character: item.character, relatedCharacters: item.related }, entry.id))
+    .map((item) => scheduled.get(`${prefix}/${item.id}`))
+    .filter((item) => item !== undefined);
+
+const mainStory = storiesFrom(
+  'main-story',
+  acts.map((act) => ({ id: act.id, related: act.data.relatedCharacters.map((ref) => ref.id) })),
+);
+const companionQuests = storiesFrom(
+  'companion-quests',
+  quests.map((quest) => ({
+    id: quest.id,
+    character: quest.data.character?.id,
+    related: quest.data.relatedCharacters.map((ref) => ref.id),
+  })),
+);
+
+const image = data.portrait ?? data.cover;
+const audioSeconds = data.audioDuration === undefined ? undefined : parseDuration(data.audioDuration);
+const minutes = readingMinutes(entry.body ?? '');
+const updated = data.lastUpdated.toISOString().slice(0, 10);
+const href = `/characters/${entry.id}`;
+---
+
+<BaseLayout title={data.name} description={data.introduction} image={image}>
+  <article aria-labelledby="judul">
+    <header class="border-b border-laut-700 bg-laut-800">
+      <div
+        class:list={[
+          'mx-auto grid max-w-6xl gap-x-12 gap-y-8 px-4 py-10 sm:py-16',
+          image && 'lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end',
+        ]}
+      >
+        <div>
+          <nav aria-label="Remah roti" class="text-sm text-buih-400">
+            <a href="/characters" class="hover:text-buih-50 hover:underline">
+              Karakter
+            </a>
+          </nav>
+          <h1
+            id="judul"
+            class="font-wide mt-3 text-[clamp(2.25rem,7.5vw,5rem)] leading-[0.95] font-bold tracking-[-0.03em] text-buih-50"
+          >
+            {data.name}
+          </h1>
+          <p class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-buih-400">
+            <span>Baca {minutes} menit</span>
+            <span aria-hidden="true">·</span>
+            <span>
+              Diperbarui <time datetime={updated}>{formatShortDate(data.lastUpdated)}</time>
+            </span>
+            <span class="ml-1">
+              <SpoilerBadge />
+            </span>
+            {data.status === 'draft' && (
+              <span class="rounded-full border border-buih-400 px-2.5 py-0.5 text-xs font-bold text-buih-200">
+                Draf
+              </span>
+            )}
+          </p>
+          <p class="mt-5 max-w-[60ch] font-serif text-lg leading-relaxed text-buih-200">{data.introduction}</p>
+          <div class="mt-8 max-w-2xl">
+            {data.audio ? (
+              <AudioSummary
+                src={data.audio}
+                title={data.name}
+                seconds={audioSeconds}
+                seed={`characters/${entry.id}`}
+                variant="hero"
+              />
+            ) : (
+              <p class="text-sm text-buih-400">Ringkasan audio untuk karakter ini menyusul.</p>
+            )}
+          </div>
+        </div>
+        {image && (
+          <div class="aspect-[4/5] max-w-sm overflow-hidden border-t border-laut-600 lg:-mb-16 lg:max-w-none">
+            <img
+              src={image}
+              alt={`Potret ${data.name}`}
+              width="704"
+              height="880"
+              loading="eager"
+              decoding="async"
+              class="h-full w-full object-cover"
+            />
+          </div>
+        )}
+      </div>
+    </header>
+
+    <div class="mx-auto grid max-w-6xl gap-x-16 gap-y-14 px-4 pt-14 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <section aria-labelledby="latar-belakang">
+        <h2 id="latar-belakang" class="font-wide text-2xl font-bold tracking-[-0.01em] text-buih-50">
+          Latar Belakang
+        </h2>
+        <div class="prose mt-6 max-w-prose font-serif prose-invert prose-headings:font-sans prose-headings:text-buih-50 prose-a:text-buih-50 prose-strong:text-buih-50 prose-code:before:content-none prose-code:after:content-none [--tw-prose-invert-body:var(--color-buih-200)]">
+          <Content />
+        </div>
+      </section>
+
+      <aside aria-label="Konten terkait" class="space-y-10">
+        <section aria-labelledby="karakter-terkait">
+          <h2 id="karakter-terkait" class="text-sm font-semibold text-buih-200">
+            Karakter terkait
+          </h2>
+          {relatedCharacters.length > 0 ? (
+            <ul class="mt-2 border-b border-laut-700">
+              {relatedCharacters.map((related) => (
+                <li class="border-t border-laut-700">
+                  <a
+                    href={`/characters/${related.slug}`}
+                    class="flex min-h-11 items-center py-2 font-semibold text-buih-50 hover:underline"
+                  >
+                    {related.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="mt-2 text-sm text-buih-400">Belum ada.</p>
+          )}
+        </section>
+
+        {[
+          { id: 'main-story', title: 'Main Story', items: mainStory },
+          { id: 'companion-quest', title: 'Companion Quest', items: companionQuests },
+        ].map((group) => (
+          <section aria-labelledby={`terkait-${group.id}`}>
+            <h2 id={`terkait-${group.id}`} class="text-sm font-semibold text-buih-200">
+              {group.title}
+            </h2>
+            {group.items.length > 0 ? (
+              <ul class="mt-2 border-b border-laut-700">
+                {group.items.map((story) => (
+                  <li class="border-t border-laut-700 py-2">
+                    <a href={story.href} class="font-semibold text-buih-50 hover:underline">
+                      {story.title}
+                    </a>
+                    <p class="text-sm text-buih-400">{story.section}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="mt-2 text-sm text-buih-400">Belum ada.</p>
+            )}
+          </section>
+        ))}
+
+        <p class="border-t border-laut-700 pt-4 font-serif text-sm leading-relaxed text-buih-400">
+          Teks ini terjemahan dan ringkasan tidak resmi dari {site.name}, bukan terjemahan resmi Wuthering Waves.
+        </p>
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
+
+<script is:inline define:vars={{ record: { href, title: data.name, section: 'Karakter' }, key: LAST_VISITED_KEY }}>
+  // Remember this page for the homepage Continue Reading section (spec §21, §23).
+  try {
+    localStorage.setItem(key, JSON.stringify(record));
+  } catch {
+    // Storage can be unavailable (private mode, blocked site data); the page works without it.
+  }
+</script>
