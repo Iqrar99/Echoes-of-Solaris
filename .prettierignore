@@ -3,3 +3,7 @@ dist/
 node_modules/
 package-lock.json
 LICENSE
+
+# vendored Impeccable skill (pbakaus/impeccable)
+.claude/skills/impeccable/
+.claude/agents/impeccable-*.md

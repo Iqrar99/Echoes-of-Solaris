@@ -20,3 +20,6 @@ npm-debug.log*
 # editors / OS
 .DS_Store
 .idea/
+
+# impeccable local overrides
+.impeccable/config.local.json
