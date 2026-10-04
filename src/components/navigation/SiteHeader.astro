@@ -32,5 +32,132 @@ const isCurrent = (href: string) => (href === '/' ? currentPath === '/' : curren
         ))}
       </ul>
     </nav>
+    <form action="/search" method="get" role="search" class="relative w-full sm:w-64" data-header-search>
+      <label for="header-q" class="sr-only">
+        Cari karakter, Chapter, atau quest
+      </label>
+      <input
+        id="header-q"
+        name="q"
+        type="search"
+        autocomplete="off"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-controls="header-q-list"
+        placeholder="Cari lore…"
+        class="min-h-11 w-full rounded-md border border-laut-600 bg-laut-950 px-3 text-sm text-buih-50 placeholder:text-buih-400"
+      />
+      <ul
+        id="header-q-list"
+        role="listbox"
+        aria-label="Saran pencarian"
+        hidden
+        class="absolute inset-x-0 top-full z-40 mt-1 overflow-hidden rounded-md border border-laut-600 bg-laut-950 text-sm"
+      ></ul>
+    </form>
   </div>
 </header>
+
+<script>
+  import { searchItems, type SearchItem } from '@/lib/search';
+
+  // Header autocomplete (combobox pattern). Without JavaScript the form still submits to /search.
+  const SUGGESTION_LIMIT = 6;
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-header-search]')) {
+    const input = form.querySelector<HTMLInputElement>('input');
+    const list = form.querySelector<HTMLUListElement>('[role="listbox"]');
+    if (!input || !list) continue;
+
+    let index: Promise<SearchItem[]> | undefined;
+    let options: { href: string; el: HTMLLIElement }[] = [];
+    let active = -1;
+
+    const load = () =>
+      (index ??= fetch('/search-index.json')
+        .then((response) => (response.ok ? (response.json() as Promise<SearchItem[]>) : []))
+        .catch(() => []));
+
+    const close = () => {
+      list.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+      active = -1;
+    };
+
+    const highlight = (next: number) => {
+      options[active]?.el.setAttribute('aria-selected', 'false');
+      active = next;
+      const option = options[active];
+      if (option) {
+        option.el.setAttribute('aria-selected', 'true');
+        input.setAttribute('aria-activedescendant', option.el.id);
+      } else {
+        input.removeAttribute('aria-activedescendant');
+      }
+    };
+
+    const option = (id: string, href: string, title: string, meta?: string) => {
+      const el = document.createElement('li');
+      el.id = id;
+      el.setAttribute('role', 'option');
+      el.setAttribute('aria-selected', 'false');
+      el.className =
+        'flex min-h-11 cursor-pointer flex-col justify-center border-t border-laut-700 px-3 py-2 first:border-t-0 aria-selected:bg-laut-800';
+      const name = document.createElement('span');
+      name.className = 'font-semibold text-buih-50';
+      name.textContent = title;
+      el.append(name);
+      if (meta) {
+        const section = document.createElement('span');
+        section.className = 'text-xs text-buih-400';
+        section.textContent = meta;
+        el.append(section);
+      }
+      // pointerdown fires before the input blurs, so the click is not lost.
+      el.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        location.href = href;
+      });
+      return { href, el };
+    };
+
+    const render = async () => {
+      const query = input.value.trim();
+      if (query === '') return close();
+      const hits = searchItems(await load(), query, SUGGESTION_LIMIT);
+      if (input.value.trim() !== query) return; // a newer keystroke already rendered
+      const all = `/search?q=${encodeURIComponent(query)}`;
+      options = [
+        ...hits.map((hit, i) => option(`header-q-${i}`, hit.href, hit.title, hit.section)),
+        option('header-q-all', all, hits.length === 0 ? `Tidak ada saran. Cari “${query}”` : 'Lihat semua hasil'),
+      ];
+      list.replaceChildren(...options.map((entry) => entry.el));
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      active = -1;
+      input.removeAttribute('aria-activedescendant');
+    };
+
+    input.addEventListener('focus', () => void load());
+    input.addEventListener('input', () => void render());
+    input.addEventListener('blur', close);
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') return close();
+      if (list.hidden || options.length === 0) return;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        const n = options.length;
+        highlight(active === -1 ? (step === 1 ? 0 : n - 1) : (active + step + n) % n);
+      } else if (event.key === 'Enter') {
+        const chosen = options[active];
+        if (chosen) {
+          event.preventDefault();
+          location.href = chosen.href;
+        }
+      }
+    });
+  }
+</script>

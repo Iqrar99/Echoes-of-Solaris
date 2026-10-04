@@ -119,9 +119,9 @@ components:
     padding: '0 12px'
     height: '44px'
   chip-spoiler:
-    textColor: '{colors.buih-200}'
+    textColor: '{colors.sinyal-300}'
     rounded: '{rounded.full}'
-    padding: '2px 10px'
+    padding: '2px 10px 2px 7px'
   nav-link:
     textColor: '{colors.buih-200}'
     typography: '{typography.label}'
@@ -173,7 +173,7 @@ A cold, deep teal ground with warm foam text and one hot signal accent.
 - **Signal Coral** (sinyal-400): the on-air colour. Fills the hero play pill, the on-air lamp, the played portion of
   the waveform, a playing row's play button, the focus outline, text selection and the caret.
 - **Signal Glow** (sinyal-300): the hover state of signal controls (hero pill hover, row play-button hover text) and
-  the audio error message.
+  the audio error message, and the spoiler chip text.
 - **Signal Ember** (sinyal-500): the deep end of the signal ramp; defined but not yet used on shipped surfaces.
 
 ### Neutral
@@ -185,15 +185,17 @@ A cold, deep teal ground with warm foam text and one hot signal accent.
 - **Hairline Sea** (laut-700): every rule and divider; the track of progress bars.
 - **Rule Tide** (laut-600): the stronger rule under the hero heading, input and row-button borders, the scrollbar thumb.
 - **Foam** (buih-50): headings, entry titles, action links, the solid button fill.
-- **Mist** (buih-200): body and prose text, form labels, the spoiler chip text.
+- **Mist** (buih-200): body and prose text, form labels.
 - **Drift** (buih-400): metadata, descriptions, placeholders, footer copy; at 45% opacity, the unplayed waveform bars;
-  at 60% opacity, link underlines and the spoiler chip border.
+  at 60% opacity, link underlines.
 
 ### Named Rules
 
 **The Signal Reserve Rule.** Sinyal means "on air", "press here to listen" or "you are here (focus)". It never
 decorates: no signal headings, dividers, underlines, backgrounds or illustrations. If a screen shows signal colour
-where nothing is playing, focusable or the primary listen action, it is wrong.
+where nothing is playing, focusable or the primary listen action, it is wrong. One exception, chosen by the
+maintainer: the spoiler chip is outlined in signal so the warning is noticed before reading. It stays an outline, never
+a fill, so it does not compete with the on-air lamp beside it.
 
 **The Foam Not Grey Rule.** Every text colour is a buih tint drawn from the sea. Do not introduce neutral greys
 (`slate`, `zinc`, `gray`) for text or rules.
@@ -210,7 +212,8 @@ names, against a warm, bookish serif for anything meant to be read at length.
 ### Hierarchy
 
 - **Display** (700, wide, clamp(2.25rem, 7.5vw, 5rem), line-height 0.95, tracking -0.03em): the page's single h1,
-  capped near 15ch.
+  capped near 15ch. On the homepage each word rises once from behind its own baseline on load (750ms,
+  `--ease-out-expo`, 80ms stagger, transform only); reduced motion gets a 400ms fade instead.
 - **Headline** (600, wide, clamp(1.75rem, 5vw, 3rem), line-height 1.25, tracking -0.02em): the on-air entry title.
 - **Title** (700, wide, 1.5rem, tracking -0.01em): section headings ("Kanal", "Cari", "Lanjutkan Membaca"); the
   schedule heading uses the same voice at 1.25rem.
@@ -277,8 +280,9 @@ rounded capsules (2.4 units wide, 1.2 radius) on a 4-unit step, stretched to fil
 
 ### Chips
 
-- **Spoiler chip:** outline only, a Drift border at 60%, Mist text at 0.75rem medium weight, fully rounded, sitting at
-  the end of the meta line ("Mengandung spoiler").
+- **Spoiler chip:** outline only, a 1px Signal Coral border, Signal Glow text at 0.75rem bold, a 14px warning-triangle
+  glyph before the text, fully rounded, sitting at the end of the meta line ("Mengandung spoiler"). The one
+  sanctioned non-audio use of signal (see The Signal Reserve Rule).
 
 ### Inputs / Fields
 
@@ -289,7 +293,11 @@ rounded capsules (2.4 units wide, 1.2 radius) on a 4-unit step, stretched to fil
 ### Navigation
 
 - **Station header:** the wordmark with a one-line Drift tagline ("Siaran lore Wuthering Waves berbahasa Indonesia ·
-  tidak resmi") on the left, primary navigation on the right; it wraps under the wordmark on narrow screens.
+  tidak resmi") on the left, primary navigation and then the search field on the right; both wrap under the wordmark
+  on narrow screens, the search field at full width.
+- **Header search:** a search field (16rem from `sm`) with autocomplete, following the ARIA combobox pattern. Up to six
+  suggestions (Foam title, Drift section) plus "Lihat semua hasil", in an Abyss list with hairline rows; the
+  highlighted row takes Shallow Night. Without JavaScript it submits to `/search`, which lists the whole archive.
 - **Links:** 0.875rem Mist, 44px tall; hover goes to Foam. The current page is Foam with a 2px Foam underline offset
   8px below the text (`aria-current="page"`).
 
@@ -333,7 +341,7 @@ expo ease-out). The state is named in the meta line next to the lamp, not as a l
 
 ### Do:
 
-- **Do** keep signal colour (sinyal-400, hover sinyal-300) for on-air state, the primary listen action and focus only.
+- **Do** keep signal colour (sinyal-400, hover sinyal-300) for on-air state, the primary listen action, focus and the outlined spoiler chip only.
 - **Do** separate listed content with 1px laut-700 rules and tonal bands.
 - **Do** set headings in Archivo wide (118%), channel names in Archivo narrow (72%), and prose in Literata at 54ch to
   68ch.

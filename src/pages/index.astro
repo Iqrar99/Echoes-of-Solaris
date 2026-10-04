@@ -29,12 +29,25 @@ const schedule = sortByLastUpdated(entries)
           id="judul"
           class="font-wide max-w-[15ch] text-[clamp(2.25rem,7.5vw,5rem)] leading-[0.95] font-bold tracking-[-0.03em] text-buih-50"
         >
-          Kisah <span class="whitespace-nowrap">Solaris-3,</span> dibaca atau didengar.
+          {['Kisah', 'Solaris-3,', 'dibaca', 'atau', 'didengar.'].map((word, i) => (
+            <>
+              {i > 0 && ' '}
+              <span class="title-word">
+                <span style={`--i: ${i}`}>{word}</span>
+              </span>
+            </>
+          ))}
         </h1>
-        <p class="max-w-[54ch] font-serif text-base leading-relaxed text-buih-200 sm:text-lg lg:text-base">
-          Terjemahan dan ringkasan tidak resmi dari teks bahasa Inggris Wuthering Waves: latar belakang karakter, Main
-          Story, dan Companion Quest. Dengarkan ringkasan audionya, atau baca teks lengkapnya.
-        </p>
+        <div
+          role="img"
+          aria-label="Gambar sampul menyusul"
+          class="relative grid aspect-[16/10] w-full items-end justify-items-start overflow-hidden border-t border-laut-600 bg-linear-to-t from-laut-950 to-laut-900 text-sm text-buih-400 tabular-nums after:absolute after:inset-x-0 after:bottom-[38%] after:h-px after:bg-laut-700 lg:-mb-10 lg:aspect-[4/5]"
+        >
+          <!-- Placeholder until the cover image is supplied; swap this block for an <img>. -->
+          <span class="relative px-3.5 py-3" aria-hidden="true">
+            Potret sampul · 4:5
+          </span>
+        </div>
       </div>
 
       <div class="mt-8 grid gap-x-12 gap-y-12 border-t border-laut-600 pt-6 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -65,7 +78,21 @@ const schedule = sortByLastUpdated(entries)
                 <time datetime={onAir.lastUpdated.toISOString().slice(0, 10)}>
                   {formatShortDate(onAir.lastUpdated)}
                 </time>
-                <span class="ml-1 rounded-full border border-buih-400/60 px-2.5 py-0.5 text-xs font-medium text-buih-200">
+                <span class="ml-1 inline-flex items-center gap-1.5 rounded-full border border-sinyal-400 py-0.5 pr-2.5 pl-1.75 text-xs font-bold text-sinyal-300">
+                  <svg
+                    class="size-3.5 flex-none"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.25"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 3.5 2.5 20h19L12 3.5Z"></path>
+                    <path d="M12 10v4.5"></path>
+                    <path d="M12 17.5h.01"></path>
+                  </svg>
                   Mengandung spoiler
                 </span>
               </p>
@@ -241,6 +268,40 @@ const schedule = sortByLastUpdated(entries)
   @media (prefers-reduced-motion: no-preference) {
     .on-air-lamp {
       animation: lamp 2.4s var(--ease-out-expo) infinite alternate;
+    }
+  }
+
+  /* Hero title: each word rises out from behind its own baseline, staggered. Transform only, so no layout shift. */
+  .title-word {
+    display: inline-block;
+    overflow: clip;
+    overflow-clip-margin: 0.08em;
+    vertical-align: bottom;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .title-word > span {
+      display: inline-block;
+      animation: rise 750ms var(--ease-out-expo) both;
+      animation-delay: calc(var(--i) * 80ms);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #judul {
+      animation: fade 400ms ease-out both;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
     }
   }
 
