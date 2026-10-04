@@ -1,0 +1,57 @@
+import { defineCollection, reference } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+import { slugId } from './content/ids';
+import { baseContentSchema } from './content/schemas';
+
+/*
+ * Entry ids come from file paths and every `slug` must match its file or
+ * folder name (see `slugId`), so `reference('characters')` values are slugs.
+ */
+const characters = defineCollection({
+  loader: glob({ base: './content/characters', pattern: '*.mdx', generateId: slugId('file') }),
+  schema: baseContentSchema.extend({
+    type: z.literal('character'),
+    introduction: z.string().min(1),
+    relatedCharacters: z.array(reference('characters')).default([]),
+  }),
+});
+
+/**
+ * One `chapter.yaml` per chapter folder holds the landing-page metadata.
+ * The entry id is the folder name (e.g. `chapter-01`).
+ */
+const mainStoryChapters = defineCollection({
+  loader: glob({ base: './content/main-story', pattern: '*/chapter.yaml', generateId: slugId('folder') }),
+  schema: baseContentSchema.extend({
+    type: z.literal('chapter'),
+    order: z.number().int().positive(),
+    description: z.string().min(1),
+  }),
+});
+
+/**
+ * One MDX document per Act. The folder decides the chapter; `order` decides
+ * the position inside it so navigation never depends on filename sorting.
+ * The entry id is `<chapter-folder>/<act-file>` (e.g. `chapter-01/act-01`).
+ */
+const mainStoryActs = defineCollection({
+  loader: glob({ base: './content/main-story', pattern: '*/act-*.mdx', generateId: slugId('nested') }),
+  schema: baseContentSchema.extend({
+    type: z.literal('act'),
+    order: z.number().int().positive(),
+    relatedCharacters: z.array(reference('characters')).default([]),
+  }),
+});
+
+const companionQuests = defineCollection({
+  loader: glob({ base: './content/companion-quests', pattern: '*.mdx', generateId: slugId('file') }),
+  schema: baseContentSchema.extend({
+    type: z.literal('companion-quest'),
+    character: reference('characters').optional(),
+    relatedCharacters: z.array(reference('characters')).default([]),
+  }),
+});
+
+export const collections = { characters, mainStoryChapters, mainStoryActs, companionQuests };
