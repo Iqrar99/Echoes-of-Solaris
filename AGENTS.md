@@ -85,6 +85,10 @@ content:
 - **`lastUpdated`** is a `YYYY-MM-DD` date. Update it whenever the content of an entry meaningfully changes.
 - **Assets** are root-relative paths (`/images/...`) or `https://` URLs (R2). **Audio is `.m4a` only.** Large media
   belongs on R2, not in the repo.
+- **Character stories share one body format.** Copy `templates/character.mdx` (outside `content/`, so it never
+  reaches the site) to `content/characters/<slug>.mdx`. `tests/unit/character-format.test.ts` checks every character
+  file against `src/lib/content/character-format.ts`: required sections in order, `##`/`###` only, fixed table
+  headers, no `---`; template placeholders fail only once an entry is `published`.
 - **MDX is trusted but restrained.** Avoid raw HTML in MDX unless it is deliberately controlled (spec §53).
 - Changing a schema means updating the existing content, the sample entries and the tests in the same change.
 
