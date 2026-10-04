@@ -67,7 +67,8 @@ Every entry is validated by the schemas in `src/content.config.ts` and `src/cont
 content:
 
 - **Required frontmatter:** `type`, `name`, `slug`, `status`, `lastUpdated`. Optional shared fields: `introduction`,
-  `portrait`, `cover`, `audio`, `relatedCharacters`.
+  `portrait`, `cover`, `audio`, `audioDuration` (`m:ss` or `h:mm:ss`, shown in homepage schedules),
+  `relatedCharacters`.
 - **`type`** is fixed per collection: `character`, `chapter` (in `chapter.yaml`), `act`, `companion-quest`.
 - **`slug` must equal the file name** without extension, or the **chapter folder name** for `chapter.yaml`. It is
   kebab-case (`a-z`, `0-9`, `-`). `slugId` in `src/content/ids.ts` fails the build on any mismatch, which also prevents

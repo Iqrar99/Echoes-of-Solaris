@@ -1,0 +1,122 @@
+import { getCollection } from 'astro:content';
+
+import { parseDuration, readingMinutes } from '@/lib/content/feed';
+import { buildReadingOrder, chapterIdOf } from '@/lib/content/main-story';
+import { includeDrafts, isVisible } from '@/lib/content/status';
+
+export type Channel = 'characters' | 'main-story' | 'companion-quests';
+
+/** One readable, listenable entry as the homepage schedule shows it. */
+export interface ScheduleEntry {
+  id: string;
+  channel: Channel;
+  /** Where the entry sits, e.g. `Main Story · Chapter 1`. */
+  section: string;
+  title: string;
+  href: string;
+  introduction?: string | undefined;
+  audio?: string | undefined;
+  audioSeconds?: number | undefined;
+  readingMinutes: number;
+  lastUpdated: Date;
+}
+
+export interface ChannelSummary {
+  channel: Channel;
+  name: string;
+  description: string;
+  href: string;
+  count: number;
+}
+
+const visible = <T extends { data: { status: 'draft' | 'published' } }>(entry: T) =>
+  isVisible(entry.data.status, includeDrafts);
+
+const seconds = (value: string | undefined) => (value === undefined ? undefined : parseDuration(value));
+
+/** Every visible character, Act and Companion Quest, plus channel totals. */
+export async function getSchedule() {
+  const [characters, chapters, acts, quests] = await Promise.all([
+    getCollection('characters', visible),
+    getCollection('mainStoryChapters', visible),
+    getCollection('mainStoryActs', visible),
+    getCollection('companionQuests', visible),
+  ]);
+
+  const chapterNames = new Map(chapters.map((chapter) => [chapter.id, chapter.data.name]));
+  // An Act is only listed while its chapter is visible too.
+  const liveActs = acts.filter((act) => chapterNames.has(chapterIdOf(act.id)));
+  const readingOrder = buildReadingOrder(
+    chapters.map((chapter) => ({ id: chapter.id, order: chapter.data.order })),
+    liveActs.map((act) => ({ id: act.id, order: act.data.order })),
+  );
+
+  const entries: ScheduleEntry[] = [
+    ...characters.map((entry) => ({
+      id: `characters/${entry.id}`,
+      channel: 'characters' as const,
+      section: 'Karakter',
+      title: entry.data.name,
+      href: `/characters/${entry.id}`,
+      introduction: entry.data.introduction,
+      audio: entry.data.audio,
+      audioSeconds: seconds(entry.data.audioDuration),
+      readingMinutes: readingMinutes(entry.body ?? ''),
+      lastUpdated: entry.data.lastUpdated,
+    })),
+    ...liveActs.map((entry) => ({
+      id: `main-story/${entry.id}`,
+      channel: 'main-story' as const,
+      section: `Main Story · ${chapterNames.get(chapterIdOf(entry.id)) ?? ''}`,
+      title: entry.data.name,
+      href: `/main-story/${entry.id}`,
+      introduction: entry.data.introduction,
+      audio: entry.data.audio,
+      audioSeconds: seconds(entry.data.audioDuration),
+      readingMinutes: readingMinutes(entry.body ?? ''),
+      lastUpdated: entry.data.lastUpdated,
+    })),
+    ...quests.map((entry) => ({
+      id: `companion-quests/${entry.id}`,
+      channel: 'companion-quests' as const,
+      section: 'Companion Quest',
+      title: entry.data.name,
+      href: `/companion-quests/${entry.id}`,
+      introduction: entry.data.introduction,
+      audio: entry.data.audio,
+      audioSeconds: seconds(entry.data.audioDuration),
+      readingMinutes: readingMinutes(entry.body ?? ''),
+      lastUpdated: entry.data.lastUpdated,
+    })),
+  ];
+
+  const count = (channel: Channel) => entries.filter((entry) => entry.channel === channel).length;
+  const channels: ChannelSummary[] = [
+    {
+      channel: 'characters',
+      name: 'Karakter',
+      description: 'Latar belakang dan kisah para Resonator.',
+      href: '/characters',
+      count: count('characters'),
+    },
+    {
+      channel: 'main-story',
+      name: 'Main Story',
+      description: 'Alur cerita utama, per Chapter dan Act.',
+      href: '/main-story',
+      count: count('main-story'),
+    },
+    {
+      channel: 'companion-quests',
+      name: 'Companion Quest',
+      description: 'Kisah personal bersama para karakter.',
+      href: '/companion-quests',
+      count: count('companion-quests'),
+    },
+  ];
+
+  const first = readingOrder[0];
+  const firstAct = first ? entries.find((entry) => entry.id === `main-story/${first.actId}`) : undefined;
+
+  return { entries, channels, firstAct };
+}

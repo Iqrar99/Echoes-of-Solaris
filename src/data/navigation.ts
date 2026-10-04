@@ -3,11 +3,10 @@ export interface NavItem {
   href: string;
 }
 
-/** Primary navigation (spec §24). New content types add an entry here. */
+/** Primary navigation (spec §24). New content types add an entry here; search lives in the header field. */
 export const primaryNavigation: NavItem[] = [
   { label: 'Beranda', href: '/' },
   { label: 'Karakter', href: '/characters' },
   { label: 'Main Story', href: '/main-story' },
   { label: 'Companion Quest', href: '/companion-quests' },
-  { label: 'Cari', href: '/search' },
 ];

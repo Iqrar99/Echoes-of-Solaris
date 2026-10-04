@@ -1,0 +1,45 @@
+/** One entry in the build-time search index (`/search-index.json`). */
+export interface SearchItem {
+  title: string;
+  /** Where the entry sits, e.g. `Main Story · Chapter 1`. */
+  section: string;
+  href: string;
+  introduction?: string | undefined;
+}
+
+/** Lowercase and strip diacritics so `Jiyán` and `jiyan` match. */
+export function normalize(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
+}
+
+/**
+ * Rank items for a query: title prefix, then a word in the title starting with
+ * the query, then the title containing it, then a match in section or
+ * introduction. Ties keep index order. Every query word must match somewhere.
+ */
+export function searchItems(items: readonly SearchItem[], query: string, limit = Infinity): SearchItem[] {
+  const q = normalize(query);
+  if (q === '') return [];
+  const words = q.split(/\s+/);
+
+  const score = (item: SearchItem): number => {
+    const title = normalize(item.title);
+    const rest = normalize(`${item.section} ${item.introduction ?? ''}`);
+    if (!words.every((word) => title.includes(word) || rest.includes(word))) return 0;
+    if (title.startsWith(q)) return 4;
+    if (title.split(/[\s\-·,.]+/).some((word) => word.startsWith(words[0] ?? q))) return 3;
+    if (title.includes(q)) return 2;
+    return 1;
+  };
+
+  return items
+    .map((item, index) => ({ item, index, score: score(item) }))
+    .filter((hit) => hit.score > 0)
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(0, limit)
+    .map((hit) => hit.item);
+}
