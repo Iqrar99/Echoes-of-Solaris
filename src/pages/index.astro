@@ -4,6 +4,8 @@
  * broadcast. The newest entry with an audio summary is on air; everything
  * else is listed as a schedule. All content stays readable without JavaScript.
  */
+import { Image } from 'astro:assets';
+import sampul from '@/assets/home/sampul.png';
 import AudioSummary from '@/components/audio/AudioSummary.astro';
 import Waveform from '@/components/audio/Waveform.astro';
 import ScheduleRow from '@/components/cards/ScheduleRow.astro';
@@ -38,15 +40,16 @@ const schedule = sortByLastUpdated(entries)
             </>
           ))}
         </h1>
-        <div
-          role="img"
-          aria-label="Gambar sampul menyusul"
-          class="relative grid aspect-[16/10] w-full items-end justify-items-start overflow-hidden border-t border-laut-600 bg-linear-to-t from-laut-950 to-laut-900 text-sm text-buih-400 tabular-nums after:absolute after:inset-x-0 after:bottom-[38%] after:h-px after:bg-laut-700 lg:-mb-10 lg:aspect-[4/5]"
-        >
-          <!-- Placeholder until the cover image is supplied; swap this block for an <img>. -->
-          <span class="relative px-3.5 py-3" aria-hidden="true">
-            Potret sampul · 4:5
-          </span>
+        <div class="aspect-[16/10] overflow-hidden border-t border-laut-600 lg:-mb-10 lg:aspect-[4/5]">
+          <Image
+            src={sampul}
+            alt="Abby, makhluk kecil berbulu putih dengan telinga panjang berhias lonceng emas dan mata berbeda warna, melayang sambil menjulurkan lidah."
+            widths={[480, 800, 1200]}
+            sizes="(min-width: 1024px) 22rem, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            class="h-full w-full object-cover"
+          />
         </div>
       </div>
 
