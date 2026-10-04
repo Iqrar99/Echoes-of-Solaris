@@ -24,3 +24,7 @@ npm-debug.log*
 # impeccable local overrides
 .impeccable/config.local.json
 .impeccable/review/
+
+# audio pipeline (originals and compressed output; upload to R2 manually)
+audio-src/
+audio-out/

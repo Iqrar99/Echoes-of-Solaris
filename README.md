@@ -29,16 +29,17 @@ npm install
 npm run dev        # http://localhost:4321
 ```
 
-| Script                 | What it does                                                          |
-| ---------------------- | --------------------------------------------------------------------- |
-| `npm run dev`          | Dev server. Draft content is visible here.                            |
-| `npm run build`        | Static build into `dist/`.                                            |
-| `npm run build:strict` | Build that also fails on content errors Astro only logs (broken refs) |
-| `npm run check`        | `astro check` (types + content schemas) and Worker typecheck          |
-| `npm run lint`         | ESLint, including Astro and accessibility rules                       |
-| `npm run format`       | Prettier (Astro + Tailwind class sorting)                             |
-| `npm test`             | Vitest unit tests in `tests/unit`                                     |
-| `npm run validate`     | Everything CI runs, in order                                          |
+| Script                   | What it does                                                              |
+| ------------------------ | ------------------------------------------------------------------------- |
+| `npm run dev`            | Dev server. Draft content is visible here.                                |
+| `npm run build`          | Static build into `dist/`.                                                |
+| `npm run build:strict`   | Build that also fails on content errors Astro only logs (broken refs)     |
+| `npm run check`          | `astro check` (types + content schemas) and Worker typecheck              |
+| `npm run lint`           | ESLint, including Astro and accessibility rules                           |
+| `npm run format`         | Prettier (Astro + Tailwind class sorting)                                 |
+| `npm test`               | Vitest unit tests in `tests/unit`                                         |
+| `npm run validate`       | Everything CI runs, in order                                              |
+| `npm run audio:compress` | Compress NotebookLM audio from `audio-src/` into `audio-out/` (see Audio) |
 
 Set `SITE_URL` (see `.env.example`) for canonical URLs, Open Graph and the sitemap.
 
@@ -62,19 +63,52 @@ src/
   styles/                  Tailwind entry and design tokens
 workers/api/               Cloudflare Worker, wrangler config, D1 migrations
 tests/unit/                Vitest
-scripts/                   build tooling
+scripts/                   build and audio tooling
+templates/                 starting files for new content (never published)
 ```
 
-## Content rules
+## Development workflow
 
-- Every entry has `type`, `name`, `slug`, `status` (`draft` | `published`) and `lastUpdated`.
-- `slug` must equal the file name (or the chapter folder name for `chapter.yaml`). The build fails otherwise, which also
-  rules out duplicate slugs.
-- Main Story order comes from `order` in `chapter.yaml` and in each Act, not from file names. Next/Previous crosses
-  chapter boundaries automatically.
-- `relatedCharacters` and `character` reference character slugs; unknown slugs fail `build:strict`.
-- Audio is `.m4a`; assets are root-relative paths or `https://` URLs (R2).
-- Drafts render in `npm run dev` only.
+1. `npm install`, then `npm run dev` and open http://localhost:4321. Drafts are visible in dev only.
+2. Make the change on a branch.
+3. Before committing, run `npm run validate` (lint, format check, `check`, tests, `build:strict`). It is exactly what CI
+   runs. Use `npm run format` to fix formatting and `npm run lint:fix` for auto-fixable lint errors.
+4. Open a pull request against `main`. CI only validates; production deploys stay manual.
+
+## Adding content
+
+Lore lives in `content/` and is validated at build time; invalid content fails the build. The full rules are in
+`AGENTS.md`.
+
+- **Characters:** copy `templates/character.mdx` to `content/characters/<slug>.mdx`, set `slug` to the file name and
+  fill every section. `tests/unit/character-format.test.ts` checks the section order and table headers; template
+  placeholders fail once the entry is `published`.
+- **Main Story:** each chapter is a folder `content/main-story/<chapter>/` with a `chapter.yaml` (`order`,
+  `description`, `slug` equal to the folder name). Acts are `act-NN.mdx` files in that folder, each with its own
+  `order`. Ordering comes from `order`, not file names, and Next/Previous crosses chapter boundaries.
+- **Companion Quests:** `content/companion-quests/<slug>.mdx`, with `character` set to an existing character slug.
+- **Shared frontmatter:** `type`, `name`, `slug`, `status` (`draft` | `published`) and `lastUpdated` (`YYYY-MM-DD`,
+  bump it on meaningful edits). `relatedCharacters` and `character` must name existing character slugs; unknown slugs
+  fail `build:strict`.
+- **Drafts:** keep `status: draft` while writing. Drafts render in `npm run dev` only and never reach production pages,
+  navigation, the sitemap or search. Switch to `published` when the entry is ready.
+- **Assets:** root-relative paths (`/images/...`) or `https://` URLs (R2). Large media belongs on R2, not in the repo.
+
+## Audio
+
+Audio summaries are NotebookLM exports, served from R2 as `.m4a`. Compress them before uploading:
+
+1. Put the NotebookLM export in `audio-src/` (subfolders are fine, e.g. `audio-src/characters/jiyan.m4a`). Both
+   `audio-src/` and `audio-out/` are git-ignored.
+2. Run `npm run audio:compress`. It encodes every file to mono AAC at 48 kbps (`.m4a`, fast-start) in `audio-out/`,
+   mirroring the folder layout, and prints the size saved and the duration. Files whose output is already newer are
+   skipped.
+   - One file only: `npm run audio:compress -- audio-src/characters/jiyan.m4a`
+   - Higher quality: `npm run audio:compress -- --bitrate 64k`
+   - Re-encode everything: `npm run audio:compress -- --force`
+3. Copy the printed duration (`m:ss` or `h:mm:ss`) into the entry's `audioDuration`.
+4. Upload the file from `audio-out/` to R2 manually. The script never uploads anything.
+5. Set the entry's `audio` to the R2 `https://` URL of that file.
 
 ## Deployment
 
