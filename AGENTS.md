@@ -1,0 +1,129 @@
+# AGENTS.md
+
+Rules for anyone, human or AI agent, working in this repository. This file is the single source of truth;
+`CLAUDE.md` and other tool-specific files point here instead of repeating it.
+
+Echoes of Solaris is an unofficial, Indonesian-language lore site for **Wuthering Waves**: character backstories, the
+Main Story and Companion Quests, with audio summaries, reading progress and search. The full design lives in the
+technical specification (kept outside the repo); section numbers like "spec §48" in code comments refer to it.
+
+## Commands
+
+Node.js 22.12+ (`.nvmrc`) and **npm** only. Do not add another package manager or lockfile.
+
+```sh
+npm install
+npm run dev            # dev server at http://localhost:4321, drafts visible
+npm run lint           # ESLint (TypeScript, Astro, jsx-a11y)
+npm run format         # Prettier write; format:check to verify
+npm run check          # astro check (types + content schemas) and Worker typecheck
+npm test               # Vitest, tests/unit
+npm run build:strict   # astro build that also fails on logged errors (broken content references)
+npm run validate       # everything CI runs, in CI order
+```
+
+Before you call work done, run `npm run validate` (or at least the steps your change touches) and make sure it passes.
+CI (`.github/workflows/ci.yml`) runs lint, format check, check, tests and `build:strict` on every push and PR.
+
+## Project principles (spec §60)
+
+- **Static-first.** Prefer build-time generation over runtime rendering. `output: 'static'` stays.
+- **Content is the source of truth.** Lore lives in MDX/YAML in Git, never in a database or CMS.
+- **Minimal backend.** The Worker exists only for shared state or secrets (reactions, reports). D1 holds reaction counts
+  only, never lore.
+- **Progressive enhancement.** Pages must be readable with JavaScript disabled. Client JS is only for the audio player,
+  reading progress, search, reactions, the report form and light animation.
+- **Mobile-first, performance before decoration.** Effects never cost reading performance.
+- **Extensible, not over-engineered.** Do not build features listed as non-goals (spec §3): accounts, profiles,
+  comments, user-generated content, multilingual content, audio downloads, a CMS dashboard, a database for lore.
+- **Validate at build time.** Invalid content must fail the build, not render a broken page.
+
+## Project structure
+
+```text
+content/                              lore content (source of truth)
+  characters/<slug>.mdx
+  main-story/<chapter>/chapter.yaml   chapter landing-page metadata, one per chapter folder
+  main-story/<chapter>/act-NN.mdx     one MDX per Act
+  companion-quests/<slug>.mdx
+src/
+  content.config.ts                   collection definitions
+  content/schemas.ts, ids.ts          shared frontmatter schema and slug/id rules
+  components/{audio,cards,navigation,progress,ui}/
+  layouts/  pages/  styles/  data/
+  lib/                                framework-free logic (unit-tested)
+workers/api/                          Cloudflare Worker, wrangler.jsonc, D1 migrations
+tests/unit/                           Vitest
+scripts/                              build tooling (build-strict.mjs)
+public/                               static files served as-is
+```
+
+Import from `src` with the `@/` alias (`@/content/schemas`). Keep logic that does not need Astro in `src/lib/` so it can
+be unit-tested.
+
+## Content rules
+
+Every entry is validated by the schemas in `src/content.config.ts` and `src/content/schemas.ts`. When adding or editing
+content:
+
+- **Required frontmatter:** `type`, `name`, `slug`, `status`, `lastUpdated`. Optional shared fields: `introduction`,
+  `portrait`, `cover`, `audio`, `relatedCharacters`.
+- **`type`** is fixed per collection: `character`, `chapter` (in `chapter.yaml`), `act`, `companion-quest`.
+- **`slug` must equal the file name** without extension, or the **chapter folder name** for `chapter.yaml`. It is
+  kebab-case (`a-z`, `0-9`, `-`). `slugId` in `src/content/ids.ts` fails the build on any mismatch, which also prevents
+  duplicate slugs. Never work around this check; rename the file or fix the slug.
+- **Every Main Story chapter folder needs a `chapter.yaml`** with `order` and `description`. Acts are `act-NN.mdx`
+  files inside it, each with its own `order`.
+- **Ordering comes from `order`, never from file names.** Chapters are ordered by `order` in `chapter.yaml`, Acts by
+  `order` within their chapter. Next/Previous navigation crosses chapter boundaries automatically.
+- **References use slugs.** `relatedCharacters` and a Companion Quest's `character` must name existing character slugs;
+  unknown slugs fail `build:strict`. Link between content through validated slugs, not hand-written URLs.
+- **Status** is `draft` or `published`. Drafts render in `npm run dev` only and must never reach production pages,
+  navigation, the sitemap or the search index. Use `isVisible` / `includeDrafts` from `src/lib/content/status.ts` when
+  listing content.
+- **`lastUpdated`** is a `YYYY-MM-DD` date. Update it whenever the content of an entry meaningfully changes.
+- **Assets** are root-relative paths (`/images/...`) or `https://` URLs (R2). **Audio is `.m4a` only.** Large media
+  belongs on R2, not in the repo.
+- **MDX is trusted but restrained.** Avoid raw HTML in MDX unless it is deliberately controlled (spec §53).
+- Changing a schema means updating the existing content, the sample entries and the tests in the same change.
+
+## Language
+
+- **Site content and UI copy are Indonesian** (`<html lang="id">`, locale `id_ID`). This includes visible labels,
+  `aria-label`s, alt text and user-facing validation messages (the schema error messages are in Indonesian).
+- **Code, identifiers, code comments, commit messages and developer docs are English.**
+- Keep game terms (character names, place names, in-game terminology) as they appear in the game.
+- The site presents unofficial translations/summaries. Never present it as an official Wuthering Waves service, and keep
+  the unofficial / not-affiliated / rights-holder attribution where pages show lore (spec §14).
+
+## Code conventions
+
+- **TypeScript strictest** (`astro/tsconfigs/strictest`). TypeScript is pinned to `~6.0` because `astro check` and
+  `typescript-eslint` do not support TS 7 yet; do not bump it without checking both.
+- **Prettier** decides formatting: single quotes, `printWidth` 120, Tailwind class sorting. Do not hand-format against
+  it; run `npm run format`.
+- **Tailwind v4, CSS-first.** Design tokens live in `src/styles/global.css` (`@theme`). There is no
+  `tailwind.config.*`; do not add one.
+- Match the surrounding code's comment density and style. Comments explain _why_; cite the spec section when a rule
+  comes from it.
+- **Accessibility is required** (spec §43): semantic HTML, a correct heading hierarchy, keyboard support, visible focus,
+  labelled controls, sufficient contrast, meaningful alt text (empty alt for decorative images), and
+  `prefers-reduced-motion` respected by every animation. ESLint's a11y rules must pass.
+- Browser state (reading progress, last visited, preferences) goes in `localStorage`; never store anything sensitive.
+- Add or update Vitest tests in `tests/unit/` for logic in `src/lib/` and `src/content/`.
+
+## Worker and security
+
+- The Worker in `workers/api/` is typechecked by `npm run check` (`tsc -p workers/api`), separately from the site.
+- Secrets (`TURNSTILE_SECRET_KEY`, `DISCORD_WEBHOOK_URL`, `GITHUB_TOKEN`) stay server-side in Worker secrets. Never
+  commit them, put them in client code, or add real values to `.env.example`.
+- Validate all API input, verify Turnstile tokens server-side, rate-limit public endpoints, and sanitize report text.
+- D1 schema changes go in a new numbered file in `workers/api/migrations/`; never edit an applied migration.
+- Avoid third-party scripts unless the spec calls for them.
+
+## Git and deployment
+
+- **Production deployment is manual.** Never add a workflow, hook or config that deploys to production automatically
+  on push or merge. CI only validates.
+- Work on a branch and open a pull request against `main`; keep each PR focused on one change.
+- Do not commit `dist/`, `.astro/`, `node_modules/`, `.env` or media that belongs on R2.
