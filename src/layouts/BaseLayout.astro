@@ -1,0 +1,42 @@
+---
+import '@/styles/global.css';
+
+import SiteHeader from '@/components/navigation/SiteHeader.astro';
+import Seo from '@/components/ui/Seo.astro';
+import SiteFooter from '@/components/ui/SiteFooter.astro';
+import { site } from '@/data/site';
+
+interface Props {
+  title?: string | undefined;
+  description?: string | undefined;
+  image?: string | undefined;
+  noindex?: boolean | undefined;
+}
+
+const { title, description, image, noindex } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07090f" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <Seo title={title} description={description} image={image} noindex={noindex} />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#konten"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-night-800 focus:px-3 focus:py-2"
+    >
+      Lompat ke konten
+    </a>
+    <SiteHeader />
+    <main id="konten" class="flex-1">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

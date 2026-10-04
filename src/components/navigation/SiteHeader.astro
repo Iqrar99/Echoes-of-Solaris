@@ -1,0 +1,30 @@
+---
+import { primaryNavigation } from '@/data/navigation';
+import { site } from '@/data/site';
+
+const currentPath = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? currentPath === '/' : currentPath.startsWith(href));
+---
+
+<header class="border-b border-night-700/60 bg-night-950/80 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
+    <a href="/" class="font-serif text-lg font-semibold tracking-wide text-mist-50">
+      {site.name}
+    </a>
+    <nav aria-label="Navigasi utama">
+      <ul class="flex flex-wrap gap-x-1 text-sm">
+        {primaryNavigation.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+              class="inline-flex min-h-11 items-center rounded px-2 text-mist-400 transition-colors hover:text-mist-50 aria-[current=page]:text-solaris-300"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
