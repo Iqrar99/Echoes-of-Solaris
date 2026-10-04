@@ -9,6 +9,7 @@ import sampul from '@/assets/home/sampul.png';
 import AudioSummary from '@/components/audio/AudioSummary.astro';
 import Waveform from '@/components/audio/Waveform.astro';
 import ScheduleRow from '@/components/cards/ScheduleRow.astro';
+import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import { getSchedule } from '@/data/schedule';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { selectOnAir, sortByLastUpdated, waveformBars } from '@/lib/content/feed';
@@ -81,22 +82,8 @@ const schedule = sortByLastUpdated(entries)
                 <time datetime={onAir.lastUpdated.toISOString().slice(0, 10)}>
                   {formatShortDate(onAir.lastUpdated)}
                 </time>
-                <span class="ml-1 inline-flex items-center gap-1.5 rounded-full border border-sinyal-400 py-0.5 pr-2.5 pl-1.75 text-xs font-bold text-sinyal-300">
-                  <svg
-                    class="size-3.5 flex-none"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.25"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 3.5 2.5 20h19L12 3.5Z"></path>
-                    <path d="M12 10v4.5"></path>
-                    <path d="M12 17.5h.01"></path>
-                  </svg>
-                  Mengandung spoiler
+                <span class="ml-1">
+                  <SpoilerBadge />
                 </span>
               </p>
               {onAir.introduction && (

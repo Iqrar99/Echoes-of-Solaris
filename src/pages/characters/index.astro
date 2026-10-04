@@ -1,0 +1,78 @@
+---
+/**
+ * Character index (spec §10, §24): every visible character, alphabetically,
+ * with its introduction and whether an audio summary is available.
+ */
+import { getCollection } from 'astro:content';
+
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { includeDrafts, isVisible } from '@/lib/content/status';
+import { formatShortDate } from '@/lib/format';
+
+const characters = (await getCollection('characters', (entry) => isVisible(entry.data.status, includeDrafts))).sort(
+  (a, b) => a.data.name.localeCompare(b.data.name, 'id'),
+);
+---
+
+<BaseLayout
+  title="Karakter"
+  description="Latar belakang dan kisah para Resonator Wuthering Waves dalam bahasa Indonesia."
+>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:py-16">
+    <h1 class="font-wide text-[clamp(2.25rem,7.5vw,5rem)] leading-[0.95] font-bold tracking-[-0.03em] text-buih-50">
+      Karakter
+    </h1>
+    <p class="mt-4 max-w-[60ch] font-serif leading-relaxed text-buih-200">
+      Latar belakang dan kisah para Resonator. Setiap halaman mengandung spoiler cerita.
+    </p>
+
+    {characters.length > 0 ? (
+      <ul class="mt-10 grid gap-x-10 border-b border-laut-700 sm:grid-cols-2">
+        {characters.map((character) => (
+          <li class="flex gap-4 border-t border-laut-700 py-5">
+            {character.data.portrait && (
+              <img
+                src={character.data.portrait}
+                alt=""
+                width="64"
+                height="80"
+                loading="lazy"
+                decoding="async"
+                class="h-20 w-16 shrink-0 object-cover"
+              />
+            )}
+            <div class="min-w-0">
+              <h2 class="font-narrow text-2xl leading-tight font-semibold text-buih-50">
+                <a href={`/characters/${character.id}`} class="hover:underline">
+                  {character.data.name}
+                </a>
+              </h2>
+              <p class="mt-1 line-clamp-2 font-serif text-sm leading-relaxed text-buih-200">
+                {character.data.introduction}
+              </p>
+              <p class="mt-2 text-sm text-buih-400">
+                {character.data.audio ? 'Ada ringkasan audio' : 'Audio menyusul'}
+                <span aria-hidden="true" class="px-1">
+                  ·
+                </span>
+                <time datetime={character.data.lastUpdated.toISOString().slice(0, 10)}>
+                  {formatShortDate(character.data.lastUpdated)}
+                </time>
+                {character.data.status === 'draft' && (
+                  <>
+                    <span aria-hidden="true" class="px-1">
+                      ·
+                    </span>
+                    Draf
+                  </>
+                )}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="mt-10 border-t border-laut-700 pt-4 text-sm text-buih-400">Belum ada karakter yang terbit.</p>
+    )}
+  </div>
+</BaseLayout>
