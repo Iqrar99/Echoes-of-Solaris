@@ -264,6 +264,10 @@ motion, not elevation.
 **The Hairline Rule.** Group content with rules and tonal bands, never with cards, raised panels or drop shadows. Use
 laut-700 for row dividers and laut-600 where a rule must hold more weight (the hero divider, input and button borders).
 
+**The Portrait Gallery Exception.** The Resonator index (`/resonators`) is the one grid of equal tiles, chosen by the
+maintainer: with 50+ Resonators, a face is recognised faster than a name is read. The tiles stay flat (no shadow, no
+radius, no panel behind the text); only the square portrait well is framed, by a 1px laut-700 rule.
+
 ## Shapes
 
 Rectilinear layout, round controls. Containers have no radius because there are no containers: rows and bands run
@@ -319,6 +323,23 @@ A list item opened by a hairline: an entry title (two-line clamp), a Drift meta 
 a 24-bar mini waveform and the duration, or the text "Audio menyusul". On `sm` the audio sits to the right of the text;
 in the desktop rail it stacks below. While its summary plays, a small signal lamp appears before the title.
 
+### Resonator tile
+
+A square portrait well (Shallow Night, 1px Hairline Sea frame, no radius) holding the Resonator's official head icon,
+or the name's initial in Archivo wide Rule Tide while no portrait exists. Beneath it, the name (Foam, 600, 1.125rem)
+with the rarity right-aligned ("5" and a drawn star, Drift, tabular), then a Drift meta line: attribute and weapon,
+each with its official icon when present, joined by `aria-hidden` middle dots. Portrait and name form one link; hover
+turns the frame Mist and underlines the name. Rarity is never gold or signal. The grid runs 2 columns on phones, 3 at
+`sm`, 4 at `md`, 5 at `lg`. Official assets carry a one-line non-commercial attribution under the grid.
+
+### Filter chip
+
+A checkbox styled as a fully rounded 44px chip: Rule Tide border, Mist semibold label, optional 20px official icon.
+Checked fills Foam with Abyss text (never signal). Chips sit in labelled groups (`fieldset`/`legend`: Atribut,
+Senjata, Rarity) that scroll sideways on phones and wrap from `sm`. The selection mirrors the URL in English
+(`?attribute=aero&weapon=sword&rarity=5`), OR inside a group and AND across groups; the result count is announced
+politely and "Hapus penyaring" clears it. Without JavaScript the filters are hidden and every tile shows.
+
 ### Channel row
 
 A full-row link: the channel name in the narrow width, a Drift description beneath, and the entry count (or "Segera")
@@ -363,7 +384,8 @@ expo ease-out). The state is named in the meta line next to the lamp, not as a l
 
 - **Don't** use sinyal for decoration: not for link underlines, headings, rules, backgrounds or illustration.
 - **Don't** introduce neutral greys; tint text and rules from the buih and laut ramps.
-- **Don't** present listings as grids of equal cards, and don't add drop shadows or raised panels.
+- **Don't** present listings as grids of equal cards (the Resonator portrait gallery is the one exception), and don't
+  add drop shadows or raised panels.
 - **Don't** add small uppercase labels above titles; name a section with its own heading and put status in the meta
   line.
 - **Don't** use Literata for controls, navigation or headings, or Archivo for long-form prose.

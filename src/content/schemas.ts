@@ -42,3 +42,34 @@ export const baseContentSchema = z.object({
   audio: audioSchema.optional(),
   audioDuration: audioDurationSchema.optional(),
 });
+
+/*
+ * Resonator classification used by the /resonators filters. Values are the
+ * lowercase English game terms; they double as URL query values
+ * (`?attribute=aero&weapon=sword&rarity=5`), so they stay English.
+ */
+export const resonatorAttributes = ['aero', 'electro', 'fusion', 'glacio', 'havoc', 'spectro'] as const;
+export const resonatorWeapons = ['broadblade', 'sword', 'pistols', 'gauntlets', 'rectifier'] as const;
+export const resonatorRarities = [4, 5] as const;
+
+export const resonatorFieldsSchema = z.object({
+  attribute: z.enum(resonatorAttributes).optional(),
+  weapon: z.enum(resonatorWeapons).optional(),
+  rarity: z.union([z.literal(4), z.literal(5)]).optional(),
+});
+
+/**
+ * Drafts may leave classification and portrait empty while they are written;
+ * a published Resonator must have all of them so the index can show and filter it.
+ */
+export function requirePublishedResonatorFields(
+  data: { status: ContentStatus; portrait?: string | undefined } & z.infer<typeof resonatorFieldsSchema>,
+  ctx: z.RefinementCtx,
+): void {
+  if (data.status !== 'published') return;
+  for (const field of ['attribute', 'weapon', 'rarity', 'portrait'] as const) {
+    if (data[field] === undefined) {
+      ctx.addIssue({ code: 'custom', path: [field], message: `${field} wajib diisi untuk Resonator yang terbit` });
+    }
+  }
+}

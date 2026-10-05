@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 import { slugId } from './content/ids';
-import { baseContentSchema } from './content/schemas';
+import { baseContentSchema, requirePublishedResonatorFields, resonatorFieldsSchema } from './content/schemas';
 
 /*
  * Entry ids come from file paths and every `slug` must match its file or
@@ -11,11 +11,14 @@ import { baseContentSchema } from './content/schemas';
  */
 const characters = defineCollection({
   loader: glob({ base: './content/characters', pattern: '*.mdx', generateId: slugId('file') }),
-  schema: baseContentSchema.extend({
-    type: z.literal('character'),
-    introduction: z.string().trim().min(1),
-    relatedCharacters: z.array(reference('characters')).default([]),
-  }),
+  schema: baseContentSchema
+    .extend({
+      type: z.literal('character'),
+      introduction: z.string().trim().min(1),
+      relatedCharacters: z.array(reference('characters')).default([]),
+    })
+    .extend(resonatorFieldsSchema.shape)
+    .superRefine(requirePublishedResonatorFields),
 });
 
 /**

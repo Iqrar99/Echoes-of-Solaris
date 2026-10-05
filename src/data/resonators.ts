@@ -1,0 +1,41 @@
+import { resonatorAttributes, resonatorRarities, resonatorWeapons } from '@/content/schemas';
+
+export interface ResonatorOption {
+  /** URL and frontmatter value. */
+  value: string;
+  /** Visible label; game terms stay as they appear in the game. */
+  label: string;
+  /** Official in-game icon (used non-commercially with attribution), root-relative under `public/`. */
+  icon?: string;
+}
+
+const title = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+
+/** Filter groups for /resonators, in display order. `key` is the URL query name. */
+export const resonatorFilterGroups = [
+  {
+    key: 'attribute',
+    legend: 'Atribut',
+    options: resonatorAttributes.map((value) => ({
+      value,
+      label: title(value),
+      icon: `/images/icons/attributes/${value}.webp`,
+    })),
+  },
+  {
+    key: 'weapon',
+    legend: 'Senjata',
+    options: resonatorWeapons.map((value) => ({
+      value,
+      label: title(value),
+      icon: `/images/icons/weapons/${value}.webp`,
+    })),
+  },
+  {
+    key: 'rarity',
+    legend: 'Rarity',
+    options: resonatorRarities.map((value) => ({ value: String(value), label: `${value}★` })),
+  },
+] as const satisfies readonly { key: string; legend: string; options: readonly ResonatorOption[] }[];
+
+export type ResonatorFilterKey = (typeof resonatorFilterGroups)[number]['key'];
