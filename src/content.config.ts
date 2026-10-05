@@ -13,7 +13,7 @@ const characters = defineCollection({
   loader: glob({ base: './content/characters', pattern: '*.mdx', generateId: slugId('file') }),
   schema: baseContentSchema.extend({
     type: z.literal('character'),
-    introduction: z.string().min(1),
+    introduction: z.string().trim().min(1),
     relatedCharacters: z.array(reference('characters')).default([]),
   }),
 });

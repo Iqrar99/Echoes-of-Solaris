@@ -109,7 +109,9 @@ const href = `/characters/${entry.id}`;
               </span>
             )}
           </p>
-          <p class="mt-5 max-w-[60ch] font-serif text-lg leading-relaxed text-buih-200">{data.introduction}</p>
+          <p class="mt-5 max-w-[60ch] font-serif text-lg leading-relaxed whitespace-pre-line text-buih-200">
+            {data.introduction}
+          </p>
           <div class="mt-8 max-w-2xl">
             {data.audio ? (
               <AudioSummary

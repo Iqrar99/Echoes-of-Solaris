@@ -2,25 +2,22 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 
 import { checkCharacterBody, type CharacterMeta } from '@/lib/content/character-format';
 
 const root = process.cwd();
 const TEMPLATE = join(root, 'templates', 'character.mdx');
 
-/** Splits an MDX file into flat frontmatter fields and its body, keeping the body's file line offset. */
+/** Splits an MDX file into its parsed frontmatter and its body, keeping the body's file line offset. */
 function parse(source: string) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(source);
-  const frontmatter = match?.[1] ?? '';
-  const field = (key: string) =>
-    new RegExp(`^${key}:\\s*(.*)$`, 'm')
-      .exec(frontmatter)?.[1]
-      ?.trim()
-      .replace(/^(['"])(.*)\1$/, '$2');
+  const data = (parseYaml(match?.[1] ?? '') ?? {}) as Record<string, unknown>;
+  const text = (value: unknown) => (typeof value === 'string' ? value : undefined);
   const meta: CharacterMeta = {
-    name: field('name') ?? '',
-    status: field('status') ?? '',
-    introduction: field('introduction'),
+    name: text(data['name']) ?? '',
+    status: text(data['status']) ?? '',
+    introduction: text(data['introduction']),
   };
   const offset = match ? match[0].split(/\r?\n/).length - 1 : 0;
   return { meta, body: match ? source.slice(match[0].length) : source, offset };
@@ -145,6 +142,18 @@ describe('checkCharacterBody', () => {
       'masih ada teks placeholder dari template',
     ]);
     expect(messages(valid, { ...draft, status: 'published', introduction: 'Contoh entri karakter.' })).toEqual([
+      '"introduction" masih kosong atau berisi teks placeholder',
+    ]);
+  });
+});
+
+describe('frontmatter parsing', () => {
+  it('reads a multiline block-scalar introduction', () => {
+    const source =
+      '---\nname: Jiyan\nstatus: published\nintroduction: |-\n  Baris pertama.\n  Ganti dengan teks.\n---\n';
+    const { meta } = parse(source);
+    expect(meta.introduction).toBe('Baris pertama.\nGanti dengan teks.');
+    expect(checkCharacterBody(valid, meta).map((i) => i.message)).toEqual([
       '"introduction" masih kosong atau berisi teks placeholder',
     ]);
   });

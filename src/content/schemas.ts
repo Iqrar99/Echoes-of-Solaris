@@ -36,7 +36,7 @@ export const baseContentSchema = z.object({
   slug: slugSchema,
   status: statusSchema,
   lastUpdated: z.coerce.date(),
-  introduction: z.string().min(1).optional(),
+  introduction: z.string().trim().min(1).optional(),
   portrait: assetSchema.optional(),
   cover: assetSchema.optional(),
   audio: audioSchema.optional(),
