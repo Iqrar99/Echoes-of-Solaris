@@ -1,0 +1,4 @@
+# Old Karakter URLs; the section moved to /resonators.
+/characters /resonators 301
+/characters.html /resonators 301
+/characters/* /resonators/:splat 301

@@ -70,7 +70,7 @@ const image = data.portrait ?? data.cover;
 const audioSeconds = data.audioDuration === undefined ? undefined : parseDuration(data.audioDuration);
 const minutes = readingMinutes(entry.body ?? '');
 const updated = data.lastUpdated.toISOString().slice(0, 10);
-const href = `/characters/${entry.id}`;
+const href = `/resonators/${entry.id}`;
 ---
 
 <BaseLayout title={data.name} description={data.introduction} image={image}>
@@ -84,7 +84,7 @@ const href = `/characters/${entry.id}`;
       >
         <div>
           <nav aria-label="Remah roti" class="text-sm text-buih-400">
-            <a href="/characters" class="hover:text-buih-50 hover:underline">
+            <a href="/resonators" class="hover:text-buih-50 hover:underline">
               Resonator
             </a>
           </nav>
@@ -162,7 +162,7 @@ const href = `/characters/${entry.id}`;
               {relatedCharacters.map((related) => (
                 <li class="border-t border-laut-700">
                   <a
-                    href={`/characters/${related.slug}`}
+                    href={`/resonators/${related.slug}`}
                     class="flex min-h-11 items-center py-2 font-semibold text-buih-50 hover:underline"
                   >
                     {related.name}

@@ -4,9 +4,9 @@ import { normalize, searchItems, type SearchItem } from '@/lib/search';
 
 const items: SearchItem[] = [
   { title: 'Kisah Lama Jiyan', section: 'Companion Quest', href: '/companion-quests/jiyan' },
-  { title: 'Jiyan', section: 'Resonator', href: '/characters/jiyan' },
+  { title: 'Jiyan', section: 'Resonator', href: '/resonators/jiyan' },
   { title: 'Act 1: Kebangkitan', section: 'Main Story · Chapter 1', href: '/main-story/chapter-01/act-01' },
-  { title: 'Penjaga', section: 'Resonator', href: '/characters/penjaga', introduction: 'Jenderal Jinzhou.' },
+  { title: 'Penjaga', section: 'Resonator', href: '/resonators/penjaga', introduction: 'Jenderal Jinzhou.' },
 ];
 
 const titles = (query: string, limit?: number) => searchItems(items, query, limit).map((item) => item.title);

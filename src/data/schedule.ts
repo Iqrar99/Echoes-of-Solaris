@@ -57,7 +57,7 @@ export async function getSchedule() {
       channel: 'characters' as const,
       section: 'Resonator',
       title: entry.data.name,
-      href: `/characters/${entry.id}`,
+      href: `/resonators/${entry.id}`,
       introduction: entry.data.introduction,
       audio: entry.data.audio,
       audioSeconds: seconds(entry.data.audioDuration),
@@ -96,7 +96,7 @@ export async function getSchedule() {
       channel: 'characters',
       name: 'Resonator',
       description: 'Latar belakang dan kisah para Resonator.',
-      href: '/characters',
+      href: '/resonators',
       count: count('characters'),
     },
     {

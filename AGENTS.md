@@ -101,8 +101,9 @@ content:
   `aria-label`s, alt text and user-facing validation messages (the schema error messages are in Indonesian).
 - **Code, identifiers, code comments, commit messages and developer docs are English.**
 - Keep game terms (character names, place names, in-game terminology) as they appear in the game.
-- Call playable characters **Resonator** in UI copy ("Daftar Resonator"), not "karakter". Routes, slugs and
-  collection names stay `characters`. The "Kisah Karakter" body heading is still the content-format section name.
+- Call playable characters **Resonator** in UI copy ("Daftar Resonator"), not "karakter". Pages live under
+  `/resonators` (`public/_redirects` sends old `/characters` URLs there); the content folder and collection stay
+  `characters`. The "Kisah Karakter" body heading is still the content-format section name.
 - The site presents unofficial translations/summaries. Never present it as an official Wuthering Waves service, and keep
   the unofficial / not-affiliated / rights-holder attribution where pages show lore (spec §14).
 
