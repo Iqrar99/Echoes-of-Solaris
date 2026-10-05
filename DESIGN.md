@@ -326,11 +326,14 @@ in the desktop rail it stacks below. While its summary plays, a small signal lam
 ### Resonator tile
 
 A square portrait well (Shallow Night, 1px Hairline Sea frame, no radius) holding the Resonator's official head icon,
-or the name's initial in Archivo wide Rule Tide while no portrait exists. Beneath it, the name (Foam, 600, 1.125rem)
-with the rarity right-aligned ("5" and a drawn star, Drift, tabular), then a Drift meta line: attribute and weapon,
-each with its official icon when present, joined by `aria-hidden` middle dots. Portrait and name form one link; hover
-turns the frame Mist and underlines the name. Rarity is never gold or signal. The grid runs 2 columns on phones, 3 at
-`sm`, 4 at `md`, 5 at `lg`. Official assets carry a one-line non-commercial attribution under the grid.
+or the name's initial in Archivo wide Rule Tide while no portrait exists. The official attribute icon sits in the
+top-left corner and the weapon icon in the bottom-right, each on a small Abyss disc (80%) so it reads over any art;
+their names are screen-reader text only. Beneath the well: the name (Foam, 600, 0.875rem, 1rem from `sm`, one line)
+with the rarity right-aligned ("5" and a drawn star, Drift, tabular), then small outlined badges in Rule Tide: the
+audio summary (a four-bar glyph and its duration) and "Draf". Badges are information, not actions, so they never take
+signal. Portrait, name and badges form one link; hover turns the frame Mist and underlines the name. The grid runs 3
+columns on phones, 4 at `sm`, 5 at `md`, 7 at `lg`. Official assets carry a one-line non-commercial attribution
+under the grid. The Resonator page itself shows the half-body art (`cover`), never the head icon.
 
 ### Filter chip
 
