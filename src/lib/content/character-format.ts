@@ -108,7 +108,7 @@ export function checkCharacterBody(body: string, meta: CharacterMeta): FormatIss
       return;
     }
     if (/<\/?[A-Za-z][^>]*>/.test(text.replace(/`[^`]*`/g, ''))) {
-      issues.push({ line, message: 'HTML mentah tidak dipakai di cerita karakter (spec §53)' });
+      issues.push({ line, message: 'HTML mentah tidak dipakai di cerita Resonator (spec §53)' });
     }
     if (text.trim() !== '') current?.lines.push({ text, line });
   });

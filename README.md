@@ -1,6 +1,6 @@
 # Echoes of Solaris
 
-Situs lore **Wuthering Waves** berbahasa Indonesia: latar belakang karakter, Main Story, dan Companion Quest, dengan
+Situs lore **Wuthering Waves** berbahasa Indonesia: latar belakang Resonator, Main Story, dan Companion Quest, dengan
 ringkasan audio, progres membaca, dan pencarian.
 
 > Situs penggemar tidak resmi. Wuthering Waves dan seluruh kekayaan intelektual terkait adalah milik pemegang haknya.

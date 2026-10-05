@@ -55,7 +55,7 @@ export async function getSchedule() {
     ...characters.map((entry) => ({
       id: `characters/${entry.id}`,
       channel: 'characters' as const,
-      section: 'Karakter',
+      section: 'Resonator',
       title: entry.data.name,
       href: `/characters/${entry.id}`,
       introduction: entry.data.introduction,
@@ -94,7 +94,7 @@ export async function getSchedule() {
   const channels: ChannelSummary[] = [
     {
       channel: 'characters',
-      name: 'Karakter',
+      name: 'Resonator',
       description: 'Latar belakang dan kisah para Resonator.',
       href: '/characters',
       count: count('characters'),
@@ -109,7 +109,7 @@ export async function getSchedule() {
     {
       channel: 'companion-quests',
       name: 'Companion Quest',
-      description: 'Kisah personal bersama para karakter.',
+      description: 'Kisah personal bersama para Resonator.',
       href: '/companion-quests',
       count: count('companion-quests'),
     },

@@ -141,7 +141,7 @@ describe('checkCharacterBody', () => {
     expect(messages(body, { ...draft, status: 'published', introduction: 'Jenderal Jinzhou.' })).toEqual([
       'masih ada teks placeholder dari template',
     ]);
-    expect(messages(valid, { ...draft, status: 'published', introduction: 'Contoh entri karakter.' })).toEqual([
+    expect(messages(valid, { ...draft, status: 'published', introduction: 'Contoh entri Resonator.' })).toEqual([
       '"introduction" masih kosong atau berisi teks placeholder',
     ]);
   });

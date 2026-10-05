@@ -85,7 +85,7 @@ const href = `/characters/${entry.id}`;
         <div>
           <nav aria-label="Remah roti" class="text-sm text-buih-400">
             <a href="/characters" class="hover:text-buih-50 hover:underline">
-              Karakter
+              Resonator
             </a>
           </nav>
           <h1
@@ -122,7 +122,7 @@ const href = `/characters/${entry.id}`;
                 variant="hero"
               />
             ) : (
-              <p class="text-sm text-buih-400">Ringkasan audio untuk karakter ini menyusul.</p>
+              <p class="text-sm text-buih-400">Ringkasan audio untuk Resonator ini menyusul.</p>
             )}
           </div>
         </div>
@@ -153,9 +153,9 @@ const href = `/characters/${entry.id}`;
       </section>
 
       <aside aria-label="Konten terkait" class="space-y-10">
-        <section aria-labelledby="karakter-terkait">
-          <h2 id="karakter-terkait" class="text-sm font-semibold text-buih-200">
-            Karakter terkait
+        <section aria-labelledby="resonator-terkait">
+          <h2 id="resonator-terkait" class="text-sm font-semibold text-buih-200">
+            Resonator terkait
           </h2>
           {relatedCharacters.length > 0 ? (
             <ul class="mt-2 border-b border-laut-700">
@@ -208,7 +208,7 @@ const href = `/characters/${entry.id}`;
   </article>
 </BaseLayout>
 
-<script is:inline define:vars={{ record: { href, title: data.name, section: 'Karakter' }, key: LAST_VISITED_KEY }}>
+<script is:inline define:vars={{ record: { href, title: data.name, section: 'Resonator' }, key: LAST_VISITED_KEY }}>
   // Remember this page for the homepage Continue Reading section (spec §21, §23).
   try {
     localStorage.setItem(key, JSON.stringify(record));
