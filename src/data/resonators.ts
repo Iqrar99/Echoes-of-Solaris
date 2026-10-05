@@ -5,7 +5,7 @@ export interface ResonatorOption {
   value: string;
   /** Visible label; game terms stay as they appear in the game. */
   label: string;
-  /** Official in-game icon (used non-commercially with attribution), root-relative under `public/`. */
+  /** Official in-game icon (used non-commercially with attribution), root-relative under `public/`, without extension (.webp or .png). */
   icon?: string;
 }
 
@@ -19,7 +19,7 @@ export const resonatorFilterGroups = [
     options: resonatorAttributes.map((value) => ({
       value,
       label: title(value),
-      icon: `/images/icons/attributes/${value}.webp`,
+      icon: `/images/icons/attributes/${value}`,
     })),
   },
   {
@@ -28,7 +28,7 @@ export const resonatorFilterGroups = [
     options: resonatorWeapons.map((value) => ({
       value,
       label: title(value),
-      icon: `/images/icons/weapons/${value}.webp`,
+      icon: `/images/icons/weapons/${value}`,
     })),
   },
   {

@@ -19,8 +19,10 @@ const resonators = (await getCollection('characters', (entry) => isVisible(entry
 );
 
 // Official icons are dropped into public/ by hand; until a file exists the label stands alone.
-const hasIcon = (path: string | undefined): path is string =>
-  path !== undefined && existsSync(join(process.cwd(), 'public', path));
+const iconSrc = (base: string | undefined) =>
+  base === undefined
+    ? undefined
+    : ['.webp', '.png'].map((ext) => base + ext).find((path) => existsSync(join(process.cwd(), 'public', path)));
 
 const [attributeGroup, weaponGroup] = resonatorFilterGroups;
 const optionOf = (group: typeof attributeGroup | typeof weaponGroup, value: string | undefined) =>
@@ -59,8 +61,8 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                   <label class="relative shrink-0 cursor-pointer">
                     <input type="checkbox" name={group.key} value={option.value} class="peer sr-only" />
                     <span class="flex min-h-11 items-center gap-2 rounded-full border border-laut-600 px-4 text-sm font-semibold text-buih-200 transition-colors duration-200 peer-checked:border-buih-50 peer-checked:bg-buih-50 peer-checked:text-laut-950 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sinyal-400 hover:border-buih-200 hover:text-buih-50 peer-checked:hover:text-laut-950">
-                      {'icon' in option && hasIcon(option.icon) && (
-                        <img src={option.icon} alt="" width="20" height="20" class="size-5" />
+                      {'icon' in option && iconSrc(option.icon) && (
+                        <img src={iconSrc(option.icon)} alt="" width="20" height="20" class="size-5" />
                       )}
                       {group.key === 'rarity' ? (
                         <>
@@ -148,8 +150,8 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                             ·
                           </span>
                         )}
-                        {'icon' in item && hasIcon(item.icon) && (
-                          <img src={item.icon} alt="" width="16" height="16" class="size-4" />
+                        {'icon' in item && iconSrc(item.icon) && (
+                          <img src={iconSrc(item.icon)} alt="" width="16" height="16" class="size-4" />
                         )}
                         {item.label}
                       </span>
