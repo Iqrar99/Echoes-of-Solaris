@@ -342,7 +342,8 @@ Checked fills Rule Tide with a Seagrass border and Foam text, so the white offic
 Chips sit in labelled groups (`fieldset`/`legend`: Atribut,
 Senjata, Rarity) that always wrap, so every option is tappable without sideways scrolling. The selection mirrors the URL in English
 (`?attribute=aero&weapon=sword&rarity=5`), OR inside a group and AND across groups; the result count is announced
-politely and "Hapus penyaring" clears it. Without JavaScript the filters are hidden and every tile shows.
+politely. "Reset filters" sits under the last group as an outlined 44px pill with a reset glyph; it is disabled
+(dimmed Drift) until a filter is active, so the layout never jumps. Without JavaScript the filters are hidden and every tile shows.
 
 ### Channel row
 
