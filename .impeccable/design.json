@@ -1,68 +1,124 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-04T06:35:20+00:00",
+  "generatedAt": "2026-10-06T07:01:41.599Z",
   "title": "Design System: Echoes of Solaris",
   "extensions": {
     "colorMeta": {
       "laut-950": {
         "role": "neutral",
         "displayName": "Abyss",
-        "tonalRamp": ["#021a1c", "#05272a", "#0a3639", "#124b4b", "#1d6560"]
+        "tonalRamp": [
+          "#021a1c",
+          "#05272a",
+          "#0a3639",
+          "#124b4b",
+          "#1d6560"
+        ]
       },
       "laut-900": {
         "role": "neutral",
         "displayName": "Night Sea",
-        "tonalRamp": ["#021a1c", "#05272a", "#0a3639", "#124b4b", "#1d6560"]
+        "tonalRamp": [
+          "#021a1c",
+          "#05272a",
+          "#0a3639",
+          "#124b4b",
+          "#1d6560"
+        ]
       },
       "laut-800": {
         "role": "neutral",
         "displayName": "Shallow Night",
-        "tonalRamp": ["#021a1c", "#05272a", "#0a3639", "#124b4b", "#1d6560"]
+        "tonalRamp": [
+          "#021a1c",
+          "#05272a",
+          "#0a3639",
+          "#124b4b",
+          "#1d6560"
+        ]
       },
       "laut-700": {
         "role": "neutral",
         "displayName": "Hairline Sea",
-        "tonalRamp": ["#021a1c", "#05272a", "#0a3639", "#124b4b", "#1d6560"]
+        "tonalRamp": [
+          "#021a1c",
+          "#05272a",
+          "#0a3639",
+          "#124b4b",
+          "#1d6560"
+        ]
       },
       "laut-600": {
         "role": "neutral",
         "displayName": "Rule Tide",
-        "tonalRamp": ["#021a1c", "#05272a", "#0a3639", "#124b4b", "#1d6560"]
+        "tonalRamp": [
+          "#021a1c",
+          "#05272a",
+          "#0a3639",
+          "#124b4b",
+          "#1d6560"
+        ]
       },
       "buih-50": {
         "role": "neutral",
         "displayName": "Foam",
-        "tonalRamp": ["#93b8ae", "#cddbd3", "#f3eee2"]
+        "tonalRamp": [
+          "#93b8ae",
+          "#cddbd3",
+          "#f3eee2"
+        ]
       },
       "buih-200": {
         "role": "neutral",
         "displayName": "Mist",
-        "tonalRamp": ["#93b8ae", "#cddbd3", "#f3eee2"]
+        "tonalRamp": [
+          "#93b8ae",
+          "#cddbd3",
+          "#f3eee2"
+        ]
       },
       "buih-400": {
         "role": "neutral",
         "displayName": "Drift",
-        "tonalRamp": ["#93b8ae", "#cddbd3", "#f3eee2"]
+        "tonalRamp": [
+          "#93b8ae",
+          "#cddbd3",
+          "#f3eee2"
+        ]
       },
       "ganggang-300": {
         "role": "accent",
         "displayName": "Seagrass",
-        "tonalRamp": ["#7fd1c1"]
+        "tonalRamp": [
+          "#7fd1c1"
+        ]
       },
       "sinyal-300": {
         "role": "primary",
         "displayName": "Signal Glow",
-        "tonalRamp": ["#f2663f", "#ff8a68", "#ffb39c"]
+        "tonalRamp": [
+          "#f2663f",
+          "#ff8a68",
+          "#ffb39c"
+        ]
       },
       "sinyal-400": {
         "role": "primary",
         "displayName": "Signal Coral",
-        "tonalRamp": ["#f2663f", "#ff8a68", "#ffb39c"]
+        "tonalRamp": [
+          "#f2663f",
+          "#ff8a68",
+          "#ffb39c"
+        ]
       },
       "sinyal-500": {
         "role": "primary",
         "displayName": "Signal Ember",
-        "tonalRamp": ["#f2663f", "#ff8a68", "#ffb39c"]
+        "tonalRamp": [
+          "#f2663f",
+          "#ff8a68",
+          "#ffb39c"
+        ]
       }
     },
     "typographyMeta": {
@@ -129,6 +185,16 @@
         "name": "lamp-pulse",
         "value": "box-shadow ring 0 to 6px, 2.4s alternate infinite",
         "purpose": "The on-air lamp pulse; reduced motion disables it."
+      },
+      {
+        "name": "tide-fill",
+        "value": "background-size 300ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Hover on filter chips (rises from bottom) and the reset pill (fills from left)."
+      },
+      {
+        "name": "portrait-zoom",
+        "value": "transform 600ms cubic-bezier(0.16, 1, 0.3, 1), scale(1.05)",
+        "purpose": "Hover on a Resonator tile portrait."
       }
     ],
     "breakpoints": [

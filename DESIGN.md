@@ -194,7 +194,8 @@ A cold, deep teal ground with warm foam text and one hot signal accent.
 
 - **Seagrass** (ganggang-300, #7fd1c1): h2 section headings inside story prose (character pages), so long lore
   reads in clear sections instead of an unbroken wall of foam. 8.87:1 on laut-900. It is a sea tint, not a signal:
-  it never marks on-air state, actions, focus, links or dividers, so the Signal Reserve Rule still holds.
+  it never marks on-air state, actions, focus, links or dividers, so the Signal Reserve Rule still holds. Its one
+  other use is the 1px border of a checked filter chip, where it marks a selection, not an action.
 
 ### Named Rules
 
@@ -248,7 +249,9 @@ and a fixed 22rem rail, with 48px column gaps in the hero and 64px below it. The
 gutters. Bands stack vertically: station header (Shallow Night), hero band (Shallow Night, closed by a hairline), then
 the page field (Night Sea) with sections spaced 56px apart.
 
-Inside the hero, the h1 and intro sit side by side on desktop with the intro aligned to the h1 baseline; a Rule Tide
+The homepage hero is a poster column: on desktop the h1 (up to 6rem, capped near 11ch) sits vertically centred
+beside a 28rem cover image (3:4, a Rule Tide top rule) that sinks 6rem past the band into the page below; on phones the
+cover follows the h1 at 16:10. A Rule Tide
 rule then separates the on-air block from the schedule rail. Lists are runs of rows, each opened by a 1px top rule and
 the list closed by a bottom rule; rows carry 16px vertical padding. Every interactive target is at least 44px tall.
 Meta lines wrap with small gaps instead of truncating; long titles balance (`text-wrap: balance` on h1 to h3).
@@ -331,7 +334,8 @@ top-left corner and the weapon icon in the bottom-right, each on a small Abyss d
 their names are screen-reader text only. Beneath the well: the name (Foam, 600, 0.875rem, 1rem from `sm`, one line)
 with the rarity right-aligned ("5" and a drawn star, Drift, tabular), then small outlined badges in Rule Tide: the
 audio summary (a four-bar glyph and its duration) and "Draf". Badges are information, not actions, so they never take
-signal. Portrait, name and badges form one link; hover turns the frame Mist and underlines the name. The grid runs 3
+signal. Portrait, name and badges form one link; hover turns the frame Mist, underlines the name and pushes the
+portrait in slowly (scale 1.05, 600ms, `--ease-out-expo`; no zoom under reduced motion). The grid runs 3
 columns on phones, 4 at `sm`, 5 at `md`, 7 at `lg`. Official assets carry a one-line non-commercial attribution
 under the grid. The Resonator page itself shows the half-body art (`cover`), never the head icon.
 
@@ -343,7 +347,9 @@ Chips sit in labelled groups (`fieldset`/`legend`: Atribut,
 Senjata, Rarity) that always wrap, so every option is tappable without sideways scrolling. The selection mirrors the URL in English
 (`?attribute=aero&weapon=sword&rarity=5`), OR inside a group and AND across groups; the result count is announced
 politely. "Reset filters" sits under the last group as an outlined 44px pill with a reset glyph; it is disabled
-(dimmed Drift) until a filter is active, so the layout never jumps. Without JavaScript the filters are hidden and every tile shows.
+(dimmed Drift) until a filter is active, so the layout never jumps. On hover a Hairline Sea
+band rises through an unchecked chip from its bottom edge, and fills the enabled reset pill from the left ("tide fill",
+300ms, `--ease-out-expo`); reduced motion shows the fill without the travel. Without JavaScript the filters are hidden and every tile shows.
 
 ### Channel row
 
