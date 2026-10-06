@@ -47,6 +47,13 @@
     scrollbar-color: var(--color-laut-600) var(--color-laut-950);
   }
 
+  /* In-page jumps (table of contents, back to top) glide; reduced motion keeps the instant jump below. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
     @apply bg-laut-900 font-sans text-buih-200 antialiased;
     caret-color: var(--color-sinyal-400);

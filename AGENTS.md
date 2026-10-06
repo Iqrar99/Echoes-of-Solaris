@@ -92,6 +92,9 @@ content:
   reaches the site) to `content/characters/<slug>.mdx`. `tests/unit/character-format.test.ts` checks every character
   file against `src/lib/content/character-format.ts`: required sections in order, `##`/`###` only, fixed table
   headers, no `---`; template placeholders fail only once an entry is `published`.
+- **Favourite item images** are optional: begin the "Nama Barang" cell with an empty-alt Markdown image
+  (`| ![](/images/items/<slug>-<item>.webp) _Nama Barang_ |`); the name beside it is the text alternative. Image
+  paths must be root-relative or `https://`, or the format test fails.
 - **MDX is trusted but restrained.** Avoid raw HTML in MDX unless it is deliberately controlled (spec §53).
 - Changing a schema means updating the existing content, the sample entries and the tests in the same change.
 

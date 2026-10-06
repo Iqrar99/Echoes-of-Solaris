@@ -5,24 +5,15 @@
  * each Resonator's own page. Without JavaScript every tile shows and the
  * filters stay hidden.
  */
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { getCollection } from 'astro:content';
 
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { resonatorFilterGroups } from '@/data/resonators';
+import { resonatorFilterGroups, resonatorIcon } from '@/data/resonators';
 import { includeDrafts, isVisible } from '@/lib/content/status';
 
 const resonators = (await getCollection('characters', (entry) => isVisible(entry.data.status, includeDrafts))).sort(
   (a, b) => a.data.name.localeCompare(b.data.name, 'id'),
 );
-
-// Official icons are dropped into public/ by hand; until a file exists the label stands alone.
-const iconSrc = (base: string | undefined) =>
-  base === undefined
-    ? undefined
-    : ['.webp', '.png'].map((ext) => base + ext).find((path) => existsSync(join(process.cwd(), 'public', path)));
 
 const [attributeGroup, weaponGroup] = resonatorFilterGroups;
 const optionOf = (group: typeof attributeGroup | typeof weaponGroup, value: string | undefined) =>
@@ -61,8 +52,8 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                   <label class="relative shrink-0 cursor-pointer">
                     <input type="checkbox" name={group.key} value={option.value} class="peer sr-only" />
                     <span class="filter-chip flex min-h-11 items-center gap-1.5 rounded-full border border-laut-600 px-3 text-sm font-semibold text-buih-200 transition-colors duration-200 peer-checked:border-ganggang-300 peer-checked:bg-laut-600 peer-checked:text-buih-50 sm:gap-2 sm:px-4 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sinyal-400 hover:border-buih-200 hover:text-buih-50">
-                      {'icon' in option && iconSrc(option.icon) && (
-                        <img src={iconSrc(option.icon)} alt="" width="20" height="20" class="size-5" />
+                      {'icon' in option && resonatorIcon(option.icon) && (
+                        <img src={resonatorIcon(option.icon)} alt="" width="20" height="20" class="size-5" />
                       )}
                       {group.key === 'rarity' ? (
                         <>
@@ -149,8 +140,14 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                               corner,
                             ]}
                           >
-                            {iconSrc(option.icon) ? (
-                              <img src={iconSrc(option.icon)} alt="" width="20" height="20" class="size-4 sm:size-5" />
+                            {resonatorIcon(option.icon) ? (
+                              <img
+                                src={resonatorIcon(option.icon)}
+                                alt=""
+                                width="20"
+                                height="20"
+                                class="size-4 sm:size-5"
+                              />
                             ) : (
                               <span aria-hidden="true" class="px-1 text-xs font-semibold text-buih-50">
                                 {option.label}

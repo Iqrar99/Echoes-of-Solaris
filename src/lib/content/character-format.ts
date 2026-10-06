@@ -81,6 +81,13 @@ export function checkCharacterBody(body: string, meta: CharacterMeta): FormatIss
       return;
     }
 
+    // Images (e.g. favourite items) follow the asset rule: root-relative under public/ or an https URL (R2).
+    for (const [, src = ''] of text.matchAll(/!\[[^\]]*\]\(\s*([^)\s]+)/g)) {
+      if (!src.startsWith('/') && !src.startsWith('https://')) {
+        issues.push({ line, message: `gambar "${src}" harus berupa path "/images/..." atau URL https://` });
+      }
+    }
+
     if (text.trimStart().startsWith('|')) {
       tableRows.push({ text, line });
       current?.lines.push({ text, line });
@@ -198,4 +205,23 @@ export function checkCharacterBody(body: string, meta: CharacterMeta): FormatIss
   }
 
   return issues.sort((a, b) => a.line - b.line);
+}
+
+/**
+ * The one-line ability name under "## Nama Kemampuan", without its emphasis markers, so the
+ * Resonator page can lift it into the header. Undefined while the section is missing, empty or
+ * still holds template text.
+ */
+export function abilityName(body: string): string | undefined {
+  const lines = body.split(/\r?\n/);
+  const start = lines.findIndex((line) => line.trim() === `## ${SECTIONS[0]}`);
+  if (start === -1) return undefined;
+  for (const raw of lines.slice(start + 1)) {
+    const text = raw.trim();
+    if (text.startsWith('#')) return undefined;
+    if (text === '') continue;
+    const name = text.replace(/^([_*]+)(.+)\1$/, '$2').trim();
+    return name === '' || PLACEHOLDERS.some((pattern) => pattern.test(name)) ? undefined : name;
+  }
+  return undefined;
 }

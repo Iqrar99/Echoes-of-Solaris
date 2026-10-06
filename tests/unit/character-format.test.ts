@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 
-import { checkCharacterBody, type CharacterMeta } from '@/lib/content/character-format';
+import { abilityName, checkCharacterBody, type CharacterMeta } from '@/lib/content/character-format';
 
 const root = process.cwd();
 const TEMPLATE = join(root, 'templates', 'character.mdx');
@@ -94,6 +94,15 @@ describe('checkCharacterBody', () => {
     expect(found[0]?.line).toBe(1);
   });
 
+  it('accepts item images with root-relative or https paths only', () => {
+    const withImage = (src: string) => valid.replace('| *Medicine Box* |', `| ![](${src}) *Medicine Box* |`);
+    expect(messages(withImage('/images/items/medicine-box.webp'))).toEqual([]);
+    expect(messages(withImage('https://media.example.com/medicine-box.webp'))).toEqual([]);
+    expect(messages(withImage('images/medicine-box.webp'))).toEqual([
+      'gambar "images/medicine-box.webp" harus berupa path "/images/..." atau URL https://',
+    ]);
+  });
+
   it('reports missing, unknown, duplicate and out-of-order sections', () => {
     expect(messages(valid.replace('## Nama Kemampuan\n\nWindborne Rider\n\n', ''))).toContain(
       'bagian wajib "Nama Kemampuan" belum ada',
@@ -144,6 +153,19 @@ describe('checkCharacterBody', () => {
     expect(messages(valid, { ...draft, status: 'published', introduction: 'Contoh entri Resonator.' })).toEqual([
       '"introduction" masih kosong atau berisi teks placeholder',
     ]);
+  });
+});
+
+describe('abilityName', () => {
+  it('reads the line under Nama Kemampuan without emphasis', () => {
+    expect(abilityName('## Nama Kemampuan\n\n_Thawborn Renewal_\n\n## Laporan')).toBe('Thawborn Renewal');
+    expect(abilityName('## Nama Kemampuan\n\nWindborne Rider\n')).toBe('Windborne Rider');
+  });
+
+  it('is undefined for a missing, empty or placeholder section', () => {
+    expect(abilityName('## Laporan Pemeriksaan\n\nIsi.')).toBeUndefined();
+    expect(abilityName('## Nama Kemampuan\n\n## Laporan Pemeriksaan')).toBeUndefined();
+    expect(abilityName('## Nama Kemampuan\n\nGanti dengan nama kemampuan Resonator.')).toBeUndefined();
   });
 });
 

@@ -1,0 +1,46 @@
+---
+/**
+ * Floating "back to top" button for long reading pages. It appears once the reader
+ * is a screen past the top. It needs JavaScript to scroll, so without it the
+ * control stays hidden and the page is unaffected. Foam on the sea so it is
+ * noticed over any text, never signal: it is navigation, not the listen action.
+ */
+---
+
+<button
+  type="button"
+  id="back-to-top"
+  aria-label="Kembali ke atas"
+  class="fixed right-4 bottom-4 z-40 grid size-11 translate-y-2 place-items-center rounded-full bg-buih-50 text-laut-950 opacity-0 transition-[opacity,translate,background-color] duration-300 ease-(--ease-out-expo) hover:bg-buih-200 data-[shown]:translate-y-0 data-[shown]:opacity-100 sm:right-6 sm:bottom-6"
+  hidden
+>
+  <svg viewBox="0 0 20 20" aria-hidden="true" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8">
+    <path d="M10 16V4m-5 5 5-5 5 5" stroke-linecap="round" stroke-linejoin="round"></path>
+  </svg>
+</button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('#back-to-top');
+  if (button) {
+    button.hidden = false;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const shown = window.scrollY > window.innerHeight;
+      button.toggleAttribute('data-shown', shown);
+      // Out of reach while invisible, so keyboard users never tab onto a hidden control.
+      button.inert = !shown;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    button.addEventListener('click', () => window.scrollTo({ top: 0 }));
+    update();
+  }
+</script>

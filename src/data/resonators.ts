@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { resonatorAttributes, resonatorRarities, resonatorWeapons } from '@/content/schemas';
 
 export interface ResonatorOption {
@@ -39,3 +42,13 @@ export const resonatorFilterGroups = [
 ] as const satisfies readonly { key: string; legend: string; options: readonly ResonatorOption[] }[];
 
 export type ResonatorFilterKey = (typeof resonatorFilterGroups)[number]['key'];
+
+/** The attribute or weapon option a Resonator's frontmatter value names, for its label and icon. */
+export const resonatorOption = (key: 'attribute' | 'weapon', value: string | undefined): ResonatorOption | undefined =>
+  resonatorFilterGroups.find((group) => group.key === key)?.options.find((option) => option.value === value);
+
+/** Official icons are dropped into public/ by hand; until a file exists the label stands alone. Build time only. */
+export const resonatorIcon = (base: string | undefined) =>
+  base === undefined
+    ? undefined
+    : ['.webp', '.png'].map((ext) => base + ext).find((path) => existsSync(join(process.cwd(), 'public', path)));

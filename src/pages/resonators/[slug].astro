@@ -1,17 +1,23 @@
 ---
 /**
- * Character page (spec §10): portrait, introduction, audio summary, backstory,
- * related characters and the stories that feature the character. Links come
- * from validated slugs (spec §50). Everything renders without JavaScript.
+ * Resonator page (spec §10): a broadcast profile. The header band carries who the
+ * Resonator is (attribute, weapon, rarity, ability) and the audio summary; the body
+ * is the story with a table of contents; the page closes with the stories that
+ * feature the Resonator and related Resonators. Links come from validated slugs
+ * (spec §50). Everything renders without JavaScript.
  */
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render } from 'astro:content';
 
 import AudioSummary from '@/components/audio/AudioSummary.astro';
+import ScheduleRow from '@/components/cards/ScheduleRow.astro';
+import BackToTop from '@/components/ui/BackToTop.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
+import { resonatorIcon, resonatorOption } from '@/data/resonators';
 import { getSchedule } from '@/data/schedule';
 import { site } from '@/data/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { abilityName } from '@/lib/content/character-format';
 import { parseDuration, readingMinutes } from '@/lib/content/feed';
 import { featuresCharacter, linkableCharacters } from '@/lib/content/related';
 import { includeDrafts, isVisible } from '@/lib/content/status';
@@ -25,7 +31,7 @@ export const getStaticPaths = (async () => {
 
 const { entry } = Astro.props;
 const { data } = entry;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 
 const [{ entries }, characters, acts, quests] = await Promise.all([
   getSchedule(),
@@ -39,13 +45,21 @@ const scheduled = new Map(entries.map((item) => [item.id, item]));
 const visibleCharacters = new Set(
   entries.filter((item) => item.channel === 'characters').map((item) => item.id.replace('characters/', '')),
 );
-const names = new Map(characters.map((character) => [character.id, character.data.name]));
+const characterById = new Map(characters.map((character) => [character.id, character.data]));
 
 const relatedCharacters = linkableCharacters(
   data.relatedCharacters.map((ref) => ref.id),
   entry.id,
   visibleCharacters,
-).map((slug) => ({ slug, name: names.get(slug) ?? slug }));
+).map((slug) => {
+  const related = characterById.get(slug);
+  return {
+    slug,
+    name: related?.name ?? slug,
+    portrait: related?.portrait,
+    attribute: resonatorOption('attribute', related?.attribute)?.label,
+  };
+});
 
 const storiesFrom = (prefix: string, items: { id: string; character?: string | undefined; related: string[] }[]) =>
   items
@@ -53,18 +67,39 @@ const storiesFrom = (prefix: string, items: { id: string; character?: string | u
     .map((item) => scheduled.get(`${prefix}/${item.id}`))
     .filter((item) => item !== undefined);
 
-const mainStory = storiesFrom(
-  'main-story',
-  acts.map((act) => ({ id: act.id, related: act.data.relatedCharacters.map((ref) => ref.id) })),
-);
-const companionQuests = storiesFrom(
-  'companion-quests',
-  quests.map((quest) => ({
-    id: quest.id,
-    character: quest.data.character?.id,
-    related: quest.data.relatedCharacters.map((ref) => ref.id),
-  })),
-);
+const stories = [
+  ...storiesFrom(
+    'main-story',
+    acts.map((act) => ({ id: act.id, related: act.data.relatedCharacters.map((ref) => ref.id) })),
+  ),
+  ...storiesFrom(
+    'companion-quests',
+    quests.map((quest) => ({
+      id: quest.id,
+      character: quest.data.character?.id,
+      related: quest.data.relatedCharacters.map((ref) => ref.id),
+    })),
+  ),
+];
+
+// Identity shown in the header: attribute and weapon with their official icons, then rarity.
+const identity = [resonatorOption('attribute', data.attribute), resonatorOption('weapon', data.weapon)]
+  .filter((option) => option !== undefined)
+  .map((option) => ({ label: option.label, icon: resonatorIcon(option.icon) }));
+
+// The ability name moves into the header; its one-line section is then hidden in the body (see style below).
+const ability = abilityName(entry.body ?? '');
+
+// Table of contents: every section, plus the sub-stories of "Kisah Karakter", plus the closing lists.
+const toc: { slug: string; text: string; depth: number }[] = [];
+let parent = '';
+for (const heading of headings) {
+  if (heading.depth === 2) parent = heading.slug;
+  if (heading.depth === 2 && !(ability && heading.slug === 'nama-kemampuan')) toc.push(heading);
+  if (heading.depth === 3 && parent === 'kisah-karakter') toc.push(heading);
+}
+if (stories.length > 0) toc.push({ slug: 'muncul-dalam-cerita', text: 'Muncul dalam cerita', depth: 2 });
+if (relatedCharacters.length > 0) toc.push({ slug: 'resonator-terkait', text: 'Resonator terkait', depth: 2 });
 
 // The page shows half-body art (`cover`); the square head icon (`portrait`) is only for tiles and link previews.
 const image = data.cover;
@@ -79,23 +114,72 @@ const href = `/resonators/${entry.id}`;
     <header class="border-b border-laut-700 bg-laut-800">
       <div
         class:list={[
-          'mx-auto grid max-w-6xl gap-x-12 gap-y-8 px-4 py-10 sm:py-16',
-          image && 'lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end',
+          'mx-auto grid max-w-6xl gap-x-12 px-4 pt-10 pb-12 sm:pt-16 sm:pb-16',
+          image && 'md:grid-cols-[minmax(0,1fr)_16rem] lg:grid-cols-[minmax(0,1fr)_24rem]',
         ]}
       >
-        <div>
+        <div class="md:col-start-1 md:row-start-1">
           <nav aria-label="Remah roti" class="text-sm text-buih-400">
-            <a href="/resonators" class="hover:text-buih-50 hover:underline">
+            <a href="/resonators" class="inline-flex min-h-11 items-center hover:text-buih-50 hover:underline">
               Resonator
             </a>
           </nav>
           <h1
             id="judul"
-            class="font-wide mt-3 text-[clamp(2.25rem,7.5vw,5rem)] leading-[0.95] font-bold tracking-[-0.03em] text-buih-50"
+            class="font-wide mt-1 text-[clamp(2.25rem,7.5vw,5rem)] leading-[0.95] font-bold tracking-[-0.03em] text-balance text-buih-50"
           >
             {data.name}
           </h1>
-          <p class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-buih-400">
+          {(identity.length > 0 || data.rarity) && (
+            <ul class="mt-5 flex flex-wrap gap-2" aria-label="Identitas">
+              {identity.map((item) => (
+                <li class="inline-flex h-8 items-center gap-1.5 rounded-full border border-laut-600 pr-3 pl-1.5 text-sm font-semibold text-buih-200">
+                  {item.icon ? (
+                    <img src={item.icon} alt="" width="20" height="20" class="size-5" />
+                  ) : (
+                    <span class="w-1" />
+                  )}
+                  {item.label}
+                </li>
+              ))}
+              {data.rarity && (
+                <li class="inline-flex h-8 items-center gap-1 rounded-full border border-laut-600 px-3 text-sm font-semibold text-buih-200 tabular-nums">
+                  {data.rarity}
+                  <svg viewBox="0 0 20 20" aria-hidden="true" class="size-3.5 fill-current">
+                    <path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6-4.5-4.2 6.1-.7z" />
+                  </svg>
+                  <span class="sr-only">bintang</span>
+                </li>
+              )}
+            </ul>
+          )}
+          {ability && (
+            <p class="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span class="text-sm text-buih-400">Kemampuan</span>
+              <span class="font-wide text-xl leading-snug font-semibold tracking-[-0.01em] text-buih-50 sm:text-2xl">
+                {ability}
+              </span>
+            </p>
+          )}
+        </div>
+
+        {image && (
+          <figure class="cover-art mt-8 aspect-[4/3] max-w-md overflow-hidden md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:aspect-[4/5] md:max-w-none md:self-end lg:-mb-28">
+            <img
+              src={image}
+              alt={`Potret ${data.name}`}
+              width="704"
+              height="880"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              class="h-full w-full object-cover object-[50%_40%] md:object-top"
+            />
+          </figure>
+        )}
+
+        <div class="md:col-start-1 md:row-start-2">
+          <p class="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-buih-400 tabular-nums">
             <span>Baca {minutes} menit</span>
             <span aria-hidden="true">·</span>
             <span>
@@ -110,9 +194,11 @@ const href = `/resonators/${entry.id}`;
               </span>
             )}
           </p>
-          <p class="mt-5 max-w-[60ch] font-serif text-lg leading-relaxed whitespace-pre-line text-buih-200">
-            {data.introduction}
-          </p>
+          {data.introduction && (
+            <p class="mt-5 max-w-[60ch] font-serif text-lg leading-relaxed whitespace-pre-line text-buih-200">
+              {data.introduction}
+            </p>
+          )}
           <div class="mt-8 max-w-2xl">
             {data.audio ? (
               <AudioSummary
@@ -127,87 +213,264 @@ const href = `/resonators/${entry.id}`;
             )}
           </div>
         </div>
-        {image && (
-          <div class="aspect-[4/5] max-w-sm overflow-hidden border-t border-laut-600 lg:-mb-16 lg:max-w-none">
-            <img
-              src={image}
-              alt={`Potret ${data.name}`}
-              width="704"
-              height="880"
-              loading="eager"
-              decoding="async"
-              class="h-full w-full object-cover object-top"
-            />
-          </div>
-        )}
       </div>
     </header>
 
-    <div class="mx-auto grid max-w-6xl gap-x-16 gap-y-14 px-4 pt-14 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <section aria-labelledby="latar-belakang">
-        <h2 id="latar-belakang" class="font-wide text-2xl font-bold tracking-[-0.01em] text-buih-50">
-          Latar Belakang
-        </h2>
-        <div class="prose mt-6 max-w-prose font-serif prose-invert prose-headings:font-sans prose-h2:text-ganggang-300 prose-h3:text-buih-400 prose-a:text-buih-50 prose-strong:text-buih-50 prose-code:before:content-none prose-code:after:content-none [--tw-prose-invert-body:var(--color-buih-200)]">
-          <Content />
-        </div>
-      </section>
-
-      <aside aria-label="Konten terkait" class="space-y-10">
-        <section aria-labelledby="resonator-terkait">
-          <h2 id="resonator-terkait" class="text-sm font-semibold text-buih-200">
-            Resonator terkait
-          </h2>
-          {relatedCharacters.length > 0 ? (
-            <ul class="mt-2 border-b border-laut-700">
-              {relatedCharacters.map((related) => (
-                <li class="border-t border-laut-700">
+    <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_14rem]">
+      {toc.length > 1 && (
+        <details class="toc-mobile group mb-10 border-y border-laut-700 lg:hidden">
+          <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold text-buih-50 [&::-webkit-details-marker]:hidden">
+            Daftar isi
+            <svg
+              viewBox="0 0 20 20"
+              aria-hidden="true"
+              class="size-4 text-buih-400 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <nav aria-label="Daftar isi" class="pb-3">
+            <ol>
+              {toc.map((item) => (
+                <li>
                   <a
-                    href={`/resonators/${related.slug}`}
-                    class="flex min-h-11 items-center py-2 font-semibold text-buih-50 hover:underline"
+                    href={`#${item.slug}`}
+                    class:list={[
+                      'flex min-h-11 items-center text-sm hover:text-buih-50 hover:underline',
+                      item.depth === 3 ? 'pl-4 text-buih-400' : 'text-buih-200',
+                    ]}
                   >
-                    {related.name}
+                    {item.text}
                   </a>
                 </li>
               ))}
-            </ul>
-          ) : (
-            <p class="mt-2 text-sm text-buih-400">Belum ada.</p>
-          )}
+            </ol>
+          </nav>
+        </details>
+      )}
+
+      <div
+        class:list={[
+          'character-prose prose max-w-prose min-w-0 font-serif prose-invert prose-headings:scroll-mt-6 prose-headings:font-sans prose-h2:text-ganggang-300 prose-h3:text-buih-400 prose-a:text-buih-50 prose-strong:text-buih-50 prose-code:before:content-none prose-code:after:content-none [--tw-prose-invert-body:var(--color-buih-200)] prose-h2:first:mt-0',
+          ability && 'lift-ability',
+        ]}
+      >
+        <Content />
+      </div>
+
+      {toc.length > 1 && (
+        <nav aria-label="Daftar isi" class:list={['hidden lg:block', image && 'lg:pt-24']}>
+          <div class="sticky top-8">
+            <h2 class="text-sm font-semibold text-buih-200">Daftar isi</h2>
+            <ol class="toc mt-3 border-l border-laut-700">
+              {toc.map((item) => (
+                <li>
+                  <a
+                    href={`#${item.slug}`}
+                    data-toc={item.slug}
+                    class:list={[
+                      '-ml-px flex min-h-9 items-center border-l border-transparent py-1 text-sm leading-snug transition-colors duration-200 hover:text-buih-50 aria-[current=true]:border-buih-50 aria-[current=true]:text-buih-50',
+                      item.depth === 3 ? 'pl-7 text-buih-400' : 'pl-4 text-buih-200',
+                    ]}
+                  >
+                    {item.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </nav>
+      )}
+    </div>
+
+    <div class="mx-auto mt-16 grid max-w-6xl gap-x-16 gap-y-14 px-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      {stories.length > 0 && (
+        <section aria-labelledby="muncul-dalam-cerita" class="min-w-0">
+          <h2
+            id="muncul-dalam-cerita"
+            class="font-wide scroll-mt-6 text-2xl font-bold tracking-[-0.01em] text-balance text-buih-50"
+          >
+            Muncul dalam cerita
+          </h2>
+          <ul class="mt-4 border-b border-laut-700">
+            {stories.map((story) => (
+              <ScheduleRow entry={story} />
+            ))}
+          </ul>
         </section>
+      )}
 
-        {[
-          { id: 'main-story', title: 'Main Story', items: mainStory },
-          { id: 'companion-quest', title: 'Companion Quest', items: companionQuests },
-        ].map((group) => (
-          <section aria-labelledby={`terkait-${group.id}`}>
-            <h2 id={`terkait-${group.id}`} class="text-sm font-semibold text-buih-200">
-              {group.title}
-            </h2>
-            {group.items.length > 0 ? (
-              <ul class="mt-2 border-b border-laut-700">
-                {group.items.map((story) => (
-                  <li class="border-t border-laut-700 py-2">
-                    <a href={story.href} class="font-semibold text-buih-50 hover:underline">
-                      {story.title}
-                    </a>
-                    <p class="text-sm text-buih-400">{story.section}</p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p class="mt-2 text-sm text-buih-400">Belum ada.</p>
-            )}
-          </section>
-        ))}
+      {relatedCharacters.length > 0 && (
+        <section aria-labelledby="resonator-terkait" class:list={[stories.length === 0 && 'lg:col-start-2']}>
+          <h2
+            id="resonator-terkait"
+            class="font-wide scroll-mt-6 text-2xl font-bold tracking-[-0.01em] text-balance text-buih-50"
+          >
+            Resonator terkait
+          </h2>
+          <ul class="mt-4 border-b border-laut-700">
+            {relatedCharacters.map((related) => (
+              <li class="border-t border-laut-700">
+                <a href={`/resonators/${related.slug}`} class="group flex items-center gap-4 py-3">
+                  <span class="relative size-12 shrink-0 overflow-hidden border border-laut-700 bg-laut-800 transition-colors duration-200 group-hover:border-buih-200">
+                    {related.portrait ? (
+                      <img
+                        src={related.portrait}
+                        alt=""
+                        width="96"
+                        height="96"
+                        loading="lazy"
+                        decoding="async"
+                        class="size-full object-cover"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        class="font-wide absolute inset-0 grid place-items-center text-lg font-bold text-laut-600"
+                      >
+                        {related.name.charAt(0)}
+                      </span>
+                    )}
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block truncate font-semibold text-buih-50 decoration-1 underline-offset-4 group-hover:underline">
+                      {related.name}
+                    </span>
+                    {related.attribute && <span class="block text-sm text-buih-400">{related.attribute}</span>}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-        <p class="border-t border-laut-700 pt-4 font-serif text-sm leading-relaxed text-buih-400">
-          Teks ini terjemahan dan ringkasan tidak resmi dari {site.name}, bukan terjemahan resmi Wuthering Waves.
-        </p>
-      </aside>
+      <p class="max-w-[60ch] border-t border-laut-700 pt-4 text-sm leading-relaxed text-buih-400 lg:col-span-2">
+        Teks ini terjemahan dan ringkasan tidak resmi dari {site.name}, bukan terjemahan resmi Wuthering Waves. Potret
+        dan ikon resmi milik pemegang haknya, dipakai untuk keperluan nonkomersial.
+      </p>
     </div>
   </article>
+  <BackToTop />
 </BaseLayout>
+
+<style is:global>
+  /* The half-body art is cut out on a transparent ground; its cropped lower edge dissolves into the sea. */
+  .cover-art {
+    mask-image: linear-gradient(to bottom, var(--color-laut-950) 70%, transparent);
+  }
+
+  /* The ability name already sits in the header, so its one-line section is not repeated in the body. */
+  .lift-ability #nama-kemampuan,
+  .lift-ability #nama-kemampuan + p {
+    display: none;
+  }
+  .lift-ability #nama-kemampuan + p + h2 {
+    margin-top: 0;
+  }
+
+  /* Favourite items may lead their name cell with an image: a framed square, like a Resonator tile's well. */
+  .character-prose td img {
+    display: block;
+    width: 4rem;
+    height: 4rem;
+    margin: 0 0 0.5rem;
+    object-fit: contain;
+    border: 1px solid var(--color-laut-700);
+    background: var(--color-laut-800);
+  }
+  @media (width >= 40rem) {
+    .character-prose td:first-child:has(img) {
+      min-width: 8rem;
+    }
+    /* Typography aligns cells on the baseline, which drops the narration below a leading image. */
+    .character-prose td {
+      vertical-align: top;
+    }
+  }
+
+  /* Two-column story tables (Barang Favorit, opinions, glossary) stack into hairline rows on phones. */
+  @media (width < 40rem) {
+    .character-prose table,
+    .character-prose tbody,
+    .character-prose tr,
+    .character-prose td {
+      display: block;
+    }
+    .character-prose thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .character-prose tr {
+      border-top: 1px solid var(--color-laut-700);
+      padding-block: 0.75rem;
+    }
+    .character-prose tbody tr:last-child {
+      border-bottom: 1px solid var(--color-laut-700);
+    }
+    .character-prose td {
+      padding: 0;
+    }
+    .character-prose td:first-child {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--color-buih-50);
+    }
+    .character-prose td + td {
+      margin-top: 0.25rem;
+    }
+    .character-prose td:first-child:has(img) {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .character-prose td img {
+      width: 3.5rem;
+      height: 3.5rem;
+      margin: 0;
+    }
+  }
+</style>
+
+<script>
+  // Marks the section being read in the desktop table of contents. Without JavaScript the links still jump.
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')].map((link) => [link.dataset['toc'], link]),
+  );
+  const targets = [...links.keys()]
+    .map((id) => (id ? document.getElementById(id) : null))
+    .filter((target) => target !== null);
+
+  if (targets.length > 0) {
+    const mark = () => {
+      // The current section is the last heading that has passed the upper third of the viewport.
+      const line = window.innerHeight / 3;
+      let current = targets[0];
+      for (const target of targets) if (target.getBoundingClientRect().top <= line) current = target;
+      for (const [id, link] of links) link.setAttribute('aria-current', String(id === current?.id));
+    };
+    let queued = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          mark();
+        });
+      },
+      { passive: true },
+    );
+    mark();
+  }
+</script>
 
 <script is:inline define:vars={{ record: { href, title: data.name, section: 'Resonator' }, key: LAST_VISITED_KEY }}>
   // Remember this page for the homepage Continue Reading section (spec §21, §23).
