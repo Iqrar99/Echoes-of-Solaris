@@ -56,11 +56,11 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
           {resonatorFilterGroups.map((group) => (
             <fieldset class="min-w-0">
               <legend class="mb-2 text-sm text-buih-400">{group.legend}</legend>
-              <div class="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+              <div class="flex flex-wrap gap-2">
                 {group.options.map((option) => (
                   <label class="relative shrink-0 cursor-pointer">
                     <input type="checkbox" name={group.key} value={option.value} class="peer sr-only" />
-                    <span class="flex min-h-11 items-center gap-2 rounded-full border border-laut-600 px-4 text-sm font-semibold text-buih-200 transition-colors duration-200 peer-checked:border-buih-50 peer-checked:bg-buih-50 peer-checked:text-laut-950 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sinyal-400 hover:border-buih-200 hover:text-buih-50 peer-checked:hover:text-laut-950">
+                    <span class="flex min-h-11 items-center gap-1.5 rounded-full border border-laut-600 px-3 text-sm font-semibold text-buih-200 transition-colors duration-200 peer-checked:border-ganggang-300 peer-checked:bg-laut-600 peer-checked:text-buih-50 sm:gap-2 sm:px-4 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sinyal-400 hover:border-buih-200 hover:text-buih-50">
                       {'icon' in option && iconSrc(option.icon) && (
                         <img src={iconSrc(option.icon)} alt="" width="20" height="20" class="size-5" />
                       )}

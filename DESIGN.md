@@ -338,8 +338,9 @@ under the grid. The Resonator page itself shows the half-body art (`cover`), nev
 ### Filter chip
 
 A checkbox styled as a fully rounded 44px chip: Rule Tide border, Mist semibold label, optional 20px official icon.
-Checked fills Foam with Abyss text (never signal). Chips sit in labelled groups (`fieldset`/`legend`: Atribut,
-Senjata, Rarity) that scroll sideways on phones and wrap from `sm`. The selection mirrors the URL in English
+Checked fills Rule Tide with a Seagrass border and Foam text, so the white official icons stay visible (never signal).
+Chips sit in labelled groups (`fieldset`/`legend`: Atribut,
+Senjata, Rarity) that always wrap, so every option is tappable without sideways scrolling. The selection mirrors the URL in English
 (`?attribute=aero&weapon=sword&rarity=5`), OR inside a group and AND across groups; the result count is announced
 politely and "Hapus penyaring" clears it. Without JavaScript the filters are hidden and every tile shows.
 
