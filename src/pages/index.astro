@@ -27,10 +27,10 @@ const schedule = sortByLastUpdated(entries)
 <BaseLayout>
   <section aria-labelledby="judul" class="border-b border-laut-700 bg-laut-800">
     <div class="mx-auto max-w-6xl px-4 pt-10 pb-10 sm:pt-16 sm:pb-14">
-      <div class="grid gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end">
+      <div class="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-center">
         <h1
           id="judul"
-          class="font-wide max-w-[15ch] text-[clamp(2.25rem,7.5vw,5rem)] leading-[0.95] font-bold tracking-[-0.03em] text-buih-50"
+          class="font-wide max-w-[11ch] text-[clamp(2.5rem,9vw,6rem)] leading-[0.95] font-bold tracking-[-0.03em] text-buih-50"
         >
           {['Kisah', 'Solaris-3,', 'dibaca', 'atau', 'didengar.'].map((word, i) => (
             <>
@@ -41,12 +41,12 @@ const schedule = sortByLastUpdated(entries)
             </>
           ))}
         </h1>
-        <div class="aspect-[16/10] overflow-hidden border-t border-laut-600 lg:-mb-10 lg:aspect-[4/5]">
+        <div class="aspect-[16/10] overflow-hidden border-t border-laut-600 lg:-mb-24 lg:aspect-[3/4]">
           <Image
             src={sampul}
             alt="Abby, makhluk kecil berbulu putih dengan telinga panjang berhias lonceng emas dan mata berbeda warna, melayang sambil menjulurkan lidah."
             widths={[480, 800, 1200]}
-            sizes="(min-width: 1024px) 22rem, 100vw"
+            sizes="(min-width: 1024px) 28rem, 100vw"
             loading="eager"
             fetchpriority="high"
             class="h-full w-full object-cover"
