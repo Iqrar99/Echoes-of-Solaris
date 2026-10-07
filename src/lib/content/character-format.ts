@@ -17,7 +17,8 @@ export interface FormatIssue {
 }
 
 const SECTIONS = ['Nama Kemampuan', 'Laporan Pemeriksaan', 'Barang Favorit', 'Kisah Karakter', 'Voice Lines'];
-const OPTIONAL_SECTIONS = ['Glosarium'];
+const NOTE = 'Catatan Penerjemah';
+const OPTIONAL_SECTIONS = ['Glosarium', NOTE];
 const ORDER = [...SECTIONS, ...OPTIONAL_SECTIONS];
 const STORIES = 'Kisah Karakter';
 const VOICE = 'Voice Lines';
@@ -224,4 +225,18 @@ export function abilityName(body: string): string | undefined {
     return name === '' || PLACEHOLDERS.some((pattern) => pattern.test(name)) ? undefined : name;
   }
   return undefined;
+}
+
+/**
+ * The Markdown under "## Catatan Penerjemah", the optional last section, so the Resonator page can
+ * render it in its own block below the story. Undefined while the section is missing or empty.
+ */
+export function translatorNote(body: string): string | undefined {
+  const lines = body.split(/\r?\n/);
+  const start = lines.findIndex((line) => line.trim() === `## ${NOTE}`);
+  if (start === -1) return undefined;
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => /^##\s/.test(line));
+  const note = (end === -1 ? rest : rest.slice(0, end)).join('\n').trim();
+  return note === '' ? undefined : note;
 }

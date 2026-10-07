@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 
-import { abilityName, checkCharacterBody, type CharacterMeta } from '@/lib/content/character-format';
+import { abilityName, checkCharacterBody, translatorNote, type CharacterMeta } from '@/lib/content/character-format';
 
 const root = process.cwd();
 const TEMPLATE = join(root, 'templates', 'character.mdx');
@@ -166,6 +166,24 @@ describe('abilityName', () => {
     expect(abilityName('## Laporan Pemeriksaan\n\nIsi.')).toBeUndefined();
     expect(abilityName('## Nama Kemampuan\n\n## Laporan Pemeriksaan')).toBeUndefined();
     expect(abilityName('## Nama Kemampuan\n\nGanti dengan nama kemampuan Resonator.')).toBeUndefined();
+  });
+});
+
+describe('translatorNote', () => {
+  it('reads the optional last section, which the format check accepts after Glosarium', () => {
+    const body = `${valid}\n## Catatan Penerjemah\n\n- Catatan pertama.\n- Catatan *kedua*.\n`;
+    expect(checkCharacterBody(body, draft)).toEqual([]);
+    expect(translatorNote(body)).toBe('- Catatan pertama.\n- Catatan *kedua*.');
+  });
+
+  it('is undefined for a missing or empty section', () => {
+    expect(translatorNote(valid)).toBeUndefined();
+    expect(translatorNote(`${valid}\n## Catatan Penerjemah\n`)).toBeUndefined();
+  });
+
+  it('must come last', () => {
+    const early = valid.replace('## Glosarium', '## Catatan Penerjemah\n\nCatatan.\n\n## Glosarium');
+    expect(messages(early)).toEqual([expect.stringContaining('bagian "Glosarium" salah urutan')]);
   });
 });
 

@@ -3,9 +3,10 @@
  * Resonator page (spec §10): a broadcast profile. The header band carries who the
  * Resonator is (attribute, weapon, rarity, ability) and the audio summary; the body
  * is the story with a table of contents; the page closes with the stories that
- * feature the Resonator and related Resonators. Links come from validated slugs
+ * feature the Resonator and related Resonators, then the translator's note. Links come from validated slugs
  * (spec §50). Everything renders without JavaScript.
  */
+import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri';
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render } from 'astro:content';
 
@@ -16,7 +17,7 @@ import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import { resonatorIcon, resonatorOption } from '@/data/resonators';
 import { getSchedule } from '@/data/schedule';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { abilityName } from '@/lib/content/character-format';
+import { abilityName, translatorNote } from '@/lib/content/character-format';
 import { parseDuration, readingMinutes } from '@/lib/content/feed';
 import { featuresCharacter, linkableCharacters } from '@/lib/content/related';
 import { includeDrafts, isVisible } from '@/lib/content/status';
@@ -89,16 +90,26 @@ const identity = [resonatorOption('attribute', data.attribute), resonatorOption(
 // The ability name moves into the header; its one-line section is then hidden in the body (see style below).
 const ability = abilityName(entry.body ?? '');
 
+// The translator's note leaves the story flow (hidden there, see style below) and closes the page in its own block,
+// rendered by the same Markdown processor Astro uses for content.
+const noteSource = translatorNote(entry.body ?? '');
+const note = noteSource
+  ? (await (await createSatteriMarkdownProcessor({ syntaxHighlight: false })).render(noteSource)).code
+  : undefined;
+
 // Table of contents: every section, plus the sub-stories of "Kisah Karakter", plus the closing lists.
 const toc: { slug: string; text: string; depth: number }[] = [];
 let parent = '';
 for (const heading of headings) {
   if (heading.depth === 2) parent = heading.slug;
-  if (heading.depth === 2 && !(ability && heading.slug === 'nama-kemampuan')) toc.push(heading);
+  if (heading.depth === 2 && !(ability && heading.slug === 'nama-kemampuan') && heading.slug !== 'catatan-penerjemah') {
+    toc.push(heading);
+  }
   if (heading.depth === 3 && parent === 'kisah-karakter') toc.push(heading);
 }
 if (stories.length > 0) toc.push({ slug: 'muncul-dalam-cerita', text: 'Muncul dalam cerita', depth: 2 });
 if (relatedCharacters.length > 0) toc.push({ slug: 'resonator-terkait', text: 'Resonator terkait', depth: 2 });
+if (note) toc.push({ slug: 'catatan', text: 'Catatan Penerjemah', depth: 2 });
 
 // The page shows half-body art (`cover`); the square head icon (`portrait`) is only for tiles and link previews.
 const image = data.cover;
@@ -347,6 +358,23 @@ const href = `/resonators/${entry.id}`;
         </section>
       )}
     </div>
+
+    {note && (
+      <section aria-labelledby="catatan" class="mx-auto mt-16 max-w-6xl px-4">
+        <div class="border-t border-laut-600 pt-8">
+          <h2
+            id="catatan"
+            class="font-wide scroll-mt-6 text-2xl font-bold tracking-[-0.01em] text-balance text-buih-50"
+          >
+            Catatan Penerjemah
+          </h2>
+          <div
+            class="prose mt-4 max-w-prose font-serif prose-invert prose-a:text-buih-50 prose-strong:text-buih-50 [--tw-prose-invert-body:var(--color-buih-400)] [--tw-prose-invert-bullets:var(--color-laut-600)]"
+            set:html={note}
+          />
+        </div>
+      </section>
+    )}
   </article>
   <BackToTop />
 </BaseLayout>
@@ -364,6 +392,12 @@ const href = `/resonators/${entry.id}`;
   }
   .lift-ability #nama-kemampuan + p + h2 {
     margin-top: 0;
+  }
+
+  /* The translator's note is the last section; it closes the page in its own block instead. */
+  .character-prose #catatan-penerjemah,
+  .character-prose #catatan-penerjemah ~ * {
+    display: none;
   }
 
   /* Favourite items may lead their name cell with an image: a framed square, like a Resonator tile's well. */
