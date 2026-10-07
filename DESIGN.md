@@ -306,9 +306,13 @@ rounded capsules (2.4 units wide, 1.2 radius) on a 4-unit step, stretched to fil
 
 ### Navigation
 
-- **Station header:** the wordmark with a one-line Drift tagline ("Siaran lore Wuthering Waves berbahasa Indonesia ·
-  tidak resmi") on the left, primary navigation and then the search field on the right; both wrap under the wordmark
+- **Station header:** the site mark (`SiteLogo`, the favicon drawing) and the wordmark with a one-line Drift tagline
+  ("Siaran lore Wuthering Waves berbahasa Indonesia") on the left, primary navigation and then the search field on the right; both wrap under the wordmark
   on narrow screens, the search field at full width.
+- **Station footer (sign-off):** a Shallow Night band that closes every page. A brand column (site mark, wordmark,
+  Drift description, Facebook/Discord/GitHub icon links at 44px) beside "Jelajahi" (primary navigation plus
+  Pencarian) and "Kontak" (email) columns from `lg`, stacked on phones. A static seeded waveform in Drift marks
+  "akhir siaran", then a hairline and the unofficial attribution paragraph.
 - **Header search:** a search field (16rem from `sm`) with autocomplete, following the ARIA combobox pattern. Up to six
   suggestions (Foam title, Drift section) plus "Lihat semua hasil", in an Abyss list with hairline rows; the
   highlighted row takes Shallow Night. Without JavaScript it submits to `/search`, which lists the whole archive.
