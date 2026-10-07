@@ -15,7 +15,6 @@ import BackToTop from '@/components/ui/BackToTop.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import { resonatorIcon, resonatorOption } from '@/data/resonators';
 import { getSchedule } from '@/data/schedule';
-import { site } from '@/data/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { abilityName } from '@/lib/content/character-format';
 import { parseDuration, readingMinutes } from '@/lib/content/feed';
@@ -347,11 +346,6 @@ const href = `/resonators/${entry.id}`;
           </ul>
         </section>
       )}
-
-      <p class="max-w-[60ch] border-t border-laut-700 pt-4 text-sm leading-relaxed text-buih-400 lg:col-span-2">
-        Teks ini terjemahan dan ringkasan tidak resmi dari {site.name}, bukan terjemahan resmi Wuthering Waves. Potret
-        dan ikon resmi milik pemegang haknya, dipakai untuk keperluan nonkomersial.
-      </p>
     </div>
   </article>
   <BackToTop />
