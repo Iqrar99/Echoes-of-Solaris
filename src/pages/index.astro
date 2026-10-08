@@ -82,9 +82,11 @@ const schedule = sortByLastUpdated(entries)
                 <time datetime={onAir.lastUpdated.toISOString().slice(0, 10)}>
                   {formatShortDate(onAir.lastUpdated)}
                 </time>
-                <span class="ml-1">
-                  <SpoilerBadge />
-                </span>
+                {onAir.spoiler && (
+                  <span class="ml-1">
+                    <SpoilerBadge />
+                  </span>
+                )}
               </p>
               {onAir.introduction && (
                 <p class="mt-4 max-w-[60ch] font-serif leading-relaxed whitespace-pre-line text-buih-200">
@@ -248,8 +250,8 @@ const schedule = sortByLastUpdated(entries)
           Catatan siaran
         </h2>
         <p class="mt-2 font-serif text-sm leading-relaxed text-buih-400">
-          Halaman lore di arsip ini mengandung spoiler cerita Wuthering Waves. Teks diterjemahkan dari bahasa Inggris,
-          dan ringkasan audio dibuat dengan Google NotebookLM.
+          Halaman lore di arsip ini dapat mengandung spoiler cerita Wuthering Waves. Teks diterjemahkan dari bahasa
+          Inggris, dan ringkasan audio dibuat dengan Google NotebookLM.
         </p>
       </section>
     </div>

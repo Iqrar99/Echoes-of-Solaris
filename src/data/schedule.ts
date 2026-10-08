@@ -19,6 +19,8 @@ export interface ScheduleEntry {
   audioSeconds?: number | undefined;
   readingMinutes: number;
   lastUpdated: Date;
+  /** Show the spoiler chip. Resonators opt in via frontmatter; story entries always carry it. */
+  spoiler: boolean;
 }
 
 export interface ChannelSummary {
@@ -63,6 +65,7 @@ export async function getSchedule() {
       audioSeconds: seconds(entry.data.audioDuration),
       readingMinutes: readingMinutes(entry.body ?? ''),
       lastUpdated: entry.data.lastUpdated,
+      spoiler: entry.data.spoiler,
     })),
     ...liveActs.map((entry) => ({
       id: `main-story/${entry.id}`,
@@ -75,6 +78,7 @@ export async function getSchedule() {
       audioSeconds: seconds(entry.data.audioDuration),
       readingMinutes: readingMinutes(entry.body ?? ''),
       lastUpdated: entry.data.lastUpdated,
+      spoiler: true,
     })),
     ...quests.map((entry) => ({
       id: `companion-quests/${entry.id}`,
@@ -87,6 +91,7 @@ export async function getSchedule() {
       audioSeconds: seconds(entry.data.audioDuration),
       readingMinutes: readingMinutes(entry.body ?? ''),
       lastUpdated: entry.data.lastUpdated,
+      spoiler: true,
     })),
   ];
 

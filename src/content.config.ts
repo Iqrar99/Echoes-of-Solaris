@@ -15,6 +15,8 @@ const characters = defineCollection({
     .extend({
       type: z.literal('character'),
       introduction: z.string().trim().min(1),
+      // Opt-in per entry: the "Mengandung spoiler" chip shows only when true.
+      spoiler: z.boolean().default(false),
       relatedCharacters: z.array(reference('characters')).default([]),
     })
     .extend(resonatorFieldsSchema.shape)

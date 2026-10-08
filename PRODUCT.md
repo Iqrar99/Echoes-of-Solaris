@@ -50,7 +50,7 @@ readable Indonesian text with a listenable summary for the same entry.
   keep a concise disclaimer: unofficial translation, not affiliated with the rights holder, IP belongs to its owners.
 - Voice: formal, standard Indonesian (_bahasa Indonesia baku_). Game terms, character and place names stay as they
   appear in the game.
-- Lore pages carry a spoiler warning.
+- Lore pages carry a spoiler warning; Resonator pages opt in per entry (`spoiler: true`).
 
 ## Evidence on Hand
 

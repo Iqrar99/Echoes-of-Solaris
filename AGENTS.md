@@ -69,6 +69,8 @@ content:
 - **Required frontmatter:** `type`, `name`, `slug`, `status`, `lastUpdated`. Optional shared fields: `introduction`,
   `portrait`, `cover`, `audio`, `audioDuration` (`m:ss` or `h:mm:ss`, shown in homepage schedules),
   `relatedCharacters`.
+- **`spoiler`** (characters only, default `false`): set `true` to show the "Mengandung spoiler" chip on the Resonator
+  page and the homepage. Main Story and Companion Quest entries always carry the chip.
 - **Multiline `introduction`:** write it as a `|-` block scalar; each line renders as a line break (no paragraph gap)
   on the character page and homepage. Leading/trailing whitespace is trimmed by the schema. Cards and search results
   show it on one line.
