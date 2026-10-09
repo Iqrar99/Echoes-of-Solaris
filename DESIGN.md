@@ -360,6 +360,24 @@ band rises through an unchecked chip from its bottom edge, and fills the enabled
 A full-row link: the channel name in the narrow width, a Drift description beneath, and the entry count (or "Segera")
 right-aligned in tabular numerals. Hover underlines the channel name.
 
+### Jump row
+
+The "Lompat ke Chapter" list on the Main Story index: one full-row in-page link per chapter, opened by a hairline. The
+chapter name sits in the narrow width with a Drift line beneath (region and Act count, or only the region, or
+"Segera" while the chapter has no Acts). A 44px outlined circle in Rule Tide on the right holds a down arrow. Hover
+fills the row with Hairline Sea at 70%, turns the circle Mist and nudges the arrow down 3px (300ms,
+`--ease-out-expo`; no travel under reduced motion). The chapter landed on flashes its large Rule Tide numeral from Mist
+back to Rule Tide (1.6s), only when motion is allowed.
+
+### Act row
+
+A full-row link inside a chapter's ordered list, opened by a hairline: the Act's position in its chapter as a
+zero-padded Archivo wide number in Drift (decorative; screen readers hear "Act 01:" before the title), the title (Foam,
+600, two-line clamp, underlined on hover), and a Drift meta line ("Baca N menit", the date) followed by the outlined
+audio badge and, in development, "Draf". A right-hand slot (stacked under the text on phones) is reserved for per-Act
+progress; it stays empty until progress is stored, and without JavaScript nothing progress-related shows. A chapter
+without Acts shows "Act segera hadir." between hairlines instead of the list.
+
 ### Audio summary and waveform (signature)
 
 The player is a custom element (`eos-audio`) over a native `<audio controls>` fallback; with JavaScript off the browser

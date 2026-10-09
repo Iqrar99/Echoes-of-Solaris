@@ -2,6 +2,7 @@ type: chapter
 name: Chapter 1
 slug: chapter-01
 order: 1
+region: Huanglong · Jinzhou
 description: Contoh deskripsi chapter. Ganti dengan ringkasan chapter.
 status: draft
 lastUpdated: 2026-10-04

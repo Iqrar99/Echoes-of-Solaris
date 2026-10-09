@@ -32,6 +32,8 @@ const mainStoryChapters = defineCollection({
   schema: baseContentSchema.extend({
     type: z.literal('chapter'),
     order: z.number().int().positive(),
+    // Display subtitle on the Main Story index, e.g. `Huanglong · Jinzhou`.
+    region: z.string().trim().min(1, 'region tidak boleh kosong').optional(),
     description: z.string().min(1),
   }),
 });

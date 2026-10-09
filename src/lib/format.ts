@@ -9,3 +9,42 @@ const dateFormatter = new Intl.DateTimeFormat('id-ID', {
 export function formatShortDate(date: Date): string {
   return dateFormatter.format(date);
 }
+
+const ROMAN_NUMERALS: [number, string][] = [
+  [1000, 'M'],
+  [900, 'CM'],
+  [500, 'D'],
+  [400, 'CD'],
+  [100, 'C'],
+  [90, 'XC'],
+  [50, 'L'],
+  [40, 'XL'],
+  [10, 'X'],
+  [9, 'IX'],
+  [5, 'V'],
+  [4, 'IV'],
+  [1, 'I'],
+];
+
+/** Roman numeral for a positive integer, e.g. a chapter `order` of 4 gives `IV`. */
+export function toRoman(value: number): string {
+  if (!Number.isInteger(value) || value < 1) {
+    throw new Error(`Angka romawi butuh bilangan bulat positif, bukan ${value}`);
+  }
+  let rest = value;
+  let result = '';
+  for (const [amount, numeral] of ROMAN_NUMERALS) {
+    while (rest >= amount) {
+      result += numeral;
+      rest -= amount;
+    }
+  }
+  return result;
+}
+
+const hoursFormatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
+
+/** Total reading time for a listing: `25 menit baca`, or `±1,5 jam baca` from an hour up. */
+export function formatReadingTotal(minutes: number): string {
+  return minutes < 60 ? `${minutes} menit baca` : `±${hoursFormatter.format(minutes / 60)} jam baca`;
+}
