@@ -48,7 +48,8 @@ const chapters = [...chapterEntries]
       }));
     return {
       id: chapter.id,
-      numeral: toRoman(chapter.data.order),
+      // The Prologue (order 0) is not "Chapter 0", so it gets no numeral.
+      numeral: chapter.data.order > 0 ? toRoman(chapter.data.order) : undefined,
       name: chapter.data.name,
       region: chapter.data.region,
       cover: chapter.data.cover,
@@ -183,15 +184,17 @@ const continueTargets = Object.fromEntries(
           class="grid scroll-mt-6 gap-x-16 gap-y-6 pb-16 lg:grid-cols-[22rem_minmax(0,1fr)]"
         >
           <div class="lg:sticky lg:top-6 lg:self-start">
-            <p
-              aria-hidden="true"
-              class="chapter-numeral font-wide text-[clamp(4rem,14vw,7rem)] leading-[0.8] font-bold tracking-[-0.04em] text-laut-600"
-            >
-              {chapter.numeral}
-            </p>
+            {chapter.numeral && (
+              <p
+                aria-hidden="true"
+                class="chapter-numeral font-wide mb-3 text-[clamp(4rem,14vw,7rem)] leading-[0.8] font-bold tracking-[-0.04em] text-laut-600"
+              >
+                {chapter.numeral}
+              </p>
+            )}
             <h2
               id={`${chapter.id}-judul`}
-              class="font-wide mt-3 text-2xl font-bold tracking-[-0.01em] text-balance text-buih-50"
+              class="font-wide text-2xl font-bold tracking-[-0.01em] text-balance text-buih-50"
             >
               {chapter.name}
               {chapter.region && (
@@ -232,7 +235,7 @@ const continueTargets = Object.fromEntries(
           </div>
 
           {chapter.acts.length > 0 ? (
-            <ol class="self-start border-b border-laut-700 lg:mt-[5.2rem]">
+            <ol class:list={['self-start border-b border-laut-700', chapter.numeral && 'lg:mt-[5.2rem]']}>
               {chapter.acts.map((act) => (
                 <li class="border-t border-laut-700">
                   <a
@@ -285,7 +288,12 @@ const continueTargets = Object.fromEntries(
               ))}
             </ol>
           ) : (
-            <p class="self-start border-t border-b border-laut-700 py-6 text-buih-400 lg:mt-[5.2rem]">
+            <p
+              class:list={[
+                'self-start border-t border-b border-laut-700 py-6 text-buih-400',
+                chapter.numeral && 'lg:mt-[5.2rem]',
+              ]}
+            >
               Act segera hadir.
             </p>
           )}

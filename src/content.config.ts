@@ -31,7 +31,8 @@ const mainStoryChapters = defineCollection({
   loader: glob({ base: './content/main-story', pattern: '*/chapter.yaml', generateId: slugId('folder') }),
   schema: baseContentSchema.extend({
     type: z.literal('chapter'),
-    order: z.number().int().positive(),
+    // 0 is reserved for the Prologue: it sorts first and has no Roman numeral.
+    order: z.number().int().nonnegative(),
     // Display subtitle on the Main Story index, e.g. `Huanglong · Jinzhou`.
     region: z.string().trim().min(1, 'region tidak boleh kosong').optional(),
     description: z.string().min(1),

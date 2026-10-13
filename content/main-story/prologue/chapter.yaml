@@ -1,0 +1,8 @@
+type: chapter
+name: Prolog
+slug: prologue
+# Order 0 places the Prologue before Chapter 1 and hides the Roman numeral on the index.
+order: 0
+description: Ringkasan Prolog. Ganti dengan deskripsi singkat sebelum terbit.
+status: draft
+lastUpdated: 2026-10-13
