@@ -133,3 +133,31 @@
     margin-top: 0.25rem;
   }
 }
+
+/*
+ * A table of contents taller than the viewport scrolls on its own. Its scrollbar stays hidden until the list is
+ * hovered or focused, then shows thin; the edges fade wherever more items are hidden (see toc-highlight.ts).
+ */
+.toc-scroll {
+  --fade-top: 0rem;
+  --fade-bottom: 0rem;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--fade-top),
+    #000 calc(100% - var(--fade-bottom)),
+    transparent
+  );
+}
+.toc-scroll:hover,
+.toc-scroll:focus-within {
+  scrollbar-color: var(--color-laut-600) transparent;
+}
+.toc-scroll[data-more-above] {
+  --fade-top: 2.5rem;
+}
+.toc-scroll[data-more-below] {
+  --fade-bottom: 2.5rem;
+}

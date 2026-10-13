@@ -283,22 +283,28 @@ const href = `/resonators/${entry.id}`;
         <nav aria-label="Daftar isi" class:list={['hidden lg:block', image && 'lg:pt-24']}>
           <div class="sticky top-8">
             <h2 class="text-sm font-semibold text-buih-200">Daftar isi</h2>
-            <ol class="toc mt-3 border-l border-laut-700">
-              {toc.map((item) => (
-                <li>
-                  <a
-                    href={`#${item.slug}`}
-                    data-toc={item.slug}
-                    class:list={[
-                      '-ml-px flex min-h-9 items-center border-l border-transparent py-1 text-sm leading-snug transition-colors duration-200 hover:text-buih-50 aria-[current=true]:border-buih-50 aria-[current=true]:text-buih-50',
-                      item.depth === 3 ? 'pl-7 text-buih-400' : 'pl-4 text-buih-200',
-                    ]}
-                  >
-                    {item.text}
-                  </a>
-                </li>
-              ))}
-            </ol>
+            {/* pl-px keeps the active link's -1px marker inside the scroll box, which clips its overflow. */}
+            <div
+              class="toc-scroll mt-3 max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain pl-px"
+              data-toc-scroll
+            >
+              <ol class="toc border-l border-laut-700">
+                {toc.map((item) => (
+                  <li>
+                    <a
+                      href={`#${item.slug}`}
+                      data-toc={item.slug}
+                      class:list={[
+                        '-ml-px flex min-h-9 items-center border-l border-transparent py-1 text-sm leading-snug transition-colors duration-200 hover:text-buih-50 aria-[current=true]:border-buih-50 aria-[current=true]:text-buih-50',
+                        item.depth === 3 ? 'pl-7 text-buih-400' : 'pl-4 text-buih-200',
+                      ]}
+                    >
+                      {item.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </nav>
       )}
