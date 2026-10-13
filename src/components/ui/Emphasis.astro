@@ -1,0 +1,12 @@
+---
+/** Renders frontmatter text with `*italic*` runs as <em> (see `emphasisParts`). */
+import { emphasisParts } from '@/lib/content/emphasis';
+
+interface Props {
+  text: string;
+}
+
+const parts = emphasisParts(Astro.props.text);
+---
+
+{parts.map((part) => (part.italic ? <em>{part.text}</em> : part.text))}

@@ -69,6 +69,10 @@ content:
 - **Required frontmatter:** `type`, `name`, `slug`, `status`, `lastUpdated`. Optional shared fields: `introduction`,
   `portrait`, `cover`, `audio`, `audioDuration` (`m:ss` or `h:mm:ss`, shown in homepage schedules),
   `relatedCharacters`.
+- **Acts use `title` instead of `name`:** the story title, shown as the Act page heading (quote it when it contains
+  `: `). Optional `originalTitle` holds the English in-game title shown under it.
+- **`introduction` supports `*italic*`** for in-game terms (`*Reverberation*`); it is the only Markdown allowed in
+  frontmatter text. Meta descriptions get the plain text.
 - **`spoiler`** (characters only, default `false`): set `true` to show the "Mengandung spoiler" chip on the Resonator
   page and the homepage. Main Story and Companion Quest entries always carry the chip.
 - **Multiline `introduction`:** write it as a `|-` block scalar; each line renders as a line break (no paragraph gap)

@@ -98,3 +98,38 @@
 @utility font-narrow {
   font-stretch: 72%;
 }
+
+/* Two-column story tables (Barang Favorit, opinions, glossary) stack into hairline rows on phones. */
+@media (width < 40rem) {
+  .story-prose table,
+  .story-prose tbody,
+  .story-prose tr,
+  .story-prose td {
+    display: block;
+  }
+  .story-prose thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .story-prose tr {
+    border-top: 1px solid var(--color-laut-700);
+    padding-block: 0.75rem;
+  }
+  .story-prose tbody tr:last-child {
+    border-bottom: 1px solid var(--color-laut-700);
+  }
+  .story-prose td {
+    padding: 0;
+  }
+  .story-prose td:first-child {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--color-buih-50);
+  }
+  .story-prose td + td {
+    margin-top: 0.25rem;
+  }
+}

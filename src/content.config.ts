@@ -46,8 +46,12 @@ const mainStoryChapters = defineCollection({
  */
 const mainStoryActs = defineCollection({
   loader: glob({ base: './content/main-story', pattern: '*/act-*.mdx', generateId: slugId('nested') }),
-  schema: baseContentSchema.extend({
+  // An Act is headed by its story title, so `title` replaces the shared `name`.
+  schema: baseContentSchema.omit({ name: true }).extend({
     type: z.literal('act'),
+    title: z.string().trim().min(1, 'title tidak boleh kosong'),
+    // The English in-game title, shown under the Indonesian one.
+    originalTitle: z.string().trim().min(1, 'originalTitle tidak boleh kosong').optional(),
     order: z.number().int().positive(),
     relatedCharacters: z.array(reference('characters')).default([]),
   }),

@@ -38,7 +38,7 @@ const chapters = [...chapterEntries]
       .map((act, index) => ({
         id: act.id,
         number: String(index + 1).padStart(2, '0'),
-        title: act.data.name,
+        title: act.data.title,
         href: `/main-story/${act.id}`,
         minutes: readingMinutes(act.body ?? ''),
         lastUpdated: act.data.lastUpdated,

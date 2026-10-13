@@ -71,7 +71,7 @@ export async function getSchedule() {
       id: `main-story/${entry.id}`,
       channel: 'main-story' as const,
       section: `Main Story · ${chapterNames.get(chapterIdOf(entry.id)) ?? ''}`,
-      title: entry.data.name,
+      title: entry.data.title,
       href: `/main-story/${entry.id}`,
       introduction: entry.data.introduction,
       audio: entry.data.audio,

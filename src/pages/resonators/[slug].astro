@@ -13,11 +13,13 @@ import { getCollection, render } from 'astro:content';
 import AudioSummary from '@/components/audio/AudioSummary.astro';
 import ScheduleRow from '@/components/cards/ScheduleRow.astro';
 import BackToTop from '@/components/ui/BackToTop.astro';
+import Emphasis from '@/components/ui/Emphasis.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import { resonatorIcon, resonatorOption } from '@/data/resonators';
 import { getSchedule } from '@/data/schedule';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { abilityName, translatorNote } from '@/lib/content/character-format';
+import { stripEmphasis } from '@/lib/content/emphasis';
 import { parseDuration, readingMinutes } from '@/lib/content/feed';
 import { featuresCharacter, linkableCharacters } from '@/lib/content/related';
 import { includeDrafts, isVisible } from '@/lib/content/status';
@@ -119,7 +121,11 @@ const updated = data.lastUpdated.toISOString().slice(0, 10);
 const href = `/resonators/${entry.id}`;
 ---
 
-<BaseLayout title={data.name} description={data.introduction} image={data.cover ?? data.portrait}>
+<BaseLayout
+  title={data.name}
+  description={data.introduction && stripEmphasis(data.introduction)}
+  image={data.cover ?? data.portrait}
+>
   <article aria-labelledby="judul">
     <header class="border-b border-laut-700 bg-laut-800">
       <div
@@ -208,7 +214,7 @@ const href = `/resonators/${entry.id}`;
           </p>
           {data.introduction && (
             <p class="mt-5 max-w-[60ch] font-serif text-lg leading-relaxed whitespace-pre-line text-buih-200">
-              {data.introduction}
+              <Emphasis text={data.introduction} />
             </p>
           )}
           <div class="mt-8 max-w-2xl">
@@ -266,7 +272,7 @@ const href = `/resonators/${entry.id}`;
 
       <div
         class:list={[
-          'character-prose prose max-w-prose min-w-0 font-serif prose-invert prose-headings:scroll-mt-6 prose-headings:font-sans prose-h2:text-ganggang-300 prose-h3:text-buih-400 prose-a:text-buih-50 prose-strong:text-buih-50 prose-code:before:content-none prose-code:after:content-none [--tw-prose-invert-body:var(--color-buih-200)] prose-h2:first:mt-0',
+          'character-prose story-prose prose max-w-prose min-w-0 font-serif prose-invert prose-headings:scroll-mt-6 prose-headings:font-sans prose-h2:text-ganggang-300 prose-h3:text-buih-400 prose-a:text-buih-50 prose-strong:text-buih-50 prose-code:before:content-none prose-code:after:content-none [--tw-prose-invert-body:var(--color-buih-200)] prose-h2:first:mt-0',
           ability && 'lift-ability',
         ]}
       >
@@ -422,39 +428,7 @@ const href = `/resonators/${entry.id}`;
     }
   }
 
-  /* Two-column story tables (Barang Favorit, opinions, glossary) stack into hairline rows on phones. */
   @media (width < 40rem) {
-    .character-prose table,
-    .character-prose tbody,
-    .character-prose tr,
-    .character-prose td {
-      display: block;
-    }
-    .character-prose thead {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-    .character-prose tr {
-      border-top: 1px solid var(--color-laut-700);
-      padding-block: 0.75rem;
-    }
-    .character-prose tbody tr:last-child {
-      border-bottom: 1px solid var(--color-laut-700);
-    }
-    .character-prose td {
-      padding: 0;
-    }
-    .character-prose td:first-child {
-      font-family: var(--font-sans);
-      font-weight: 600;
-      color: var(--color-buih-50);
-    }
-    .character-prose td + td {
-      margin-top: 0.25rem;
-    }
     .character-prose td:first-child:has(img) {
       display: flex;
       align-items: center;
@@ -469,37 +443,7 @@ const href = `/resonators/${entry.id}`;
 </style>
 
 <script>
-  // Marks the section being read in the desktop table of contents. Without JavaScript the links still jump.
-  const links = new Map(
-    [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')].map((link) => [link.dataset['toc'], link]),
-  );
-  const targets = [...links.keys()]
-    .map((id) => (id ? document.getElementById(id) : null))
-    .filter((target) => target !== null);
-
-  if (targets.length > 0) {
-    const mark = () => {
-      // The current section is the last heading that has passed the upper third of the viewport.
-      const line = window.innerHeight / 3;
-      let current = targets[0];
-      for (const target of targets) if (target.getBoundingClientRect().top <= line) current = target;
-      for (const [id, link] of links) link.setAttribute('aria-current', String(id === current?.id));
-    };
-    let queued = false;
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (queued) return;
-        queued = true;
-        requestAnimationFrame(() => {
-          queued = false;
-          mark();
-        });
-      },
-      { passive: true },
-    );
-    mark();
-  }
+  import '@/components/navigation/toc-highlight';
 </script>
 
 <script is:inline define:vars={{ record: { href, title: data.name, section: 'Resonator' }, key: LAST_VISITED_KEY }}>

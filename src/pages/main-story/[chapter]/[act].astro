@@ -1,0 +1,300 @@
+---
+/**
+ * Main Story Act page (spec §8): the story title and audio summary in the header
+ * band, the story with a table of contents, then Previous/Next Acts in reading
+ * order across chapter boundaries. Everything renders without JavaScript; the
+ * scripts add the reading-progress bar and remember the page for Continue Reading.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+
+import AudioSummary from '@/components/audio/AudioSummary.astro';
+import BackToTop from '@/components/ui/BackToTop.astro';
+import Emphasis from '@/components/ui/Emphasis.astro';
+import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { stripEmphasis } from '@/lib/content/emphasis';
+import { parseDuration, readingMinutes } from '@/lib/content/feed';
+import { buildReadingOrder, chapterIdOf, getAdjacentActs } from '@/lib/content/main-story';
+import { includeDrafts, isVisible } from '@/lib/content/status';
+import { formatShortDate } from '@/lib/format';
+import { LAST_VISITED_KEY } from '@/lib/progress/last-visited';
+
+export const getStaticPaths = (async () => {
+  const visible = <T extends { data: { status: 'draft' | 'published' } }>(entry: T) =>
+    isVisible(entry.data.status, includeDrafts);
+  const [chapters, acts] = await Promise.all([
+    getCollection('mainStoryChapters', visible),
+    getCollection('mainStoryActs', visible),
+  ]);
+
+  const chaptersById = new Map(chapters.map((chapter) => [chapter.id, chapter]));
+  // An Act only gets a page while its chapter is visible too.
+  const liveActs = acts.filter((act) => chaptersById.has(chapterIdOf(act.id)));
+  const actsById = new Map(liveActs.map((act) => [act.id, act]));
+  const readingOrder = buildReadingOrder(
+    chapters.map((chapter) => ({ id: chapter.id, order: chapter.data.order })),
+    liveActs.map((act) => ({ id: act.id, order: act.data.order })),
+  );
+
+  // "Act 01" is the position inside its chapter, as on the Main Story index.
+  const actNumber = (actId: string) => {
+    const chapterId = chapterIdOf(actId);
+    const position = readingOrder.filter((entry) => entry.chapterId === chapterId).findIndex((e) => e.actId === actId);
+    return String(position + 1).padStart(2, '0');
+  };
+  const link = (entry: { actId: string; chapterId: string } | undefined) =>
+    entry && {
+      href: `/main-story/${entry.actId}`,
+      title: actsById.get(entry.actId)?.data.title ?? entry.actId,
+      label: `${chaptersById.get(entry.chapterId)?.data.name ?? ''} · Act ${actNumber(entry.actId)}`,
+    };
+
+  return readingOrder.map(({ actId, chapterId }) => {
+    const { previous, next } = getAdjacentActs(readingOrder, actId);
+    const [, act = ''] = actId.split('/');
+    return {
+      params: { chapter: chapterId, act },
+      props: {
+        entry: actsById.get(actId)!,
+        chapter: chaptersById.get(chapterId)!,
+        number: actNumber(actId),
+        previous: link(previous),
+        next: link(next),
+      },
+    };
+  });
+}) satisfies GetStaticPaths;
+
+const { entry, chapter, number, previous, next } = Astro.props;
+const { data } = entry;
+const { Content, headings } = await render(entry);
+
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const minutes = readingMinutes(entry.body ?? '');
+const audioSeconds = data.audioDuration === undefined ? undefined : parseDuration(data.audioDuration);
+const updated = data.lastUpdated.toISOString().slice(0, 10);
+const href = `/main-story/${entry.id}`;
+const section = `Main Story · ${chapter.data.name}`;
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.introduction ? stripEmphasis(data.introduction) : chapter.data.description}
+  image={data.cover ?? chapter.data.cover}
+>
+  <div aria-hidden="true" class="fixed inset-x-0 top-0 z-40 h-0.75">
+    <div data-reading-bar class="h-full w-0 bg-ganggang-300"></div>
+  </div>
+
+  <article aria-labelledby="judul">
+    <header class="border-b border-laut-700 bg-laut-800">
+      <div class="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:pt-16 sm:pb-16">
+        <nav aria-label="Remah roti" class="flex flex-wrap items-center gap-x-2 text-sm text-buih-400">
+          <a href="/main-story" class="inline-flex min-h-11 items-center hover:text-buih-50 hover:underline">
+            Main Story
+          </a>
+          <span aria-hidden="true">/</span>
+          <a
+            href={`/main-story#${chapter.id}`}
+            class="inline-flex min-h-11 items-center hover:text-buih-50 hover:underline"
+          >
+            {chapter.data.name}
+          </a>
+        </nav>
+        <p class="font-wide mt-2 text-sm font-bold tracking-[0.12em] text-ganggang-300 uppercase">
+          {chapter.data.name} · Act {number}
+        </p>
+        <h1
+          id="judul"
+          class="font-wide mt-3 max-w-4xl text-[clamp(2.25rem,7.5vw,5rem)] leading-[0.95] font-bold tracking-[-0.03em] text-balance text-buih-50"
+        >
+          {data.title}
+        </h1>
+        {data.originalTitle && (
+          <p class="mt-3 font-serif text-lg text-buih-400 italic" lang="en">
+            {data.originalTitle}
+          </p>
+        )}
+
+        <p class="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-buih-400 tabular-nums">
+          <span>Baca {minutes} menit</span>
+          <span aria-hidden="true">·</span>
+          <span>
+            Diperbarui <time datetime={updated}>{formatShortDate(data.lastUpdated)}</time>
+          </span>
+          <span class="ml-1">
+            <SpoilerBadge />
+          </span>
+          {data.status === 'draft' && (
+            <span class="rounded-full border border-buih-400 px-2.5 py-0.5 text-xs font-bold text-buih-200">Draf</span>
+          )}
+        </p>
+        {data.introduction && (
+          <p class="mt-5 max-w-[60ch] font-serif text-lg leading-relaxed whitespace-pre-line text-buih-200">
+            <Emphasis text={data.introduction} />
+          </p>
+        )}
+        <div class="mt-8 max-w-2xl">
+          {data.audio ? (
+            <AudioSummary
+              src={data.audio}
+              title={data.title}
+              seconds={audioSeconds}
+              seed={`main-story/${entry.id}`}
+              variant="hero"
+            />
+          ) : (
+            <p class="text-sm text-buih-400">Ringkasan audio untuk Act ini menyusul.</p>
+          )}
+        </div>
+      </div>
+    </header>
+
+    <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_14rem]">
+      {toc.length > 1 && (
+        <details class="group mb-10 border-y border-laut-700 lg:hidden">
+          <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold text-buih-50 [&::-webkit-details-marker]:hidden">
+            Daftar isi
+            <svg
+              viewBox="0 0 20 20"
+              aria-hidden="true"
+              class="size-4 text-buih-400 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <nav aria-label="Daftar isi" class="pb-3">
+            <ol>
+              {toc.map((item) => (
+                <li>
+                  <a
+                    href={`#${item.slug}`}
+                    class:list={[
+                      'flex min-h-11 items-center text-sm hover:text-buih-50 hover:underline',
+                      item.depth === 3 ? 'pl-4 text-buih-400' : 'text-buih-200',
+                    ]}
+                  >
+                    {item.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </details>
+      )}
+
+      <div class="act-prose story-prose prose max-w-prose min-w-0 font-serif prose-invert prose-headings:scroll-mt-6 prose-headings:font-sans prose-h2:text-ganggang-300 prose-h3:text-buih-50 prose-a:text-buih-50 prose-strong:text-buih-50 prose-em:text-buih-50 [--tw-prose-invert-body:var(--color-buih-200)] prose-h2:first:mt-0">
+        <Content />
+      </div>
+
+      {toc.length > 1 && (
+        <nav aria-label="Daftar isi" class="hidden lg:block">
+          <div class="sticky top-8">
+            <h2 class="text-sm font-semibold text-buih-200">Daftar isi</h2>
+            <ol class="mt-3 border-l border-laut-700">
+              {toc.map((item) => (
+                <li>
+                  <a
+                    href={`#${item.slug}`}
+                    data-toc={item.slug}
+                    class:list={[
+                      '-ml-px flex min-h-9 items-center border-l border-transparent py-1 text-sm leading-snug transition-colors duration-200 hover:text-buih-50 aria-[current=true]:border-buih-50 aria-[current=true]:text-buih-50',
+                      item.depth === 3 ? 'pl-7 text-buih-400' : 'pl-4 text-buih-200',
+                    ]}
+                  >
+                    {item.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </nav>
+      )}
+    </div>
+
+    <nav aria-label="Act lainnya" class="mx-auto mt-16 max-w-6xl px-4">
+      <ul class="grid border-y border-laut-700 sm:grid-cols-2">
+        <li class="sm:border-r sm:border-laut-700">
+          <a
+            href={previous?.href ?? '/main-story'}
+            rel={previous ? 'prev' : undefined}
+            class="group flex min-h-24 flex-col justify-center gap-1 py-5 sm:pr-8"
+          >
+            <span class="text-sm text-buih-400">
+              <span aria-hidden="true" class="mr-1">
+                ←
+              </span>
+              {previous ? `Sebelumnya · ${previous.label}` : 'Kembali'}
+            </span>
+            <span class="font-sans text-lg leading-snug font-semibold text-buih-50 group-hover:underline">
+              {previous?.title ?? 'Daftar Main Story'}
+            </span>
+          </a>
+        </li>
+        <li class="border-t border-laut-700 sm:border-t-0">
+          <a
+            href={next?.href ?? '/main-story'}
+            rel={next ? 'next' : undefined}
+            class="group flex min-h-24 flex-col justify-center gap-1 py-5 sm:items-end sm:pl-8 sm:text-right"
+          >
+            <span class="text-sm text-buih-400">
+              {next ? `Selanjutnya · ${next.label}` : 'Bagian terbaru'}
+              <span aria-hidden="true" class="ml-1">
+                →
+              </span>
+            </span>
+            <span class="font-sans text-lg leading-snug font-semibold text-buih-50 group-hover:underline">
+              {next?.title ?? 'Daftar Main Story'}
+            </span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </article>
+  <BackToTop />
+</BaseLayout>
+
+<style is:global>
+  /* Glossary terms sit on the first line of their cell, not the baseline of a wrapped definition. */
+  .act-prose td {
+    vertical-align: top;
+  }
+</style>
+
+<script>
+  import '@/components/navigation/toc-highlight';
+</script>
+
+<script is:inline define:vars={{ record: { href, title: data.title, section }, key: LAST_VISITED_KEY }}>
+  // Reading-progress bar, and this page remembered with its progress for Continue Reading (spec §21, §23).
+  const bar = document.querySelector('[data-reading-bar]');
+  let queued = false;
+  let saved = -1;
+  const update = () => {
+    queued = false;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 100;
+    if (bar) bar.style.width = `${progress}%`;
+    if (progress === saved) return;
+    saved = progress;
+    try {
+      localStorage.setItem(key, JSON.stringify({ ...record, progress }));
+    } catch {
+      // Storage can be unavailable (private mode, blocked site data); the page works without it.
+    }
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    },
+    { passive: true },
+  );
+  update();
+</script>
