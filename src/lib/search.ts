@@ -1,6 +1,8 @@
 /** One entry in the build-time search index (`/search-index.json`). */
 export interface SearchItem {
   title: string;
+  /** English in-game title of an Act, searchable like `title`. */
+  originalTitle?: string | undefined;
   /** Where the entry sits, e.g. `Main Story · Chapter 1`. */
   section: string;
   href: string;
@@ -19,21 +21,26 @@ export function normalize(text: string): string {
 /**
  * Rank items for a query: title prefix, then a word in the title starting with
  * the query, then the title containing it, then a match in section or
- * introduction. Ties keep index order. Every query word must match somewhere.
+ * introduction. The English `originalTitle` ranks as a title too. Ties keep
+ * index order. Every query word must match somewhere.
  */
 export function searchItems(items: readonly SearchItem[], query: string, limit = Infinity): SearchItem[] {
   const q = normalize(query);
   if (q === '') return [];
   const words = q.split(/\s+/);
 
-  const score = (item: SearchItem): number => {
-    const title = normalize(item.title);
-    const rest = normalize(`${item.section} ${item.introduction ?? ''}`);
-    if (!words.every((word) => title.includes(word) || rest.includes(word))) return 0;
+  const titleScore = (title: string): number => {
     if (title.startsWith(q)) return 4;
-    if (title.split(/[\s\-·,.]+/).some((word) => word.startsWith(words[0] ?? q))) return 3;
+    if (title.split(/[\s\-·,.:]+/).some((word) => word.startsWith(words[0] ?? q))) return 3;
     if (title.includes(q)) return 2;
     return 1;
+  };
+
+  const score = (item: SearchItem): number => {
+    const titles = [item.title, item.originalTitle ?? ''].map(normalize);
+    const rest = normalize(`${item.section} ${item.introduction ?? ''}`);
+    if (!words.every((word) => titles.some((title) => title.includes(word)) || rest.includes(word))) return 0;
+    return Math.max(...titles.filter(Boolean).map(titleScore));
   };
 
   return items

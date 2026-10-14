@@ -6,8 +6,9 @@ import type { SearchItem } from '@/lib/search';
 /** Static search index for header autocomplete and /search. Drafts are excluded in production by getSchedule. */
 export const GET: APIRoute = async () => {
   const { entries } = await getSchedule();
-  const items: SearchItem[] = entries.map(({ title, section, href, introduction }) => ({
+  const items: SearchItem[] = entries.map(({ title, originalTitle, section, href, introduction }) => ({
     title,
+    originalTitle,
     section,
     href,
     introduction,

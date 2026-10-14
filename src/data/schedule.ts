@@ -13,6 +13,8 @@ export interface ScheduleEntry {
   /** Where the entry sits, e.g. `Main Story · Chapter 1`. */
   section: string;
   title: string;
+  /** English in-game title, for Acts that have one. */
+  originalTitle?: string | undefined;
   href: string;
   introduction?: string | undefined;
   audio?: string | undefined;
@@ -72,6 +74,7 @@ export async function getSchedule() {
       channel: 'main-story' as const,
       section: `Main Story · ${chapterNames.get(chapterIdOf(entry.id)) ?? ''}`,
       title: entry.data.title,
+      originalTitle: entry.data.originalTitle,
       href: `/main-story/${entry.id}`,
       introduction: entry.data.introduction,
       audio: entry.data.audio,

@@ -47,6 +47,7 @@ const items = [...entries].sort((a, b) => a.title.localeCompare(b.title, 'id'));
           class="border-t border-laut-700"
           data-search-item={JSON.stringify({
             title: item.title,
+            originalTitle: item.originalTitle,
             section: item.section,
             href: item.href,
             introduction: item.introduction,
@@ -56,6 +57,11 @@ const items = [...entries].sort((a, b) => a.title.localeCompare(b.title, 'id'));
             <span class="block text-lg leading-snug font-semibold text-buih-50 group-hover:underline">
               {item.title}
             </span>
+            {item.originalTitle && (
+              <span lang="en" class="mt-0.5 block font-serif text-sm text-buih-400 italic">
+                {item.originalTitle}
+              </span>
+            )}
             <span class="mt-0.5 block text-sm text-buih-400">{item.section}</span>
           </a>
         </li>
