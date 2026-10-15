@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content';
 
 import { parseDuration, readingMinutes } from '@/lib/content/feed';
+import { plainText } from '@/lib/content/inline-text';
 import { buildReadingOrder, chapterIdOf } from '@/lib/content/main-story';
 import { includeDrafts, isVisible } from '@/lib/content/status';
 
@@ -73,7 +74,7 @@ export async function getSchedule() {
       id: `main-story/${entry.id}`,
       channel: 'main-story' as const,
       section: `Main Story · ${chapterNames.get(chapterIdOf(entry.id)) ?? ''}`,
-      title: entry.data.title,
+      title: plainText(entry.data.title),
       originalTitle: entry.data.originalTitle,
       href: `/main-story/${entry.id}`,
       introduction: entry.data.introduction,

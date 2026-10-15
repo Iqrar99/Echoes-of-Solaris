@@ -9,7 +9,7 @@ import sampul from '@/assets/home/sampul.png';
 import AudioSummary from '@/components/audio/AudioSummary.astro';
 import Waveform from '@/components/audio/Waveform.astro';
 import ScheduleRow from '@/components/cards/ScheduleRow.astro';
-import Emphasis from '@/components/ui/Emphasis.astro';
+import InlineText from '@/components/ui/InlineText.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import { getSchedule } from '@/data/schedule';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -91,7 +91,7 @@ const schedule = sortByLastUpdated(entries)
               </p>
               {onAir.introduction && (
                 <p class="mt-4 max-w-[60ch] font-serif leading-relaxed whitespace-pre-line text-buih-200">
-                  <Emphasis text={onAir.introduction} />
+                  <InlineText text={onAir.introduction} />
                 </p>
               )}
               <div class="mt-6">

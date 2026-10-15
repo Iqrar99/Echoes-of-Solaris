@@ -1,0 +1,26 @@
+---
+/** Renders frontmatter text with `*italic*` and `[base]^(annotation)` (see `inlineParts`). */
+import { inlineParts } from '@/lib/content/inline-text';
+
+interface Props {
+  text: string;
+}
+
+// Annotated parts become ruby; every run inside or outside them is plain or italic.
+const parts = inlineParts(Astro.props.text).map((part) =>
+  'base' in part ? part : { base: undefined, runs: [part], annotation: undefined },
+);
+---
+
+{parts.map((part) =>
+  part.base ? (
+    <ruby>
+      {part.base.map((run) => (run.italic ? <em>{run.text}</em> : run.text))}
+      <rp>(</rp>
+      <rt>{part.annotation}</rt>
+      <rp>)</rp>
+    </ruby>
+  ) : (
+    part.runs.map((run) => (run.italic ? <em>{run.text}</em> : run.text))
+  ),
+)}

@@ -161,3 +161,22 @@
 .toc-scroll[data-more-below] {
   --fade-bottom: 2.5rem;
 }
+
+/*
+ * Annotations (`[base]^(annotation)`, see src/lib/content/inline-text.ts) render as <ruby>: a small sans note
+ * above the word. Its size tracks the text but stays readable under body copy and modest over display titles.
+ */
+ruby {
+  ruby-position: over;
+  /* Keep the note as one centred phrase; the default spreads its words across the base. */
+  ruby-align: center;
+}
+rt {
+  font-family: var(--font-sans);
+  font-size: clamp(0.6875rem, 0.6em, 0.875rem);
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--color-ganggang-300);
+}

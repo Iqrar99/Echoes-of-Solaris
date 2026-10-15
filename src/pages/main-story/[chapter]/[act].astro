@@ -10,10 +10,11 @@ import { getCollection, render } from 'astro:content';
 
 import AudioSummary from '@/components/audio/AudioSummary.astro';
 import BackToTop from '@/components/ui/BackToTop.astro';
-import Emphasis from '@/components/ui/Emphasis.astro';
+import InlineText from '@/components/ui/InlineText.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { stripEmphasis } from '@/lib/content/emphasis';
+import { withBaseText } from '@/lib/content/annotations';
+import { plainText } from '@/lib/content/inline-text';
 import { parseDuration, readingMinutes } from '@/lib/content/feed';
 import { buildReadingOrder, chapterIdOf, getAdjacentActs } from '@/lib/content/main-story';
 import { includeDrafts, isVisible } from '@/lib/content/status';
@@ -46,7 +47,7 @@ export const getStaticPaths = (async () => {
   const link = (entry: { actId: string; chapterId: string } | undefined) =>
     entry && {
       href: `/main-story/${entry.actId}`,
-      title: actsById.get(entry.actId)?.data.title ?? entry.actId,
+      title: plainText(actsById.get(entry.actId)?.data.title ?? entry.actId),
       label: `${chaptersById.get(entry.chapterId)?.data.name ?? ''} · Act ${actNumber(entry.actId)}`,
     };
 
@@ -68,7 +69,8 @@ export const getStaticPaths = (async () => {
 
 const { entry, chapter, number, previous, next } = Astro.props;
 const { data } = entry;
-const { Content, headings } = await render(entry);
+const { Content, headings: renderedHeadings, remarkPluginFrontmatter } = await render(entry);
+const headings = withBaseText(renderedHeadings, remarkPluginFrontmatter);
 
 const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 const minutes = readingMinutes(entry.body ?? '');
@@ -76,11 +78,13 @@ const audioSeconds = data.audioDuration === undefined ? undefined : parseDuratio
 const updated = data.lastUpdated.toISOString().slice(0, 10);
 const href = `/main-story/${entry.id}`;
 const section = `Main Story · ${chapter.data.name}`;
+// Tab title, audio labels and Continue Reading have no room for annotations, so they get the plain title.
+const title = plainText(data.title);
 ---
 
 <BaseLayout
-  title={data.title}
-  description={data.introduction ? stripEmphasis(data.introduction) : chapter.data.description}
+  title={title}
+  description={data.introduction ? plainText(data.introduction) : chapter.data.description}
   image={data.cover ?? chapter.data.cover}
 >
   <div aria-hidden="true" class="fixed inset-x-0 top-0 z-40 h-0.75">
@@ -107,9 +111,9 @@ const section = `Main Story · ${chapter.data.name}`;
         </p>
         <h1
           id="judul"
-          class="font-wide mt-3 max-w-4xl text-[clamp(2.25rem,7.5vw,5rem)] leading-[0.95] font-bold tracking-[-0.03em] text-balance text-buih-50"
+          class="font-wide mt-3 max-w-4xl text-[clamp(2.25rem,7.5vw,5rem)] has-[ruby]:mt-6 leading-[0.95] font-bold tracking-[-0.03em] text-balance text-buih-50"
         >
-          {data.title}
+          <InlineText text={data.title} />
         </h1>
         {data.originalTitle && (
           <p class="mt-3 font-serif text-lg text-buih-400 italic" lang="en">
@@ -132,14 +136,14 @@ const section = `Main Story · ${chapter.data.name}`;
         </p>
         {data.introduction && (
           <p class="mt-5 max-w-[60ch] font-serif text-lg leading-relaxed whitespace-pre-line text-buih-200">
-            <Emphasis text={data.introduction} />
+            <InlineText text={data.introduction} />
           </p>
         )}
         <div class="mt-8 max-w-2xl">
           {data.audio ? (
             <AudioSummary
               src={data.audio}
-              title={data.title}
+              title={title}
               seconds={audioSeconds}
               seed={`main-story/${entry.id}`}
               variant="hero"
@@ -275,7 +279,7 @@ const section = `Main Story · ${chapter.data.name}`;
   import '@/components/navigation/toc-highlight';
 </script>
 
-<script is:inline define:vars={{ record: { href, title: data.title, section }, key: LAST_VISITED_KEY }}>
+<script is:inline define:vars={{ record: { href, title, section }, key: LAST_VISITED_KEY }}>
   // Reading-progress bar, and this page remembered with its progress for Continue Reading (spec §21, §23).
   const bar = document.querySelector('[data-reading-bar]');
   let queued = false;

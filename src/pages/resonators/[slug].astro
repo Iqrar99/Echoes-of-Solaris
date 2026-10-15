@@ -13,13 +13,14 @@ import { getCollection, render } from 'astro:content';
 import AudioSummary from '@/components/audio/AudioSummary.astro';
 import ScheduleRow from '@/components/cards/ScheduleRow.astro';
 import BackToTop from '@/components/ui/BackToTop.astro';
-import Emphasis from '@/components/ui/Emphasis.astro';
+import InlineText from '@/components/ui/InlineText.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import { resonatorIcon, resonatorOption } from '@/data/resonators';
 import { getSchedule } from '@/data/schedule';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withBaseText } from '@/lib/content/annotations';
 import { abilityName, translatorNote } from '@/lib/content/character-format';
-import { stripEmphasis } from '@/lib/content/emphasis';
+import { plainText } from '@/lib/content/inline-text';
 import { parseDuration, readingMinutes } from '@/lib/content/feed';
 import { featuresCharacter, linkableCharacters } from '@/lib/content/related';
 import { includeDrafts, isVisible } from '@/lib/content/status';
@@ -33,7 +34,8 @@ export const getStaticPaths = (async () => {
 
 const { entry } = Astro.props;
 const { data } = entry;
-const { Content, headings } = await render(entry);
+const { Content, headings: renderedHeadings, remarkPluginFrontmatter } = await render(entry);
+const headings = withBaseText(renderedHeadings, remarkPluginFrontmatter);
 
 const [{ entries }, characters, acts, quests] = await Promise.all([
   getSchedule(),
@@ -123,7 +125,7 @@ const href = `/resonators/${entry.id}`;
 
 <BaseLayout
   title={data.name}
-  description={data.introduction && stripEmphasis(data.introduction)}
+  description={data.introduction && plainText(data.introduction)}
   image={data.cover ?? data.portrait}
 >
   <article aria-labelledby="judul">
@@ -214,7 +216,7 @@ const href = `/resonators/${entry.id}`;
           </p>
           {data.introduction && (
             <p class="mt-5 max-w-[60ch] font-serif text-lg leading-relaxed whitespace-pre-line text-buih-200">
-              <Emphasis text={data.introduction} />
+              <InlineText text={data.introduction} />
             </p>
           )}
           <div class="mt-8 max-w-2xl">

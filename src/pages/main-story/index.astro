@@ -8,6 +8,7 @@ import { getCollection } from 'astro:content';
 
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { readingMinutes } from '@/lib/content/feed';
+import { plainText } from '@/lib/content/inline-text';
 import { buildReadingOrder, chapterIdOf } from '@/lib/content/main-story';
 import { includeDrafts, isVisible } from '@/lib/content/status';
 import { formatReadingTotal, formatShortDate, toRoman } from '@/lib/format';
@@ -38,7 +39,7 @@ const chapters = [...chapterEntries]
       .map((act, index) => ({
         id: act.id,
         number: String(index + 1).padStart(2, '0'),
-        title: act.data.title,
+        title: plainText(act.data.title),
         href: `/main-story/${act.id}`,
         minutes: readingMinutes(act.body ?? ''),
         lastUpdated: act.data.lastUpdated,
