@@ -87,7 +87,9 @@ content:
   kebab-case (`a-z`, `0-9`, `-`). `slugId` in `src/content/ids.ts` fails the build on any mismatch, which also prevents
   duplicate slugs. Never work around this check; rename the file or fix the slug.
 - **Every Main Story chapter folder needs a `chapter.yaml`** with `order` and `description`. Acts are `act-NN.mdx`
-  files inside it, each with its own `order`.
+  files inside it, each with its own `order`. An interlude between Acts is `interlude.mdx` (or `interlude-NN.mdx`)
+  with `type: act` and `kind: interlude`: it takes its place by `order` but gets no Act number, so later Acts keep
+  their in-game numbers.
 - **Ordering comes from `order`, never from file names.** Chapters are ordered by `order` in `chapter.yaml`, Acts by
   `order` within their chapter. Next/Previous navigation crosses chapter boundaries automatically.
 - **References use slugs.** `relatedCharacters` and a Companion Quest's `character` must name existing character slugs;

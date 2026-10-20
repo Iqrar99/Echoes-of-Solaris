@@ -9,7 +9,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { readingMinutes } from '@/lib/content/feed';
 import { plainText } from '@/lib/content/inline-text';
-import { buildReadingOrder, chapterIdOf } from '@/lib/content/main-story';
+import { buildReadingOrder, chapterIdOf, labelActs } from '@/lib/content/main-story';
 import { includeDrafts, isVisible } from '@/lib/content/status';
 import { formatReadingTotal, formatShortDate, toRoman } from '@/lib/format';
 
@@ -33,20 +33,21 @@ const actsById = new Map(liveActs.map((act) => [act.id, act]));
 const chapters = [...chapterEntries]
   .sort((a, b) => a.data.order - b.data.order)
   .map((chapter) => {
-    const acts = readingOrder
+    const chapterActs = readingOrder
       .filter((entry) => entry.chapterId === chapter.id)
-      .flatMap((entry) => actsById.get(entry.actId) ?? [])
-      .map((act, index) => ({
-        id: act.id,
-        number: String(index + 1).padStart(2, '0'),
-        title: plainText(act.data.title),
-        href: `/main-story/${act.id}`,
-        minutes: readingMinutes(act.body ?? ''),
-        lastUpdated: act.data.lastUpdated,
-        audio: act.data.audio,
-        audioDuration: act.data.audioDuration,
-        draft: act.data.status === 'draft',
-      }));
+      .flatMap((entry) => actsById.get(entry.actId) ?? []);
+    const labels = labelActs(chapterActs.map((act) => ({ id: act.id, kind: act.data.kind })));
+    const acts = chapterActs.map((act) => ({
+      id: act.id,
+      ...labels.get(act.id)!,
+      title: plainText(act.data.title),
+      href: `/main-story/${act.id}`,
+      minutes: readingMinutes(act.body ?? ''),
+      lastUpdated: act.data.lastUpdated,
+      audio: act.data.audio,
+      audioDuration: act.data.audioDuration,
+      draft: act.data.status === 'draft',
+    }));
     return {
       id: chapter.id,
       // The Prologue (order 0) is not "Chapter 0", so it gets no numeral.
@@ -67,7 +68,7 @@ const totalAudio = chapters.reduce((total, chapter) => total + chapter.audioCoun
 // Act pages the "Terakhir dibaca" block may point at, keyed by path.
 const continueTargets = Object.fromEntries(
   chapters.flatMap((chapter) =>
-    chapter.acts.map((act) => [act.href, { chapter: chapter.name, label: `Act ${act.number} · ${act.title}` }]),
+    chapter.acts.map((act) => [act.href, { chapter: chapter.name, label: `${act.label} · ${act.title}` }]),
   ),
 );
 ---
@@ -247,10 +248,18 @@ const continueTargets = Object.fromEntries(
                       aria-hidden="true"
                       class="font-wide pt-0.5 text-lg font-bold text-buih-400 tabular-nums sm:pt-0 sm:text-xl"
                     >
-                      {act.number}
+                      {act.number ?? '·'}
                     </span>
                     <span class="min-w-0">
-                      <span class="sr-only">Act {act.number}: </span>
+                      <span class="sr-only">{act.label}: </span>
+                      {!act.number && (
+                        <span
+                          aria-hidden="true"
+                          class="font-wide block text-xs font-bold tracking-[0.12em] text-ganggang-300 uppercase"
+                        >
+                          {act.label}
+                        </span>
+                      )}
                       <span class="line-clamp-2 font-sans text-lg leading-snug font-semibold text-buih-50 group-hover:underline">
                         {act.title}
                       </span>

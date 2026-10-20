@@ -16,7 +16,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { withBaseText } from '@/lib/content/annotations';
 import { plainText } from '@/lib/content/inline-text';
 import { parseDuration, readingMinutes } from '@/lib/content/feed';
-import { buildReadingOrder, chapterIdOf, getAdjacentActs } from '@/lib/content/main-story';
+import { buildReadingOrder, chapterIdOf, getAdjacentActs, labelActs } from '@/lib/content/main-story';
 import { includeDrafts, isVisible } from '@/lib/content/status';
 import { formatShortDate } from '@/lib/format';
 import { LAST_VISITED_KEY } from '@/lib/progress/last-visited';
@@ -38,17 +38,22 @@ export const getStaticPaths = (async () => {
     liveActs.map((act) => ({ id: act.id, order: act.data.order })),
   );
 
-  // "Act 01" is the position inside its chapter, as on the Main Story index.
-  const actNumber = (actId: string) => {
-    const chapterId = chapterIdOf(actId);
-    const position = readingOrder.filter((entry) => entry.chapterId === chapterId).findIndex((e) => e.actId === actId);
-    return String(position + 1).padStart(2, '0');
-  };
+  // "Act 01" is the position inside its chapter, as on the Main Story index; interludes are unnumbered.
+  const labels = new Map(
+    chapters.flatMap((chapter) => [
+      ...labelActs(
+        readingOrder
+          .filter((entry) => entry.chapterId === chapter.id)
+          .map((entry) => ({ id: entry.actId, kind: actsById.get(entry.actId)!.data.kind })),
+      ),
+    ]),
+  );
+  const actLabel = (actId: string) => labels.get(actId)!.label;
   const link = (entry: { actId: string; chapterId: string } | undefined) =>
     entry && {
       href: `/main-story/${entry.actId}`,
       title: plainText(actsById.get(entry.actId)?.data.title ?? entry.actId),
-      label: `${chaptersById.get(entry.chapterId)?.data.name ?? ''} · Act ${actNumber(entry.actId)}`,
+      label: `${chaptersById.get(entry.chapterId)?.data.name ?? ''} · ${actLabel(entry.actId)}`,
     };
 
   return readingOrder.map(({ actId, chapterId }) => {
@@ -59,7 +64,7 @@ export const getStaticPaths = (async () => {
       props: {
         entry: actsById.get(actId)!,
         chapter: chaptersById.get(chapterId)!,
-        number: actNumber(actId),
+        label: actLabel(actId),
         previous: link(previous),
         next: link(next),
       },
@@ -67,7 +72,7 @@ export const getStaticPaths = (async () => {
   });
 }) satisfies GetStaticPaths;
 
-const { entry, chapter, number, previous, next } = Astro.props;
+const { entry, chapter, label, previous, next } = Astro.props;
 const { data } = entry;
 const { Content, headings: renderedHeadings, remarkPluginFrontmatter } = await render(entry);
 const headings = withBaseText(renderedHeadings, remarkPluginFrontmatter);
@@ -107,7 +112,7 @@ const title = plainText(data.title);
           </a>
         </nav>
         <p class="font-wide mt-2 text-sm font-bold tracking-[0.12em] text-ganggang-300 uppercase">
-          {chapter.data.name} · Act {number}
+          {chapter.data.name} · {label}
         </p>
         <h1
           id="judul"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildReadingOrder, chapterIdOf, getAdjacentActs } from '@/lib/content/main-story';
+import { buildReadingOrder, chapterIdOf, getAdjacentActs, labelActs } from '@/lib/content/main-story';
 
 const chapters = [
   { id: 'chapter-02', order: 2 },
@@ -68,5 +68,20 @@ describe('chapterIdOf', () => {
 
   it('rejects ids without a chapter folder', () => {
     expect(() => chapterIdOf('act-02')).toThrow();
+  });
+});
+
+describe('labelActs', () => {
+  it('numbers Acts only, so an interlude does not shift later Acts', () => {
+    const labels = labelActs([
+      { id: 'chapter-01/act-01', kind: 'act' },
+      { id: 'chapter-01/interlude', kind: 'interlude' },
+      { id: 'chapter-01/act-02', kind: 'act' },
+    ]);
+    expect([...labels.values()]).toEqual([
+      { number: '01', label: 'Act 01' },
+      { number: undefined, label: 'Interlude' },
+      { number: '02', label: 'Act 02' },
+    ]);
   });
 });

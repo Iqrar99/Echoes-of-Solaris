@@ -78,3 +78,29 @@ export function getAdjacentActs(readingOrder: ReadingOrderEntry[], actId: string
   }
   return { previous: readingOrder[index - 1], next: readingOrder[index + 1] };
 }
+
+export type ActKind = 'act' | 'interlude';
+
+export interface ActLabel {
+  /** Two-digit position among the chapter's Acts; interludes have none. */
+  number: string | undefined;
+  /** `Act 01` or `Interlude`, for headings and navigation. */
+  label: string;
+}
+
+/**
+ * Labels one chapter's entries, given in reading order. Interludes sit between
+ * Acts without taking a number, so later Acts keep their in-game numbering.
+ */
+export function labelActs(acts: { id: string; kind: ActKind }[]): Map<string, ActLabel> {
+  let count = 0;
+  return new Map(
+    acts.map((act): [string, ActLabel] => {
+      if (act.kind === 'interlude') {
+        return [act.id, { number: undefined, label: 'Interlude' }];
+      }
+      const number = String(++count).padStart(2, '0');
+      return [act.id, { number, label: `Act ${number}` }];
+    }),
+  );
+}
