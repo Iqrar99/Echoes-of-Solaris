@@ -248,7 +248,11 @@ const continueTargets = Object.fromEntries(
                       aria-hidden="true"
                       class="font-wide pt-0.5 text-lg font-bold text-buih-400 tabular-nums sm:pt-0 sm:text-xl"
                     >
-                      {act.number ?? '·'}
+                      {act.number ?? (
+                        <svg viewBox="0 0 12 12" class="size-3 fill-none stroke-current stroke-[1.5]">
+                          <path d="M6 1 11 6 6 11 1 6Z" />
+                        </svg>
+                      )}
                     </span>
                     <span class="min-w-0">
                       <span class="sr-only">{act.label}: </span>
