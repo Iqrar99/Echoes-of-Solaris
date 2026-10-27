@@ -28,3 +28,6 @@ npm-debug.log*
 # audio pipeline (originals and compressed output; upload to R2 manually)
 audio-src/
 audio-out/
+
+# playwright
+.playwright-mcp
