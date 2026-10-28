@@ -124,7 +124,7 @@ pages are readable with JavaScript disabled.
 - **Receiver frame on the cover art:** brackets, ring and ruler make the homepage art feel tuned-in rather than pasted.
 - **Gold ticker:** the newest titles pass by like a broadcast crawl; it is decorative (`aria-hidden`), the same titles
   are listed in the schedule.
-- **Footer waveform ("akhir siaran"):** a static seeded waveform closes every page instead of a second wordmark, so
+- **Footer waveform ("akhir siaran"):** a seeded waveform closes every page (a slow looping swell, only while on screen and never for reduced motion) instead of a second wordmark, so
   the site name appears once in the footer.
 
 ## Colors

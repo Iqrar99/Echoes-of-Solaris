@@ -91,9 +91,9 @@ const headingClass = 'readout text-tulang-400';
       </div>
     </div>
 
-    {/* "Akhir siaran": a static, seeded waveform closes every page; it never plays, so it stays tulang-400. */}
-    <Waveform bars={waveformBars('akhir-siaran', 48)} class="mt-12 h-8 w-full sm:hidden" />
-    <Waveform bars={waveformBars('akhir-siaran', 120)} class="mt-12 hidden h-8 w-full sm:block" />
+    {/* "Akhir siaran": a seeded waveform closes every page; it swells slowly while visible but never plays, so it stays tulang-400. */}
+    <Waveform bars={waveformBars('akhir-siaran', 48)} idle class="mt-12 h-8 w-full sm:hidden" />
+    <Waveform bars={waveformBars('akhir-siaran', 120)} idle class="mt-12 hidden h-8 w-full sm:block" />
 
     <div class="mt-8 flex flex-col gap-2 border-t border-malam-700 py-6 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
       <p class="max-w-[90ch] text-xs leading-relaxed text-tulang-400">
@@ -105,3 +105,12 @@ const headingClass = 'readout text-tulang-400';
     </div>
   </div>
 </footer>
+
+<script>
+  // The footer waveform only animates while it is on screen, so it costs nothing during reading.
+  const rows = document.querySelectorAll<HTMLElement>('.waveform-idle');
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) (entry.target as HTMLElement).toggleAttribute('data-live', entry.isIntersecting);
+  });
+  rows.forEach((row) => observer.observe(row));
+</script>
