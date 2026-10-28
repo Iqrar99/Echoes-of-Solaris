@@ -1,7 +1,9 @@
 ---
+import Waveform from '@/components/audio/Waveform.astro';
 import SiteLogo from '@/components/ui/SiteLogo.astro';
 import { primaryNavigation } from '@/data/navigation';
 import { site } from '@/data/site';
+import { waveformBars } from '@/lib/content/feed';
 
 // Brand glyphs from Simple Icons (CC0), 24x24.
 const socials = [
@@ -89,12 +91,9 @@ const headingClass = 'readout text-tulang-400';
       </div>
     </div>
 
-    {/* Sign-off: the station name set as large as the column allows, "of" tucked between the words in gold. */}
-    <p class="sign-off mt-14 text-tulang-50" aria-hidden="true">
-      <span>Echoes</span>
-      <span class="sign-off-of">of</span>
-      <span>Solaris</span>
-    </p>
+    {/* "Akhir siaran": a static, seeded waveform closes every page; it never plays, so it stays tulang-400. */}
+    <Waveform bars={waveformBars('akhir-siaran', 48)} class="mt-12 h-8 w-full sm:hidden" />
+    <Waveform bars={waveformBars('akhir-siaran', 120)} class="mt-12 hidden h-8 w-full sm:block" />
 
     <div class="mt-8 flex flex-col gap-2 border-t border-malam-700 py-6 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
       <p class="max-w-[90ch] text-xs leading-relaxed text-tulang-400">
@@ -106,34 +105,3 @@ const headingClass = 'readout text-tulang-400';
     </div>
   </div>
 </footer>
-
-<style>
-  .sign-off {
-    container-type: inline-size;
-    display: flex;
-    align-items: center;
-    gap: 1.2cqi;
-    font-weight: 900;
-    font-stretch: 125%;
-    letter-spacing: -0.045em;
-    line-height: 0.8;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  .sign-off > span:not(.sign-off-of) {
-    /* Sized from the column width (cqi) so the full name always fits on one line. */
-    font-size: 8.2cqi;
-  }
-
-  .sign-off-of {
-    font-family: var(--font-serif);
-    font-size: max(0.75rem, 2.6cqi);
-    font-style: italic;
-    font-weight: 500;
-    font-stretch: normal;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--color-surya-400);
-  }
-</style>

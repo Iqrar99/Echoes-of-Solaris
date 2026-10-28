@@ -89,7 +89,7 @@ accent, cut-corner panels and small receiver readouts that number and date every
 summary is "on air"; everything else is a numbered schedule.
 
 Dials (antislop): **ENERGY 3 / RHYTHM 3 / MOTION 2**. The homepage changes composition from band to band (poster hero,
-gold ticker, dark on-air panel beside a schedule rail, a light paper band, a sign-off wordmark). Motion is limited to
+gold ticker, dark on-air panel beside a schedule rail, a light paper band, the footer waveform). Motion is limited to
 the title rise, the ticker drift, the on-air lamp and audio feedback, and all of it stops under reduced motion.
 
 Reading still comes first: prose pages stay calm (Literata at 68ch on the dark field), every effect is optional, and
@@ -122,8 +122,8 @@ pages are readable with JavaScript disabled.
 - **Receiver frame on the cover art:** brackets, ring and ruler make the homepage art feel tuned-in rather than pasted.
 - **Gold ticker:** the newest titles pass by like a broadcast crawl; it is decorative (`aria-hidden`), the same titles
   are listed in the schedule.
-- **Footer sign-off:** "ECHOES of SOLARIS" as large as the column allows, "of" small, italic and gold between the words:
-  the station signs off with its name.
+- **Footer waveform ("akhir siaran"):** a static seeded waveform closes every page instead of a second wordmark, so
+  the site name appears once in the footer.
 
 ## Colors
 
@@ -213,8 +213,8 @@ Resonator portraits in the channel card and for the official attribute/weapon ic
   chamfered outlined 44px square. Waveform bars are square-ended; played bars are gold.
 - **Spoiler chip:** readout text in tacet with a 1px tacet border and a warning triangle, square corners.
 - **Filter chip (Resonator index):** square 44px chip, malam-600 border; checked turns the border gold on malam-800.
-- **Footer:** readout column headings, then the sign-off wordmark sized with container units (`cqi`) so it always fits
-  one line, then the unofficial attribution.
+- **Footer:** readout column headings, then the static "akhir siaran" waveform (seeded, `aria-hidden`), then the
+  unofficial attribution.
 
 ## Do's and Don'ts
 
