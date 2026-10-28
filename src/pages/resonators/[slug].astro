@@ -13,6 +13,7 @@ import { getCollection, render } from 'astro:content';
 import AudioSummary from '@/components/audio/AudioSummary.astro';
 import ScheduleRow from '@/components/cards/ScheduleRow.astro';
 import BackToTop from '@/components/ui/BackToTop.astro';
+import GhostText from '@/components/ui/GhostText.astro';
 import InlineText from '@/components/ui/InlineText.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import { resonatorIcon, resonatorOption } from '@/data/resonators';
@@ -129,10 +130,11 @@ const href = `/resonators/${entry.id}`;
   image={data.cover ?? data.portrait}
 >
   <article aria-labelledby="judul">
-    <header class="border-b border-malam-700 bg-malam-800">
+    <header class="relative overflow-hidden border-b border-malam-700 bg-malam-800">
+      <GhostText text={data.name} />
       <div
         class:list={[
-          'mx-auto grid max-w-6xl gap-x-12 px-4 pt-10 pb-12 sm:pt-16 sm:pb-16',
+          'relative mx-auto grid max-w-6xl gap-x-12 px-4 pt-10 pb-12 sm:pt-16 sm:pb-16',
           image && 'md:grid-cols-[minmax(0,1fr)_16rem] lg:grid-cols-[minmax(0,1fr)_24rem]',
         ]}
       >

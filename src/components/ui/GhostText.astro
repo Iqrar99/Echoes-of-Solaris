@@ -1,0 +1,53 @@
+---
+/**
+ * Ghost lettering: a word set huge in outline behind a hero, like key-art type. It is an SVG so the word always fits
+ * the hero's width (`textLength` stretches it to the viewBox) and is never cropped at the sides; only its lower edge
+ * sinks below the hero's bottom. Decorative: the same word is already the page title, so it is hidden from readers.
+ */
+interface Props {
+  text: string;
+  class?: string | undefined;
+}
+
+const { text, class: className } = Astro.props;
+const word = text.toUpperCase();
+// Archivo at weight 900 and 125% width runs about 0.8em per capital; the viewBox is that width at font-size 100.
+const width = Math.max(word.length * 80, 160);
+const height = 76;
+---
+
+<span
+  class:list={['ghost pointer-events-none absolute inset-x-0 bottom-0 flex justify-center select-none', className]}
+  aria-hidden="true"
+>
+  <svg
+    viewBox={`0 0 ${width} ${height}`}
+    class="ghost-svg block h-auto"
+    style={`--aspect: ${width / height}`}
+    focusable="false"
+  >
+    <text x="0" y="72" textLength={width} lengthAdjust="spacingAndGlyphs">
+      {word}
+    </text>
+  </svg>
+</span>
+
+<style>
+  /* Full width, but never taller than 17rem, so a short name does not swallow the header. */
+  .ghost-svg {
+    width: min(100%, calc(var(--aspect) * 17rem));
+    /* Sink the lower part below the hero edge; the hero clips it. */
+    transform: translateY(14%);
+  }
+
+  .ghost-svg text {
+    font-family: var(--font-sans);
+    font-size: 100px;
+    font-weight: 900;
+    font-stretch: 125%;
+    fill: none;
+    stroke: color-mix(in oklab, var(--color-tulang-50) 9%, transparent);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+</style>

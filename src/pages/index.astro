@@ -11,6 +11,7 @@ import sampul from '@/assets/home/sampul.png';
 import AudioSummary from '@/components/audio/AudioSummary.astro';
 import Waveform from '@/components/audio/Waveform.astro';
 import ScheduleRow from '@/components/cards/ScheduleRow.astro';
+import GhostText from '@/components/ui/GhostText.astro';
 import InlineText from '@/components/ui/InlineText.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import { primaryNavigation } from '@/data/navigation';
@@ -65,9 +66,7 @@ const channelNumber = (href: string) => pad(primaryNavigation.findIndex((item) =
 
 <BaseLayout>
   <section aria-labelledby="judul" class="hero relative overflow-hidden border-b border-malam-700">
-    <p class="hero-ghost" aria-hidden="true">
-      Solaris
-    </p>
+    <GhostText text="Solaris" />
     <div class="relative mx-auto grid max-w-6xl gap-x-10 gap-y-10 px-4 pt-10 pb-12 sm:pt-14 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center">
       <div>
         <p class="readout flex items-center gap-3 text-surya-400">
@@ -456,24 +455,6 @@ const channelNumber = (href: string) => pad(primaryNavigation.findIndex((item) =
 </BaseLayout>
 
 <style>
-  /* Backdrop: the place name set huge in outline, cropped by the hero's bottom edge, like key-art lettering. */
-  .hero-ghost {
-    position: absolute;
-    right: -2rem;
-    bottom: -0.18em;
-    font-size: clamp(7rem, 22vw, 20rem);
-    font-weight: 900;
-    font-stretch: 125%;
-    letter-spacing: -0.04em;
-    line-height: 0.8;
-    text-transform: uppercase;
-    color: transparent;
-    -webkit-text-stroke: 1px color-mix(in oklab, var(--color-tulang-50) 8%, transparent);
-    white-space: nowrap;
-    pointer-events: none;
-    user-select: none;
-  }
-
   /* Receiver frame around the cover art: corner brackets, a tuning ring and a frequency ruler. */
   .corner {
     position: absolute;
