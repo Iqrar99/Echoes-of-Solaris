@@ -1,280 +1,625 @@
 ---
 /**
- * Homepage "Siaran Malam" (spec §25): the archive presented as a lore
- * broadcast. The newest entry with an audio summary is on air; everything
- * else is listed as a schedule. All content stays readable without JavaScript.
+ * Homepage "Resonansi" (spec §25): the archive presented as a lore broadcast
+ * picked up on an in-world receiver. The newest entry with an audio summary is
+ * on air; everything else is listed as a schedule, then the channels sit on the
+ * one paper band. All content stays readable without JavaScript.
  */
 import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import sampul from '@/assets/home/sampul.png';
 import AudioSummary from '@/components/audio/AudioSummary.astro';
 import Waveform from '@/components/audio/Waveform.astro';
 import ScheduleRow from '@/components/cards/ScheduleRow.astro';
+import GhostText from '@/components/ui/GhostText.astro';
 import InlineText from '@/components/ui/InlineText.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
+import { primaryNavigation } from '@/data/navigation';
 import { getSchedule } from '@/data/schedule';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { selectOnAir, sortByLastUpdated, waveformBars } from '@/lib/content/feed';
-import { formatShortDate } from '@/lib/format';
+import { chapterIdOf } from '@/lib/content/main-story';
+import { includeDrafts, isVisible } from '@/lib/content/status';
+import { formatReadoutDate } from '@/lib/format';
 
 const SCHEDULE_LIMIT = 6;
+const TICKER_LIMIT = 8;
+const FACES_LIMIT = 5;
+
+const visible = <T extends { data: { status: 'draft' | 'published' } }>(entry: T) =>
+  isVisible(entry.data.status, includeDrafts);
 
 const { entries, channels, firstAct } = await getSchedule();
 const onAir = selectOnAir(entries);
-const schedule = sortByLastUpdated(entries)
-  .filter((entry) => entry !== onAir)
-  .slice(0, SCHEDULE_LIMIT);
+const latest = sortByLastUpdated(entries);
+const schedule = latest.filter((entry) => entry !== onAir).slice(0, SCHEDULE_LIMIT);
+const ticker = latest.slice(0, TICKER_LIMIT);
+
+// Channel cards show what is actually inside: recent Resonator portraits, chapter names, quest companions.
+const [characters, chapters, quests] = await Promise.all([
+  getCollection('characters', visible),
+  getCollection('mainStoryChapters', visible),
+  getCollection('companionQuests', visible),
+]);
+const portraits = new Map(characters.map((entry) => [entry.id, { name: entry.data.name, src: entry.data.portrait }]));
+const faces = (ids: string[]) =>
+  ids.map((id) => portraits.get(id)).filter((face): face is { name: string; src: string } => face?.src !== undefined);
+const channelFaces = {
+  characters: faces(
+    [...characters].sort((a, b) => b.data.lastUpdated.getTime() - a.data.lastUpdated.getTime()).map((c) => c.id),
+  ),
+  'companion-quests': faces([
+    ...new Set(quests.flatMap((quest) => (quest.data.character ? [quest.data.character.id] : []))),
+  ]),
+};
+const chapterNames = [...chapters].sort((a, b) => a.data.order - b.data.order).map((chapter) => chapter.data.name);
+const onAirChapter = onAir?.channel === 'main-story' ? chapterIdOf(onAir.id.replace('main-story/', '')) : undefined;
+const onAirChapterName = chapters.find((chapter) => chapter.id === onAirChapter)?.data.name;
+
+const pad = (value: number) => String(value).padStart(2, '0');
+// Channels keep the number they carry in the header navigation, so `02` always means Resonator.
+const channelNumber = (href: string) => pad(primaryNavigation.findIndex((item) => item.href === href) + 1);
 ---
 
 <BaseLayout>
-  <section aria-labelledby="judul" class="border-b border-laut-700 bg-laut-800">
-    <div class="mx-auto max-w-6xl px-4 pt-10 pb-10 sm:pt-16 sm:pb-14">
-      <div class="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-center">
+  <section aria-labelledby="judul" class="hero relative overflow-hidden border-b border-malam-700">
+    <GhostText text="Solaris" />
+    <div class="relative mx-auto grid max-w-6xl gap-x-10 gap-y-10 px-4 pt-10 pb-12 sm:pt-14 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center">
+      <div>
+        <p class="readout flex items-center gap-3 text-surya-400">
+          <span class="h-px w-7 bg-surya-400" aria-hidden="true"></span>
+          Siaran lore · Solaris-3
+        </p>
         <h1
           id="judul"
-          class="font-wide max-w-[11ch] text-[clamp(2.5rem,9vw,6rem)] leading-[0.95] font-bold tracking-[-0.03em] text-buih-50"
+          class="font-wide mt-5 max-w-[12ch] text-[clamp(2.5rem,10.4vw,5.8rem)] leading-[0.92] font-extrabold tracking-[-0.035em] text-tulang-50"
         >
           {['Kisah', 'Solaris-3,', 'dibaca', 'atau', 'didengar.'].map((word, i) => (
             <>
               {i > 0 && ' '}
               <span class="title-word">
-                <span style={`--i: ${i}`}>{word}</span>
+                <span class:list={[(i === 2 || i === 4) && 'text-surya-400']} style={`--i: ${i}`}>
+                  {word}
+                </span>
               </span>
             </>
           ))}
         </h1>
-        <div class="aspect-[16/10] overflow-hidden border-t border-laut-600 lg:-mb-24 lg:aspect-[3/4]">
+        <p class="mt-6 max-w-[34rem] font-serif text-[1.0625rem] leading-relaxed text-tulang-200">
+          Latar Resonator, Main Story, dan Companion Quest, diterjemahkan ke bahasa Indonesia. Halaman lore juga
+          mendapat ringkasan audio untuk didengar sambil membaca, menyusul satu per satu.
+        </p>
+        <dl
+          class="mt-8 grid max-w-[34rem] grid-cols-3 border-t border-malam-700"
+          hidden={channels.every((channel) => channel.count === 0)}
+        >
+          {channels.map((channel, i) => (
+            <div class:list={['flex flex-col-reverse justify-end pt-3', i > 0 && 'border-l border-malam-700 pl-4']}>
+              <dt class="readout mt-1 text-tulang-400">{channel.name}</dt>
+              <dd class="font-wide text-[1.625rem] leading-none font-bold text-tulang-50 tabular-nums sm:text-3xl">
+                <span class="sr-only">{channel.count}</span>
+                <span aria-hidden="true" data-count-to={channel.count}>
+                  {channel.count}
+                </span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <figure class="receiver relative mx-auto aspect-[4/4.4] w-[86%] max-w-[22rem] lg:aspect-[3/4] lg:w-full lg:max-w-none">
+        <span class="receiver-disc" aria-hidden="true"></span>
+        <span class="receiver-echo" aria-hidden="true"></span>
+        <span class="receiver-echo receiver-echo-late" aria-hidden="true"></span>
+        <span class="abby absolute inset-x-[2%] top-[6%] bottom-0 z-[1]">
           <Image
             src={sampul}
             alt="Abby, makhluk kecil berbulu putih dengan telinga panjang berhias lonceng emas dan mata berbeda warna, melayang sambil menjulurkan lidah."
             widths={[480, 800, 1200]}
-            sizes="(min-width: 1024px) 28rem, 100vw"
+            sizes="(min-width: 1024px) 26rem, 86vw"
             loading="eager"
             fetchpriority="high"
-            class="h-full w-full object-cover"
+            class="size-full object-contain"
           />
-        </div>
-      </div>
-
-      <div class="mt-8 grid gap-x-12 gap-y-12 border-t border-laut-600 pt-6 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <section aria-labelledby="mengudara">
-          <h2 id="mengudara" class="sr-only">
-            {onAir ? 'Baru Mengudara' : 'Siaran perdana'}
-          </h2>
-          {onAir ? (
-            <article aria-labelledby="mengudara-judul">
-              <h3
-                id="mengudara-judul"
-                class="font-wide text-[clamp(1.75rem,5vw,3rem)] leading-tight font-semibold tracking-[-0.02em] text-buih-50"
-              >
-                <a href={onAir.href} class="hover:underline">
-                  {onAir.title}
-                </a>
-              </h3>
-              <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-buih-400">
-                <span class="inline-flex items-center gap-2 font-semibold text-buih-50">
-                  <span class="on-air-lamp size-2.5 rounded-full bg-sinyal-400" aria-hidden="true" />
-                  Baru mengudara
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>{onAir.section}</span>
-                <span aria-hidden="true">·</span>
-                <span>Baca {onAir.readingMinutes} menit</span>
-                <span aria-hidden="true">·</span>
-                <time datetime={onAir.lastUpdated.toISOString().slice(0, 10)}>
-                  {formatShortDate(onAir.lastUpdated)}
-                </time>
-                {onAir.spoiler && (
-                  <span class="ml-1">
-                    <SpoilerBadge />
-                  </span>
-                )}
-              </p>
-              {onAir.introduction && (
-                <p class="mt-4 max-w-[60ch] font-serif leading-relaxed whitespace-pre-line text-buih-200">
-                  <InlineText text={onAir.introduction} />
-                </p>
-              )}
-              <div class="mt-6">
-                {onAir.audio ? (
-                  <AudioSummary
-                    src={onAir.audio}
-                    title={onAir.title}
-                    seconds={onAir.audioSeconds}
-                    seed={onAir.id}
-                    variant="hero"
-                  />
-                ) : (
-                  <div>
-                    <Waveform bars={waveformBars(onAir.id, 64)} class="h-12 w-full opacity-50 sm:hidden" />
-                    <Waveform bars={waveformBars(onAir.id, 120)} class="hidden h-12 w-full opacity-50 sm:block" />
-                    <p class="mt-3 text-sm text-buih-400">Ringkasan audio untuk entri ini menyusul.</p>
-                  </div>
-                )}
-              </div>
-              <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-                <a
-                  href={onAir.href}
-                  class="inline-flex min-h-11 items-center font-semibold text-buih-50 underline decoration-buih-400/60 hover:decoration-buih-50"
-                >
-                  Baca teks lengkap
-                </a>
-                {firstAct && firstAct.id !== onAir.id && (
-                  <a
-                    href={firstAct.href}
-                    class="inline-flex min-h-11 items-center font-semibold text-buih-50 underline decoration-buih-400/60 hover:decoration-buih-50"
-                  >
-                    Baru di sini? Mulai dari {firstAct.section.replace('Main Story · ', '')}
-                  </a>
-                )}
-              </p>
-            </article>
-          ) : (
-            <div>
-              <p class="font-wide text-[clamp(1.5rem,4vw,2.25rem)] leading-tight font-semibold text-buih-50">
-                Siaran perdana sedang disiapkan.
-              </p>
-              <p class="mt-3 max-w-[60ch] font-serif leading-relaxed text-buih-200">
-                Entri pertama akan muncul di sini begitu terbit, lengkap dengan ringkasan audionya. Sementara itu, lihat
-                kanal yang akan mengudara di bawah.
-              </p>
-              <Waveform bars={waveformBars('siaran-perdana', 64)} class="mt-6 h-12 w-full opacity-40 sm:hidden" />
-              <Waveform
-                bars={waveformBars('siaran-perdana', 120)}
-                class="mt-6 hidden h-12 w-full opacity-40 sm:block"
-              />
-              <a
-                href="#kanal"
-                class="mt-6 inline-flex min-h-11 items-center font-semibold text-buih-50 underline decoration-buih-400/60 hover:decoration-buih-50"
-              >
-                Lihat kanal
-              </a>
-            </div>
-          )}
-        </section>
-
-        <section aria-labelledby="daftar-siaran">
-          <h2 id="daftar-siaran" class="font-wide text-xl font-bold tracking-[-0.01em] text-buih-50">
-            Daftar Siaran
-          </h2>
-          {schedule.length > 0 ? (
-            <ul class="mt-3 border-b border-laut-700">
-              {schedule.map((entry) => (
-                <ScheduleRow entry={entry} />
-              ))}
-            </ul>
-          ) : (
-            <p class="mt-3 border-t border-laut-700 pt-4 text-sm text-buih-400">
-              {onAir ? 'Entri lain akan menyusul di sini.' : 'Belum ada entri yang terbit.'}
-            </p>
-          )}
-        </section>
-      </div>
+        </span>
+        <span class="corner top-0 left-0 border-t border-l" aria-hidden="true"></span>
+        <span class="corner top-0 right-0 border-t border-r" aria-hidden="true"></span>
+        <span class="corner bottom-0 left-0 border-b border-l" aria-hidden="true"></span>
+        <span class="corner right-0 bottom-0 border-r border-b" aria-hidden="true"></span>
+        <span class="receiver-ruler" aria-hidden="true"></span>
+        <span class="readout absolute top-2 left-9 z-[2] text-tulang-400" aria-hidden="true">
+          Solaris-3
+        </span>
+        <figcaption class="readout absolute right-9 bottom-2 z-[2] text-tulang-200">
+          Abby{' '}
+          <span class="text-surya-400" aria-hidden="true">
+            //
+          </span>{' '}
+          pemandu siaran
+        </figcaption>
+        <span
+          class="readout absolute top-1/2 -left-7 hidden -translate-x-1/2 -translate-y-1/2 -rotate-90 whitespace-nowrap text-tulang-400 lg:block"
+          aria-hidden="true"
+        >
+          Echoes of Solaris · Arsip lore
+        </span>
+      </figure>
     </div>
   </section>
 
-  <div class="mx-auto grid max-w-6xl gap-x-16 gap-y-14 px-4 pt-14 lg:grid-cols-[minmax(0,1fr)_22rem]">
-    <div class="space-y-14">
-      <section aria-labelledby="lanjutkan" data-continue hidden>
-        <h2 id="lanjutkan" class="font-wide text-2xl font-bold tracking-[-0.01em] text-buih-50">
-          Lanjutkan Membaca
+  {ticker.length > 0 && (
+    <div class="ticker overflow-hidden border-y border-malam-950 bg-surya-400 text-malam-950" aria-hidden="true">
+      <div class="ticker-track readout flex w-max items-center text-xs font-semibold">
+        {[0, 1].map(() => (
+          <span class="flex items-center">
+            {ticker.map((entry, i) => (
+              <>
+                <span class="px-5 py-2.5 whitespace-nowrap">
+                  {i === 0 && onAir === entry ? `Baru mengudara: ${entry.title}` : entry.title}
+                </span>
+                <span>◆</span>
+              </>
+            ))}
+          </span>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <section aria-labelledby="lanjutkan" data-continue hidden class="border-b border-malam-700 bg-malam-800">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-5">
+      <h2 id="lanjutkan" class="readout text-surya-400">
+        Lanjutkan membaca
+      </h2>
+      <div class="min-w-0 flex-1">
+        <p class="truncate font-semibold text-tulang-50" data-continue-title></p>
+        <p class="readout mt-0.5 text-tulang-400">
+          <span data-continue-section></span>
+          <span data-continue-progress hidden></span>
+        </p>
+        <div class="mt-2 h-0.5 max-w-sm bg-malam-600" data-continue-bar hidden>
+          <div class="h-full w-(--value) bg-surya-400"></div>
+        </div>
+      </div>
+      <a
+        href="/"
+        data-continue-link
+        class="chamfer inline-flex min-h-11 items-center bg-tulang-50 px-5 font-semibold text-malam-950 transition-colors hover:bg-tulang-200"
+      >
+        Lanjutkan
+      </a>
+    </div>
+  </section>
+
+  <div class="mx-auto grid max-w-6xl gap-x-12 gap-y-14 px-4 pt-12 pb-16 sm:pt-14 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <section aria-labelledby="mengudara">
+      <div class="flex items-baseline justify-between gap-3 border-b border-malam-600 pb-3">
+        <h2 id="mengudara" class="readout text-tulang-50">
+          <span class="mr-2 text-surya-400" aria-hidden="true">
+            01
+          </span>
+          {onAir ? 'Baru mengudara' : 'Siaran perdana'}
         </h2>
-        <div class="mt-4 border-t border-laut-700 pt-5">
-          <p class="text-sm text-buih-400" data-continue-section></p>
-          <p class="mt-1 text-lg font-semibold text-buih-50" data-continue-title></p>
-          <div class="mt-3 h-1 rounded-full bg-laut-700" data-continue-bar hidden>
-            <div class="h-full w-(--value) rounded-full bg-buih-200"></div>
-          </div>
-          <p class="mt-2 text-sm text-buih-400 tabular-nums" data-continue-progress hidden></p>
-          <a
-            href="/"
-            data-continue-link
-            class="mt-4 inline-flex min-h-11 items-center font-semibold text-buih-50 underline decoration-buih-400/60 hover:decoration-buih-50"
+        {onAir && (
+          <time class="readout text-tulang-400" datetime={onAir.lastUpdated.toISOString().slice(0, 10)}>
+            {formatReadoutDate(onAir.lastUpdated)}
+          </time>
+        )}
+      </div>
+      {onAir ? (
+        <article
+          aria-labelledby="mengudara-judul"
+          class="feature chamfer relative -mx-4 mt-5 bg-malam-800 px-4 pt-7 pb-7 sm:mx-0 sm:px-8 sm:pt-8"
+        >
+          <p class="readout flex flex-wrap items-center gap-x-3 gap-y-2 text-tulang-400">
+            <span class="inline-flex items-center gap-1.5 bg-tacet-400 px-2 py-0.5 font-semibold text-malam-950">
+              <span class="on-air-lamp size-1.5 bg-malam-950" aria-hidden="true" />
+              Mengudara
+            </span>
+            <span>{onAir.section}</span>
+            <span>Baca {onAir.readingMinutes} menit</span>
+            {onAir.spoiler && <SpoilerBadge />}
+          </p>
+          <h3
+            id="mengudara-judul"
+            class="font-wide mt-5 text-[clamp(2rem,5.4vw,3.4rem)] leading-[0.98] font-bold tracking-[-0.025em] text-tulang-50"
           >
-            Lanjutkan membaca
+            <a href={onAir.href} class="hover:underline hover:decoration-2">
+              {onAir.title}
+            </a>
+          </h3>
+          {onAir.originalTitle && (
+            <p class="mt-2 font-serif text-[0.9375rem] text-tulang-400 italic" lang="en">
+              {onAir.originalTitle}
+            </p>
+          )}
+          {onAir.introduction && (
+            <p class="mt-5 max-w-[60ch] font-serif leading-relaxed whitespace-pre-line text-tulang-200">
+              <InlineText text={onAir.introduction} />
+            </p>
+          )}
+          <div class="mt-7">
+            {onAir.audio ? (
+              <AudioSummary
+                src={onAir.audio}
+                title={onAir.title}
+                seconds={onAir.audioSeconds}
+                seed={onAir.id}
+                variant="hero"
+              />
+            ) : (
+              <div>
+                <Waveform bars={waveformBars(onAir.id, 56)} class="h-12 w-full opacity-60 sm:hidden" />
+                <Waveform bars={waveformBars(onAir.id, 110)} class="hidden h-12 w-full opacity-60 sm:block" />
+                <p class="readout mt-3 text-tulang-400">Ringkasan audio untuk entri ini menyusul</p>
+              </div>
+            )}
+          </div>
+          <p class="mt-7 flex flex-wrap gap-3">
+            <a
+              href={onAir.href}
+              class="chamfer inline-flex min-h-12 flex-1 items-center justify-center bg-tulang-50 px-5 font-semibold text-malam-950 transition-colors hover:bg-tulang-200 sm:flex-none"
+            >
+              Baca teks lengkap
+            </a>
+            {firstAct && firstAct.id !== onAir.id && (
+              <a
+                href={firstAct.href}
+                class="chamfer inline-flex min-h-12 flex-1 items-center justify-center bg-tulang-50/8 px-5 font-semibold text-tulang-50 transition-colors hover:bg-tulang-50/15 sm:flex-none"
+              >
+                Baru di sini? Mulai dari {firstAct.section.replace('Main Story · ', '')}
+              </a>
+            )}
+          </p>
+        </article>
+      ) : (
+        <div class="mt-5">
+          <p class="font-wide text-[clamp(1.5rem,4vw,2.25rem)] leading-tight font-semibold text-tulang-50">
+            Siaran perdana sedang disiapkan.
+          </p>
+          <p class="mt-3 max-w-[60ch] font-serif leading-relaxed text-tulang-200">
+            Entri pertama akan muncul di sini begitu terbit, lengkap dengan ringkasan audionya. Sementara itu, lihat
+            kanal yang akan mengudara di bawah.
+          </p>
+          <Waveform bars={waveformBars('siaran-perdana', 56)} class="mt-6 h-12 w-full opacity-40 sm:hidden" />
+          <Waveform bars={waveformBars('siaran-perdana', 110)} class="mt-6 hidden h-12 w-full opacity-40 sm:block" />
+          <a
+            href="#kanal"
+            class="mt-6 inline-flex min-h-11 items-center font-semibold text-tulang-50 underline decoration-tulang-400/60 hover:decoration-tulang-50"
+          >
+            Lihat kanal
           </a>
         </div>
-      </section>
+      )}
+    </section>
 
-      <section aria-labelledby="kanal">
-        <h2 id="kanal" class="font-wide text-2xl font-bold tracking-[-0.01em] text-buih-50">
-          Kanal
+    <section aria-labelledby="daftar-siaran">
+      <div class="flex items-baseline justify-between gap-3 border-b border-malam-600 pb-3">
+        <h2 id="daftar-siaran" class="readout text-tulang-50">
+          <span class="mr-2 text-surya-400" aria-hidden="true">
+            02
+          </span>
+          Daftar siaran
         </h2>
-        <ul class="mt-4 border-b border-laut-700">
-          {channels.map((channel) => (
-            <li class="border-t border-laut-700">
-              <a href={channel.href} class="group flex items-baseline justify-between gap-4 py-4">
-                <span>
-                  <span class="font-narrow block text-2xl font-semibold text-buih-50 group-hover:underline">
-                    {channel.name}
-                  </span>
-                  <span class="mt-0.5 block text-sm text-buih-400">{channel.description}</span>
+        {schedule.length > 0 && <p class="readout text-tulang-400">{pad(schedule.length)} entri</p>}
+      </div>
+      {schedule.length > 0 ? (
+        <ul class="border-b border-malam-700 [&>li:first-child]:border-t-0">
+          {schedule.map((entry, i) => (
+            <ScheduleRow entry={entry} index={i + 1} />
+          ))}
+        </ul>
+      ) : (
+        <p class="pt-4 text-sm text-tulang-400">
+          {onAir ? 'Entri lain akan menyusul di sini.' : 'Belum ada entri yang terbit.'}
+        </p>
+      )}
+    </section>
+  </div>
+
+  <div class="paper -mb-24 bg-kertas-100 text-malam-900">
+    <div class="mx-auto grid max-w-6xl gap-x-12 gap-y-14 px-4 pt-12 pb-14 sm:pt-16 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <section aria-labelledby="kanal">
+        <div class="flex items-baseline justify-between gap-3 border-b border-malam-900 pb-3">
+          <h2 id="kanal" class="readout text-malam-900">
+            <span class="mr-2 bg-surya-400 px-1.5 py-0.5" aria-hidden="true">
+              03
+            </span>
+            Kanal
+          </h2>
+          <p class="readout text-kertas-600">Pilih jalur bacaan</p>
+        </div>
+        <p class="font-wide mt-7 max-w-[18ch] text-[clamp(2rem,4.6vw,3.5rem)] leading-[0.95] font-extrabold tracking-[-0.03em]">
+          Tiga kanal, satu dunia yang bergema.
+        </p>
+        <ul class="mt-8 grid border-t border-malam-900 md:grid-cols-3">
+          {channels.map((channel, i) => (
+            <li
+              class:list={[
+                'border-malam-900/25',
+                i > 0 && 'border-t md:border-t-0 md:border-l md:pl-5',
+                i < channels.length - 1 && 'md:pr-5',
+              ]}
+            >
+              <a href={channel.href} class="channel group flex h-full flex-col py-5 md:min-h-60">
+                <span class="readout flex justify-between text-kertas-600" aria-hidden="true">
+                  <span>Kanal {channelNumber(channel.href)}</span>
                 </span>
-                <span class="shrink-0 text-sm text-buih-400 tabular-nums">
-                  {channel.count > 0 ? `${channel.count} entri` : 'Segera'}
+                <span class="font-narrow mt-3 text-[1.875rem] leading-none font-bold uppercase group-hover:underline group-hover:decoration-2">
+                  {channel.name}
+                </span>
+                <span class="mt-2 text-sm leading-snug text-kertas-600">{channel.description}</span>
+                {channel.channel === 'main-story' && chapterNames.length > 0 && (
+                  <span class="mt-4 flex flex-wrap gap-1.5">
+                    {chapterNames.map((name) => (
+                      <span
+                        class:list={[
+                          'readout border border-malam-900 px-1.5 py-0.5',
+                          name === onAirChapterName && 'bg-malam-900 text-surya-400',
+                        ]}
+                      >
+                        {name}
+                      </span>
+                    ))}
+                  </span>
+                )}
+                {channel.channel !== 'main-story' && channelFaces[channel.channel].length > 0 && (
+                  <span
+                    class="mt-4 flex"
+                    aria-hidden="true"
+                    data-faces={JSON.stringify(channelFaces[channel.channel].map((face) => face.src))}
+                  >
+                    {channelFaces[channel.channel].slice(0, FACES_LIMIT).map((face) => (
+                      <img
+                        src={face.src}
+                        alt=""
+                        width="40"
+                        height="40"
+                        loading="lazy"
+                        decoding="async"
+                        class="-mr-2.5 size-10 rounded-full border-2 border-kertas-100 bg-[#d8d0bd] object-cover"
+                      />
+                    ))}
+                  </span>
+                )}
+                <span class="mt-auto flex items-end justify-between pt-5">
+                  {channel.count > 0 ? (
+                    <span class="font-wide text-[2.75rem] leading-[0.8] font-extrabold tracking-[-0.04em] tabular-nums">
+                      {pad(channel.count)}
+                      <span class="readout ml-1.5 tracking-[0.08em] text-kertas-600">entri</span>
+                    </span>
+                  ) : (
+                    <span class="readout text-kertas-600">Segera mengudara</span>
+                  )}
+                  <span
+                    class="grid size-9 place-items-center bg-malam-900 text-kertas-100 transition-colors group-hover:bg-surya-400 group-hover:text-malam-900"
+                    aria-hidden="true"
+                  >
+                    <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1.75">
+                      <path d="M3 8h9M8.5 4 12.5 8l-4 4" stroke-linecap="square" />
+                    </svg>
+                  </span>
                 </span>
               </a>
             </li>
           ))}
         </ul>
       </section>
-    </div>
 
-    <div class="space-y-14">
-      <section aria-labelledby="cari">
-        <h2 id="cari" class="font-wide text-2xl font-bold tracking-[-0.01em] text-buih-50">
-          Cari
-        </h2>
-        <form action="/search" method="get" role="search" class="mt-4">
-          <label for="cari-q" class="text-sm text-buih-200">
-            Cari Resonator, Chapter, atau quest
-          </label>
-          <div class="mt-2 flex gap-2">
-            <input
-              id="cari-q"
-              name="q"
-              type="search"
-              autocomplete="off"
-              class="min-h-11 min-w-0 flex-1 rounded-md border border-laut-600 bg-laut-950 px-3 text-buih-50 placeholder:text-buih-400"
-              placeholder="Contoh: Jiyan"
-            />
-            <button
-              type="submit"
-              class="min-h-11 rounded-md bg-buih-50 px-4 font-semibold text-laut-950 transition-colors hover:bg-buih-200"
-            >
+      <div class="space-y-10">
+        <section aria-labelledby="cari">
+          <div class="flex items-baseline justify-between gap-3 border-b border-malam-900 pb-3">
+            <h2 id="cari" class="readout text-malam-900">
+              <span class="mr-2 bg-surya-400 px-1.5 py-0.5" aria-hidden="true">
+                04
+              </span>
               Cari
-            </button>
+            </h2>
           </div>
-        </form>
-      </section>
-      <section aria-labelledby="catatan">
-        <h2 id="catatan" class="text-sm font-semibold text-buih-200">
-          Catatan siaran
-        </h2>
-        <p class="mt-2 font-serif text-sm leading-relaxed text-buih-400">
-          Halaman lore di arsip ini dapat mengandung spoiler cerita Wuthering Waves. Teks diterjemahkan dari bahasa
-          Inggris, dan ringkasan audio dibuat dengan Google NotebookLM.
-        </p>
-      </section>
+          <form action="/search" method="get" role="search" class="mt-5">
+            <label for="cari-q" class="text-sm text-kertas-600">
+              Cari Resonator, Chapter, atau quest
+            </label>
+            <div class="mt-2 flex gap-2">
+              <input
+                id="cari-q"
+                name="q"
+                type="search"
+                autocomplete="off"
+                class="chamfer min-h-12 min-w-0 flex-1 bg-malam-900 px-3.5 text-tulang-50 placeholder:text-tulang-400 focus-visible:outline-surya-400"
+                placeholder="Contoh: Jiyan"
+              />
+              <button
+                type="submit"
+                class="min-h-12 border border-malam-900 bg-surya-400 px-5 font-bold text-malam-950 transition-colors hover:bg-surya-300 focus-visible:outline-malam-900"
+              >
+                Cari
+              </button>
+            </div>
+          </form>
+        </section>
+        <section aria-labelledby="catatan" class="relative border border-malam-900 p-5">
+          <span
+            class="absolute -top-px -right-px grid size-7 place-items-center bg-tacet-400 font-extrabold text-malam-950"
+            aria-hidden="true"
+          >
+            !
+          </span>
+          <h2 id="catatan" class="readout text-malam-900">
+            Catatan siaran
+          </h2>
+          <p class="mt-2.5 font-serif text-[0.9375rem] leading-relaxed text-[#3a3832]">
+            Halaman lore di arsip ini dapat mengandung spoiler cerita Wuthering Waves. Teks diterjemahkan dari bahasa
+            Inggris, dan ringkasan audio dibuat dengan Google NotebookLM.
+          </p>
+        </section>
+      </div>
     </div>
   </div>
 </BaseLayout>
 
-<style>
-  @media (prefers-reduced-motion: no-preference) {
-    .on-air-lamp {
-      animation: lamp 2.4s var(--ease-out-expo) infinite alternate;
+<script>
+  // Portrait rows show a different random handful on every load. The page is static, so the shuffle happens here:
+  // the row ships a few default images and the full pool as data, and only the picked ones are ever requested (they
+  // are lazy and below the fold). Without JavaScript the default row stays.
+  for (const row of document.querySelectorAll<HTMLElement>('[data-faces]')) {
+    const pool: string[] = JSON.parse(row.dataset['faces'] ?? '[]');
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+    }
+    row.querySelectorAll('img').forEach((img, i) => {
+      const src = pool[i];
+      if (src) img.src = src;
+    });
+  }
+</script>
+
+<script>
+  // Channel counts tick up from 0 on load. The markup already holds the final number, so without JavaScript or with
+  // reduced motion nothing changes; screen readers get the final value from the sr-only copy.
+  const counters = document.querySelectorAll<HTMLElement>('[data-count-to]');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const DURATION = 1400;
+    const DELAY = 350;
+    for (const el of counters) {
+      const target = Number(el.dataset['countTo']);
+      if (!Number.isFinite(target) || target <= 0) continue;
+      el.textContent = '0';
+      const start = performance.now() + DELAY;
+      const tick = (now: number) => {
+        const t = Math.min(Math.max((now - start) / DURATION, 0), 1);
+        el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 4))));
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
     }
   }
+</script>
 
-  /* Hero title: each word rises out from behind its own baseline, staggered. Transform only, so no layout shift. */
-  .title-word {
-    display: inline-block;
-    overflow: clip;
-    overflow-clip-margin: 0.08em;
-    vertical-align: bottom;
+<style>
+  /* Receiver frame around the cover art: corner brackets, a tuning ring and a frequency ruler. */
+  .corner {
+    position: absolute;
+    z-index: 2;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-color: var(--color-tulang-50);
+  }
+
+  .receiver-disc {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    width: 86%;
+    aspect-ratio: 1;
+    border: 1px solid var(--color-malam-600);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .receiver-disc::before {
+    content: '';
+    position: absolute;
+    inset: 9%;
+    border: 1px dashed color-mix(in oklab, var(--color-surya-400) 40%, transparent);
+    border-radius: 50%;
+  }
+
+  /* A warm halo inside the ring lights Abby; it stays within the ring, never the page. */
+  .receiver-disc::after {
+    content: '';
+    position: absolute;
+    inset: 22%;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in oklab, var(--color-surya-400) 16%, transparent), transparent 70%);
+  }
+
+  .receiver-ruler {
+    position: absolute;
+    top: 12%;
+    right: -0.875rem;
+    bottom: 12%;
+    width: 0.5rem;
+    background: repeating-linear-gradient(to bottom, var(--color-malam-600) 0 1px, transparent 1px 10px);
+  }
+
+  .receiver-ruler::after {
+    content: '';
+    position: absolute;
+    top: 38%;
+    right: 0;
+    width: 0.875rem;
+    height: 2px;
+    background: var(--color-surya-400);
+  }
+
+  /* The on-air panel carries a short gold tab on its top edge: the one panel the receiver is tuned to. */
+  .feature::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4rem;
+    height: 2px;
+    background: var(--color-surya-400);
+  }
+
+  /* Echo rings: the empty state of each ring is invisible, so without motion only the static frame shows. */
+  .receiver-echo {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    width: 86%;
+    aspect-ratio: 1;
+    border: 1px solid var(--color-surya-400);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.4);
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    /* Hero art, calm: rings echo out from Abby, the dashed ring turns, Abby drifts, and on load the receiver tunes in. */
+    .receiver-echo {
+      animation: echo 6s cubic-bezier(0.2, 0.6, 0.3, 1) 1.2s infinite;
+    }
+
+    .receiver-echo-late {
+      animation-delay: 4.2s;
+    }
+
+    .receiver-disc::before {
+      animation: turn 120s linear infinite;
+    }
+
+    .abby {
+      animation: drift 7s ease-in-out infinite;
+      transform-origin: 50% 20%;
+    }
+
+    .abby :global(img) {
+      animation: flicker 1.1s steps(1, end) 0.3s 1 both;
+    }
+
+    .receiver-ruler::after {
+      animation: tune 1.6s var(--ease-out-expo) 0.2s 1 both;
+    }
+
+    .on-air-lamp {
+      animation: blink 1.6s steps(2, jump-none) infinite;
+    }
+
+    /* The ticker drifts so the newest titles pass by; it stops for reduced motion and on hover. */
+    .ticker-track {
+      animation: ticker 60s linear infinite;
+    }
+
+    .ticker:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    /* Hero title: each word rises out from behind its own baseline, staggered. Transform only, so no layout shift. */
     .title-word > span {
       display: inline-block;
       animation: rise 750ms var(--ease-out-expo) both;
@@ -282,9 +627,88 @@ const schedule = sortByLastUpdated(entries)
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    #judul {
-      animation: fade 400ms ease-out both;
+  .title-word {
+    display: inline-block;
+    overflow: clip;
+    overflow-clip-margin: 0.08em;
+    vertical-align: bottom;
+  }
+
+  @keyframes echo {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4);
+    }
+    12% {
+      opacity: 0.5;
+    }
+    60%,
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.14);
+    }
+  }
+
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-0.6deg);
+    }
+    50% {
+      transform: translateY(-0.6rem) rotate(0.8deg);
+    }
+  }
+
+  /* Weak signal: a few stepped dropouts and offsets, then a clean picture. Opacity and transform only. */
+  @keyframes flicker {
+    0% {
+      opacity: 0.35;
+      transform: translateX(-4px);
+    }
+    18% {
+      opacity: 0.9;
+      transform: translateX(3px);
+    }
+    34% {
+      opacity: 0.3;
+      transform: translateX(0);
+    }
+    52% {
+      opacity: 1;
+      transform: translateX(-2px);
+    }
+    68% {
+      opacity: 0.6;
+      transform: translateX(2px);
+    }
+    84%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes tune {
+    0% {
+      top: 82%;
+    }
+    30% {
+      top: 10%;
+    }
+    55% {
+      top: 66%;
+    }
+    78% {
+      top: 28%;
+    }
+    100% {
+      top: 38%;
     }
   }
 
@@ -294,19 +718,15 @@ const schedule = sortByLastUpdated(entries)
     }
   }
 
-  @keyframes fade {
-    from {
-      opacity: 0;
+  @keyframes blink {
+    to {
+      opacity: 0.25;
     }
   }
 
-  @keyframes lamp {
-    from {
-      box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-sinyal-400) 60%, transparent);
-    }
-
+  @keyframes ticker {
     to {
-      box-shadow: 0 0 0 6px transparent;
+      transform: translateX(-50%);
     }
   }
 </style>
@@ -339,7 +759,7 @@ const schedule = sortByLastUpdated(entries)
       if (bar) bar.hidden = false;
       if (label) {
         label.hidden = false;
-        label.textContent = `${lastVisited.progress}% selesai`;
+        label.textContent = ` · ${lastVisited.progress}% selesai`;
       }
     }
     section.hidden = false;

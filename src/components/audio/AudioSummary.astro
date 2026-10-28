@@ -41,20 +41,22 @@ const isHero = variant === 'hero';
           type="button"
           data-play
           aria-label={`Putar ringkasan audio: ${title}`}
-          class="inline-flex min-h-14 items-center gap-3 rounded-full bg-sinyal-400 py-2 pr-6 pl-2 font-semibold text-laut-950 transition-[background-color,transform] duration-200 hover:bg-sinyal-300 active:scale-[0.98]"
+          class="chamfer inline-flex min-h-14 items-center gap-3 bg-surya-400 py-2 pr-6 pl-2 font-semibold text-malam-950 transition-[background-color,transform] duration-200 hover:bg-surya-300 focus-visible:outline-malam-950 active:scale-[0.98]"
         >
-          <span class="grid size-10 place-items-center rounded-full bg-laut-950 p-2.5 text-sinyal-400">
+          <span class="grid size-10 place-items-center bg-malam-950 p-2.5 text-surya-400">
             <PlayIcon />
           </span>
           <span data-play-label>Dengarkan</span>
         </button>
-        <p class="text-sm text-buih-400 tabular-nums">
-          <span data-current>0:00</span>
+        <p class="readout text-tulang-400">
+          <span data-current class="text-tulang-50">
+            0:00
+          </span>
           <span aria-hidden="true">/</span>
           <span class="sr-only">dari</span>
           <span data-total>{total}</span>
         </p>
-        <div class="seek relative col-span-2 h-16 rounded-sm sm:h-20">
+        <div class="seek relative col-span-2 h-16 sm:h-20">
           <Waveform bars={waveformBars(seed, 72)} class="h-full" />
           <input
             type="range"
@@ -75,12 +77,12 @@ const isHero = variant === 'hero';
           type="button"
           data-play
           aria-label={`Putar ringkasan audio: ${title}`}
-          class="grid size-11 shrink-0 place-items-center rounded-full border border-laut-600 p-3 text-buih-50 transition-colors duration-200 hover:border-sinyal-400 hover:text-sinyal-300"
+          class="chamfer grid size-11 shrink-0 place-items-center border border-malam-600 p-3 text-tulang-50 transition-colors duration-200 hover:border-surya-400 hover:text-surya-300"
         >
           <PlayIcon />
         </button>
         <Waveform bars={waveformBars(seed, 24)} class="hidden h-7 w-24 sm:block" />
-        <p class="text-sm text-buih-400 tabular-nums">
+        <p class="readout text-tulang-400">
           <span data-current class="sr-only">
             0:00
           </span>
@@ -88,7 +90,7 @@ const isHero = variant === 'hero';
         </p>
       </div>
     )}
-    <p data-error hidden role="status" class="mt-2 text-sm text-sinyal-300">
+    <p data-error hidden role="status" class="mt-2 text-sm text-tacet-400">
       Audio gagal dimuat. Coba lagi nanti.
     </p>
   </div>
@@ -105,14 +107,14 @@ const isHero = variant === 'hero';
 
   /* A playing schedule row lights its button in the signal colour. */
   eos-audio[data-variant='row'][data-state='playing'] [data-play] {
-    border-color: var(--color-sinyal-400);
-    background: var(--color-sinyal-400);
-    color: var(--color-laut-950);
+    border-color: var(--color-surya-400);
+    background: var(--color-surya-400);
+    color: var(--color-malam-950);
   }
 
   /* The range input is invisible; show its focus on the waveform it covers. */
   .seek:has(input:focus-visible) {
-    outline: 2px solid var(--color-sinyal-400);
+    outline: 2px solid var(--color-surya-400);
     outline-offset: 4px;
   }
 

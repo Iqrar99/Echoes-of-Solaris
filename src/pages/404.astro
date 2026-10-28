@@ -1,14 +1,16 @@
 ---
+import Kicker from '@/components/ui/Kicker.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="Halaman tidak ditemukan" noindex>
   <section class="mx-auto max-w-prose px-4 py-24 text-center">
-    <h1 class="font-wide text-3xl font-bold text-buih-50">Halaman tidak ditemukan</h1>
-    <p class="mt-4 font-serif text-buih-200">Gema yang kamu cari mungkin sudah memudar.</p>
+    <Kicker class="justify-center">Sinyal hilang · 404</Kicker>
+    <h1 class="font-wide mt-4 text-3xl font-bold text-tulang-50">Halaman tidak ditemukan</h1>
+    <p class="mt-4 font-serif text-tulang-200">Gema yang kamu cari mungkin sudah memudar.</p>
     <a
       href="/"
-      class="mt-8 inline-flex min-h-11 items-center font-semibold text-buih-50 underline decoration-buih-400/60 hover:decoration-buih-50 underline-offset-4"
+      class="mt-8 inline-flex min-h-11 items-center font-semibold text-tulang-50 underline decoration-tulang-400/60 hover:decoration-tulang-50 underline-offset-4"
     >
       Kembali ke beranda
     </a>

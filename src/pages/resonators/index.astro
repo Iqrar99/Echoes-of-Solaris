@@ -7,6 +7,7 @@
  */
 import { getCollection } from 'astro:content';
 
+import Kicker from '@/components/ui/Kicker.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { resonatorFilterGroups, resonatorIcon } from '@/data/resonators';
 import { includeDrafts, isVisible } from '@/lib/content/status';
@@ -28,10 +29,11 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
   description="Latar belakang dan kisah para Resonator Wuthering Waves dalam bahasa Indonesia."
 >
   <div class="mx-auto max-w-6xl px-4 py-10 sm:py-16">
-    <h1 class="font-wide text-[clamp(2.25rem,7.5vw,5rem)] leading-[0.95] font-bold tracking-[-0.03em] text-buih-50">
+    <Kicker>Kanal 02 · Latar Resonator</Kicker>
+    <h1 class="font-wide mt-4 text-[clamp(2.5rem,8vw,5.25rem)] leading-[0.92] font-extrabold tracking-[-0.035em] text-tulang-50">
       Resonator
     </h1>
-    <p class="mt-4 max-w-[60ch] font-serif leading-relaxed text-buih-200">
+    <p class="mt-4 max-w-[60ch] font-serif leading-relaxed text-tulang-200">
       Latar belakang dan kisah para Resonator. Halaman yang mengandung spoiler cerita ditandai.
     </p>
 
@@ -40,18 +42,18 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
         <form
           id="resonator-filter"
           method="get"
-          class="mt-10 space-y-4 border-t border-laut-700 pt-6"
+          class="mt-10 space-y-4 border-t border-malam-700 pt-6"
           aria-label="Saring Resonator"
           hidden
         >
           {resonatorFilterGroups.map((group) => (
             <fieldset class="min-w-0">
-              <legend class="mb-2 text-sm text-buih-400">{group.legend}</legend>
+              <legend class="readout mb-2 text-tulang-400">{group.legend}</legend>
               <div class="flex flex-wrap gap-2">
                 {group.options.map((option) => (
                   <label class="relative shrink-0 cursor-pointer">
                     <input type="checkbox" name={group.key} value={option.value} class="peer sr-only" />
-                    <span class="filter-chip flex min-h-11 items-center gap-1.5 rounded-full border border-laut-600 px-3 text-sm font-semibold text-buih-200 transition-colors duration-200 peer-checked:border-ganggang-300 peer-checked:bg-laut-600 peer-checked:text-buih-50 sm:gap-2 sm:px-4 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sinyal-400 hover:border-buih-200 hover:text-buih-50">
+                    <span class="filter-chip flex min-h-11 items-center gap-1.5 border border-malam-600 px-3 text-sm font-semibold text-tulang-200 transition-colors duration-200 peer-checked:border-surya-400 peer-checked:bg-malam-800 peer-checked:text-tulang-50 sm:gap-2 sm:px-4 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-surya-400 hover:border-tulang-200 hover:text-tulang-50">
                       {'icon' in option && resonatorIcon(option.icon) && (
                         <img src={resonatorIcon(option.icon)} alt="" width="20" height="20" class="size-5" />
                       )}
@@ -75,7 +77,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
           <button
             type="button"
             id="resonator-filter-reset"
-            class="filter-reset inline-flex min-h-11 items-center gap-2 rounded-full border border-laut-600 px-4 text-sm font-semibold text-buih-50 transition-colors duration-200 enabled:hover:border-buih-200 disabled:cursor-not-allowed disabled:text-buih-400/60"
+            class="filter-reset inline-flex min-h-11 items-center gap-2 border border-malam-600 px-4 text-sm font-semibold text-tulang-50 transition-colors duration-200 enabled:hover:border-tulang-200 disabled:cursor-not-allowed disabled:text-tulang-400/60"
             disabled
           >
             <svg
@@ -93,8 +95,8 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
           </button>
         </form>
 
-        <div class="mt-8 flex min-h-11 items-center border-t border-laut-700 pt-4">
-          <p id="resonator-count" class="text-sm text-buih-400 tabular-nums" aria-live="polite">
+        <div class="mt-8 flex min-h-11 items-center border-t border-malam-700 pt-4">
+          <p id="resonator-count" class="text-sm text-tulang-400 tabular-nums" aria-live="polite">
             {countLabel(total)}
           </p>
         </div>
@@ -112,7 +114,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
             return (
               <li data-attribute={attribute} data-weapon={weapon} data-rarity={rarity && String(rarity)}>
                 <a href={`/resonators/${resonator.id}`} class="group block">
-                  <div class="relative aspect-square overflow-hidden border border-laut-700 bg-laut-800 transition-colors duration-200 group-hover:border-buih-200">
+                  <div class="relative aspect-square overflow-hidden border border-malam-700 bg-malam-800 transition-colors duration-200 group-hover:border-tulang-200">
                     {portrait ? (
                       <img
                         src={portrait}
@@ -126,7 +128,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                     ) : (
                       <span
                         aria-hidden="true"
-                        class="font-wide absolute inset-0 grid place-items-center text-4xl font-bold text-laut-600"
+                        class="font-wide absolute inset-0 grid place-items-center text-4xl font-bold text-malam-600"
                       >
                         {name.charAt(0)}
                       </span>
@@ -136,7 +138,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                         option && (
                           <span
                             class:list={[
-                              'absolute grid min-w-6 place-items-center rounded-full bg-laut-950/80 p-1 sm:min-w-7',
+                              'absolute grid min-w-6 place-items-center rounded-full bg-malam-950/80 p-1 sm:min-w-7',
                               corner,
                             ]}
                           >
@@ -149,7 +151,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                                 class="size-4 sm:size-5"
                               />
                             ) : (
-                              <span aria-hidden="true" class="px-1 text-xs font-semibold text-buih-50">
+                              <span aria-hidden="true" class="px-1 text-xs font-semibold text-tulang-50">
                                 {option.label}
                               </span>
                             )}
@@ -159,11 +161,11 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                     )}
                   </div>
                   <div class="mt-2 flex items-baseline justify-between gap-1">
-                    <h2 class="min-w-0 truncate text-sm leading-snug font-semibold text-buih-50 decoration-1 underline-offset-4 group-hover:underline sm:text-base">
+                    <h2 class="min-w-0 truncate text-sm leading-snug font-semibold text-tulang-50 decoration-1 underline-offset-4 group-hover:underline sm:text-base">
                       {name}
                     </h2>
                     {rarity && (
-                      <span class="inline-flex shrink-0 items-center gap-0.5 text-xs text-buih-400 tabular-nums">
+                      <span class="inline-flex shrink-0 items-center gap-0.5 text-xs text-tulang-400 tabular-nums">
                         {rarity}
                         <svg viewBox="0 0 20 20" aria-hidden="true" class="size-2.5 fill-current">
                           <path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6-4.5-4.2 6.1-.7z" />
@@ -175,7 +177,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                   {(audio || status === 'draft') && (
                     <p class="mt-1.5 flex flex-wrap gap-1">
                       {audio && (
-                        <span class="inline-flex items-center gap-1 rounded-full border border-laut-600 px-1.5 py-px text-[0.6875rem] text-buih-200 tabular-nums">
+                        <span class="inline-flex items-center gap-1 border border-malam-600 px-1.5 py-px text-[0.6875rem] text-tulang-200 tabular-nums">
                           <svg viewBox="0 0 12 12" aria-hidden="true" class="size-2.5 fill-current">
                             <rect x="0.5" y="4" width="1.6" height="4" rx="0.8" />
                             <rect x="3.5" y="2" width="1.6" height="8" rx="0.8" />
@@ -187,9 +189,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                         </span>
                       )}
                       {status === 'draft' && (
-                        <span class="rounded-full border border-laut-600 px-1.5 py-px text-[0.6875rem] text-buih-400">
-                          Draf
-                        </span>
+                        <span class="border border-malam-600 px-1.5 py-px text-[0.6875rem] text-tulang-400">Draf</span>
                       )}
                     </p>
                   )}
@@ -199,12 +199,12 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
           })}
         </ul>
 
-        <p id="resonator-empty" class="mt-6 text-sm text-buih-400" hidden>
+        <p id="resonator-empty" class="mt-6 text-sm text-tulang-400" hidden>
           Tidak ada Resonator yang cocok dengan penyaring ini.
         </p>
       </>
     ) : (
-      <p class="mt-10 border-t border-laut-700 pt-4 text-sm text-buih-400">Belum ada Resonator yang terbit.</p>
+      <p class="mt-10 border-t border-malam-700 pt-4 text-sm text-tulang-400">Belum ada Resonator yang terbit.</p>
     )}
   </div>
 </BaseLayout>
@@ -213,7 +213,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
   /* Hover on a filter chip: a shallow-sea band rises from the bottom edge ("tide fill"); reset fills from the left. */
   .filter-chip,
   .filter-reset {
-    background-image: linear-gradient(var(--color-laut-700), var(--color-laut-700));
+    background-image: linear-gradient(var(--color-malam-700), var(--color-malam-700));
     background-repeat: no-repeat;
     transition:
       color 200ms,

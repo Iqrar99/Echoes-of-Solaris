@@ -1,40 +1,75 @@
 ---
+/**
+ * Site header: a thin receiver strip (unofficial notice, last archive update), then the brand, numbered channels and
+ * search. On phones the channels become a four-cell tab strip and search is a link to /search.
+ */
 import SiteLogo from '@/components/ui/SiteLogo.astro';
 import { primaryNavigation } from '@/data/navigation';
+import { getSchedule } from '@/data/schedule';
 import { site } from '@/data/site';
+import { sortByLastUpdated } from '@/lib/content/feed';
+import { formatReadoutDate } from '@/lib/format';
 import { cleanPathname } from '@/lib/url';
 
 const currentPath = cleanPathname(Astro.url.pathname);
 const isCurrent = (href: string) => (href === '/' ? currentPath === '/' : currentPath.startsWith(href));
+const index = (i: number) => String(i + 1).padStart(2, '0');
+
+const { entries } = await getSchedule();
+const lastUpdate = sortByLastUpdated(entries)[0]?.lastUpdated;
 ---
 
-<header class="border-b border-laut-700 bg-laut-800">
-  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
+<header class="border-b border-malam-700 bg-malam-900">
+  <div class="border-b border-malam-700">
+    <p class="readout mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-1.5 text-tulang-400">
+      <span>
+        Arsip <span class="hidden sm:inline">lore </span>tidak resmi
+        <span class="hidden sm:inline"> · Bahasa Indonesia</span>
+      </span>
+      {lastUpdate && (
+        <span>
+          <span class="hidden sm:inline">Diperbarui </span>
+          <time datetime={lastUpdate.toISOString().slice(0, 10)}>{formatReadoutDate(lastUpdate)}</time>
+        </span>
+      )}
+    </p>
+  </div>
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-x-6 px-4 py-2.5">
     <a href="/" class="inline-flex min-h-11 items-center gap-3">
       <SiteLogo class="size-9" />
       <span class="flex flex-col">
-        <span class="font-wide text-base leading-tight font-bold tracking-[0.06em] text-buih-50 uppercase">
+        <span class="font-wide text-sm leading-tight font-bold tracking-[0.06em] whitespace-nowrap text-tulang-50 uppercase sm:text-base">
           {site.name}
         </span>
-        <span class="text-xs leading-tight text-buih-400">Siaran lore Wuthering Waves berbahasa Indonesia</span>
+        <span class="readout mt-0.5 hidden text-tulang-400 sm:block">Siaran lore · Wuthering Waves</span>
       </span>
     </a>
-    <nav aria-label="Navigasi utama" class="-mx-2 sm:mx-0">
-      <ul class="flex flex-wrap gap-x-1 text-sm">
-        {primaryNavigation.map((item) => (
+    <nav aria-label="Navigasi utama" class="hidden md:block">
+      <ul class="flex gap-x-1 text-sm">
+        {primaryNavigation.map((item, i) => (
           <li>
             <a
               href={item.href}
               aria-current={isCurrent(item.href) ? 'page' : undefined}
-              class="inline-flex min-h-11 items-center rounded px-2 text-buih-200 transition-colors hover:text-buih-50 aria-[current=page]:text-buih-50 aria-[current=page]:underline aria-[current=page]:decoration-buih-50 aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+              class="group relative inline-flex min-h-11 items-baseline gap-1.5 px-2.5 pt-3 text-tulang-200 transition-colors hover:text-tulang-50 aria-[current=page]:text-tulang-50 lg:px-3"
             >
+              <span
+                class="readout text-[0.625rem] text-tulang-400 group-aria-[current=page]:text-surya-400"
+                aria-hidden="true"
+              >
+                {index(i)}
+              </span>
               {item.label}
+              <span
+                class="absolute inset-x-2.5 -bottom-2.5 hidden h-0.5 bg-surya-400 group-aria-[current=page]:block lg:inset-x-3"
+                aria-hidden="true"
+              />
             </a>
           </li>
         ))}
       </ul>
     </nav>
-    <form action="/search" method="get" role="search" class="relative w-full sm:w-64" data-header-search>
+    <form action="/search" method="get" role="search" class="relative hidden w-56 sm:block lg:w-64" data-header-search>
       <label for="header-q" class="sr-only">
         Cari Resonator, Chapter, atau quest
       </label>
@@ -47,18 +82,60 @@ const isCurrent = (href: string) => (href === '/' ? currentPath === '/' : curren
         aria-autocomplete="list"
         aria-expanded="false"
         aria-controls="header-q-list"
+        aria-keyshortcuts="/"
         placeholder="Cari lore…"
-        class="min-h-11 w-full rounded-md border border-laut-600 bg-laut-950 px-3 text-sm text-buih-50 placeholder:text-buih-400"
+        class="chamfer min-h-11 w-full border border-malam-600 bg-malam-950 pr-10 pl-3 text-sm text-tulang-50 placeholder:text-tulang-400"
       />
+      <kbd
+        class="readout pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 border border-malam-600 px-1.5 text-tulang-200"
+        aria-hidden="true"
+      >
+        /
+      </kbd>
       <ul
         id="header-q-list"
         role="listbox"
         aria-label="Saran pencarian"
         hidden
-        class="absolute inset-x-0 top-full z-40 mt-1 overflow-hidden rounded-md border border-laut-600 bg-laut-950 text-sm"
+        class="absolute inset-x-0 top-full z-40 mt-1 overflow-hidden border border-malam-600 bg-malam-950 text-sm"
       ></ul>
     </form>
+    <a
+      href="/search"
+      class="chamfer grid size-11 place-items-center border border-malam-600 text-tulang-50 sm:hidden"
+      aria-label="Cari lore"
+    >
+      <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5"></circle>
+        <path d="m20 20-4-4" stroke-linecap="square"></path>
+      </svg>
+    </a>
   </div>
+  <nav aria-label="Navigasi utama" class="border-t border-malam-700 md:hidden">
+    <ul class="mx-auto grid max-w-6xl grid-cols-4">
+      {primaryNavigation.map((item, i) => (
+        <li class="border-l border-malam-700 first:border-l-0">
+          <a
+            href={item.href}
+            aria-current={isCurrent(item.href) ? 'page' : undefined}
+            class="group relative flex min-h-14 flex-col justify-center px-2.5 py-2 text-[0.8125rem] leading-tight text-tulang-200 aria-[current=page]:bg-malam-800 aria-[current=page]:text-tulang-50"
+          >
+            <span
+              class="readout text-[0.625rem] text-tulang-400 group-aria-[current=page]:text-surya-400"
+              aria-hidden="true"
+            >
+              {index(i)}
+            </span>
+            {item.label}
+            <span
+              class="absolute inset-x-0 bottom-0 hidden h-0.5 bg-surya-400 group-aria-[current=page]:block"
+              aria-hidden="true"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
 </header>
 
 <script>
@@ -66,6 +143,17 @@ const isCurrent = (href: string) => (href === '/' ? currentPath === '/' : curren
 
   // Header autocomplete (combobox pattern). Without JavaScript the form still submits to /search.
   const SUGGESTION_LIMIT = 6;
+
+  // "/" jumps to the header search from anywhere except a text field (the kbd hint in the field advertises it).
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+    const field = document.querySelector<HTMLInputElement>('#header-q');
+    if (!field || field.offsetParent === null) return;
+    event.preventDefault();
+    field.focus();
+  });
 
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-header-search]')) {
     const input = form.querySelector<HTMLInputElement>('input');
@@ -106,14 +194,14 @@ const isCurrent = (href: string) => (href === '/' ? currentPath === '/' : curren
       el.setAttribute('role', 'option');
       el.setAttribute('aria-selected', 'false');
       el.className =
-        'flex min-h-11 cursor-pointer flex-col justify-center border-t border-laut-700 px-3 py-2 first:border-t-0 aria-selected:bg-laut-800';
+        'flex min-h-11 cursor-pointer flex-col justify-center border-t border-malam-700 px-3 py-2 first:border-t-0 aria-selected:bg-malam-800 aria-selected:shadow-[inset_2px_0_0_var(--color-surya-400)]';
       const name = document.createElement('span');
-      name.className = 'font-semibold text-buih-50';
+      name.className = 'font-semibold text-tulang-50';
       name.textContent = title;
       el.append(name);
       if (meta) {
         const section = document.createElement('span');
-        section.className = 'text-xs text-buih-400';
+        section.className = 'text-xs text-tulang-400';
         section.textContent = meta;
         el.append(section);
       }

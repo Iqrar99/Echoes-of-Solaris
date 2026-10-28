@@ -1,39 +1,52 @@
 @import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource-variable/literata/opsz.css';
 @import '@fontsource-variable/literata/opsz-italic.css';
+@import '@fontsource-variable/martian-mono/wdth.css';
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 
 /*
- * "Siaran Malam" design tokens (spec §44): the site reads like a late-night
- * lore broadcast. A deep night-sea field carries the page, foam-white text
- * reads on it, and the signal colour is reserved for what is on air.
- * Archivo (variable width) sets the station voice; Literata sets prose.
+ * "Resonansi" design tokens (spec §44): the archive reads like an in-world
+ * receiver tuned to Solaris-3. A near-black field carries the page, bone text
+ * reads on it, and solar gold is the one accent: primary action, focus and
+ * what is playing. Tacet crimson marks only live state and spoilers. A paper
+ * band flips the page once so long dark scrolls get a rest.
+ * Archivo (variable width) sets the station voice, Literata sets prose and
+ * Martian Mono sets the receiver readouts (labels, indices, dates); its width
+ * axis mirrors Archivo's, so the two read as one family.
  */
 @theme {
   --font-sans:
     'Archivo Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-serif: 'Literata Variable', ui-serif, Georgia, Cambria, 'Times New Roman', serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  /* Night sea: grounds and rules. */
-  --color-laut-950: #021a1c;
-  --color-laut-900: #05272a;
-  --color-laut-800: #0a3639;
-  --color-laut-700: #124b4b;
-  --color-laut-600: #1d6560;
+  /* Night: grounds (950 to 800) and rules (700 hairline, 600 strong). */
+  --color-malam-950: #050608;
+  --color-malam-900: #08090c;
+  --color-malam-800: #111319;
+  --color-malam-700: #24262c;
+  --color-malam-600: #3a3c42;
 
-  /* Foam: text, tinted from the sea instead of grey. */
-  --color-buih-50: #f3eee2;
-  --color-buih-200: #cddbd3;
-  --color-buih-400: #93b8ae;
+  /* Bone: text, warm instead of grey. */
+  --color-tulang-50: #ece6d8;
+  --color-tulang-200: #bdb7aa;
+  --color-tulang-400: #8d897f;
 
-  /* Seagrass: story headings inside prose only. Never on-air state, actions or focus. */
-  --color-ganggang-300: #7fd1c1;
+  /* Pale sun: story headings and annotations inside prose only. Never actions or focus. */
+  --color-surya-200: #ecd7a0;
 
-  /* Signal: on-air state, primary action, focus. Never decoration. */
-  --color-sinyal-300: #ffb39c;
-  --color-sinyal-400: #ff8a68;
-  --color-sinyal-500: #f2663f;
+  /* Solar gold: primary action, focus, playing audio, current page. Never body decoration. */
+  --color-surya-300: #ffdb7a;
+  --color-surya-400: #f5c542;
+  --color-surya-500: #d9a521;
+
+  /* Tacet crimson: on-air lamp and spoiler warnings only. */
+  --color-tacet-400: #ff4d61;
+
+  /* Paper: the one light band (homepage channels) and its ink. */
+  --color-kertas-100: #e9e3d4;
+  --color-kertas-600: #59554c;
 
   --container-prose: 68ch;
 
@@ -44,7 +57,7 @@
   html {
     color-scheme: dark;
     -webkit-text-size-adjust: 100%;
-    scrollbar-color: var(--color-laut-600) var(--color-laut-950);
+    scrollbar-color: var(--color-malam-600) var(--color-malam-950);
   }
 
   /* In-page jumps (table of contents, back to top) glide; reduced motion keeps the instant jump below. */
@@ -55,17 +68,17 @@
   }
 
   body {
-    @apply bg-laut-900 font-sans text-buih-200 antialiased;
-    caret-color: var(--color-sinyal-400);
+    @apply bg-malam-900 font-sans text-tulang-200 antialiased;
+    caret-color: var(--color-surya-400);
   }
 
   ::selection {
-    background: var(--color-sinyal-400);
-    color: var(--color-laut-950);
+    background: var(--color-surya-400);
+    color: var(--color-malam-950);
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-sinyal-400;
+    @apply outline-2 outline-offset-2 outline-surya-400;
   }
 
   a {
@@ -115,11 +128,11 @@
     clip-path: inset(50%);
   }
   .story-prose tr {
-    border-top: 1px solid var(--color-laut-700);
+    border-top: 1px solid var(--color-malam-700);
     padding-block: 0.75rem;
   }
   .story-prose tbody tr:last-child {
-    border-bottom: 1px solid var(--color-laut-700);
+    border-bottom: 1px solid var(--color-malam-700);
   }
   .story-prose td {
     padding: 0;
@@ -127,7 +140,7 @@
   .story-prose td:first-child {
     font-family: var(--font-sans);
     font-weight: 600;
-    color: var(--color-buih-50);
+    color: var(--color-tulang-50);
   }
   .story-prose td + td {
     margin-top: 0.25rem;
@@ -153,7 +166,7 @@
 }
 .toc-scroll:hover,
 .toc-scroll:focus-within {
-  scrollbar-color: var(--color-laut-600) transparent;
+  scrollbar-color: var(--color-malam-600) transparent;
 }
 .toc-scroll[data-more-above] {
   --fade-top: 2.5rem;
@@ -178,5 +191,29 @@ rt {
   font-weight: 500;
   letter-spacing: 0.02em;
   line-height: 1;
-  color: var(--color-ganggang-300);
+  color: var(--color-surya-200);
+}
+
+/*
+ * Cut corner: the receiver's panel shape, taken from in-game HUD frames. Clip-path also clips outlines (the ring's
+ * corners would be cut off), so a focused control drops the cut and shows a complete square ring instead.
+ */
+@utility chamfer {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+
+  &:focus-visible {
+    clip-path: none;
+  }
+}
+
+/* Receiver readout: labels, indices, dates. Small, so it stays tulang-400 or brighter for contrast. */
+@utility readout {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  font-stretch: 87.5%;
+  font-weight: 450;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }

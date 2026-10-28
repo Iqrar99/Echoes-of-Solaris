@@ -2,14 +2,15 @@
 /**
  * Decorative waveform (the audio is not analysed). Two identical layers sit on
  * top of each other; the signal layer is clipped to `--progress` so playback
- * paints the bars it has passed.
+ * paints the bars it has passed. `idle` adds a slow looping swell that travels along the bars (footer sign-off).
  */
 interface Props {
   bars: number[];
   class?: string | undefined;
+  idle?: boolean | undefined;
 }
 
-const { bars, class: className } = Astro.props;
+const { bars, class: className, idle = false } = Astro.props;
 const step = 4;
 const height = 40;
 const width = bars.length * step;
@@ -19,27 +20,19 @@ const shapes = bars.map((bar, index) => {
 });
 ---
 
-<div class:list={['waveform relative', className]} aria-hidden="true">
+<div class:list={['waveform relative', idle && 'waveform-idle', className]} aria-hidden="true">
   {['base', 'played'].map((layer) => (
     <svg
       class:list={[
         'block h-full w-full',
-        layer === 'base' ? 'text-buih-400/45' : 'waveform-played absolute inset-0 text-sinyal-400',
+        layer === 'base' ? 'text-tulang-400/45' : 'waveform-played absolute inset-0 text-surya-400',
       ]}
       viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="none"
       focusable="false"
     >
       {shapes.map((shape, index) => (
-        <rect
-          x={shape.x}
-          y={shape.y}
-          width="2.4"
-          height={shape.height}
-          rx="1.2"
-          fill="currentColor"
-          style={`--i:${index}`}
-        />
+        <rect x={shape.x} y={shape.y} width="2.4" height={shape.height} fill="currentColor" style={`--i:${index}`} />
       ))}
     </svg>
   ))}
@@ -49,5 +42,29 @@ const shapes = bars.map((bar, index) => {
   .waveform-played {
     clip-path: inset(0 calc(100% - var(--progress, 0%)) 0 0);
     transition: clip-path 0.25s linear;
+  }
+
+  /*
+   * Idle swell: each bar breathes between 55% and full height, offset by its index so the swell travels along the row.
+   * Only the base layer moves, only while the row is on screen (`data-live`, set by the footer script) and never for
+   * reduced motion; without those it is the plain static waveform.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .waveform-idle[data-live] svg:not(.waveform-played) rect {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: swell 3.2s ease-in-out infinite;
+      animation-delay: calc(var(--i) * -55ms);
+    }
+  }
+
+  @keyframes swell {
+    0%,
+    100% {
+      transform: scaleY(0.55);
+    }
+    50% {
+      transform: scaleY(1);
+    }
   }
 </style>

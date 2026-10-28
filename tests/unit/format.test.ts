@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatReadingTotal, toRoman } from '@/lib/format';
+import { formatReadingTotal, formatReadoutDate, toRoman } from '@/lib/format';
+
+describe('formatReadoutDate', () => {
+  it('writes a zero-padded UTC date with dots', () => {
+    expect(formatReadoutDate(new Date('2026-10-26'))).toBe('26.10.2026');
+    expect(formatReadoutDate(new Date('2026-01-04T23:30:00Z'))).toBe('04.01.2026');
+  });
+});
 
 describe('toRoman', () => {
   it('converts chapter orders', () => {
