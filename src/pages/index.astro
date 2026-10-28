@@ -110,15 +110,19 @@ const channelNumber = (href: string) => pad(primaryNavigation.findIndex((item) =
 
       <figure class="receiver relative mx-auto aspect-[4/4.4] w-[86%] max-w-[22rem] lg:aspect-[3/4] lg:w-full lg:max-w-none">
         <span class="receiver-disc" aria-hidden="true"></span>
-        <Image
-          src={sampul}
-          alt="Abby, makhluk kecil berbulu putih dengan telinga panjang berhias lonceng emas dan mata berbeda warna, melayang sambil menjulurkan lidah."
-          widths={[480, 800, 1200]}
-          sizes="(min-width: 1024px) 26rem, 86vw"
-          loading="eager"
-          fetchpriority="high"
-          class="absolute inset-x-[2%] top-[6%] bottom-0 z-[1] h-[94%] w-[96%] object-contain"
-        />
+        <span class="receiver-echo" aria-hidden="true"></span>
+        <span class="receiver-echo receiver-echo-late" aria-hidden="true"></span>
+        <span class="abby absolute inset-x-[2%] top-[6%] bottom-0 z-[1]">
+          <Image
+            src={sampul}
+            alt="Abby, makhluk kecil berbulu putih dengan telinga panjang berhias lonceng emas dan mata berbeda warna, melayang sambil menjulurkan lidah."
+            widths={[480, 800, 1200]}
+            sizes="(min-width: 1024px) 26rem, 86vw"
+            loading="eager"
+            fetchpriority="high"
+            class="size-full object-contain"
+          />
+        </span>
         <span class="corner top-0 left-0 border-t border-l" aria-hidden="true"></span>
         <span class="corner top-0 right-0 border-t border-r" aria-hidden="true"></span>
         <span class="corner bottom-0 left-0 border-b border-l" aria-hidden="true"></span>
@@ -537,7 +541,47 @@ const channelNumber = (href: string) => pad(primaryNavigation.findIndex((item) =
     background: var(--color-surya-400);
   }
 
+  /* Echo rings: the empty state of each ring is invisible, so without motion only the static frame shows. */
+  .receiver-echo {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    width: 86%;
+    aspect-ratio: 1;
+    border: 1px solid var(--color-surya-400);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+
   @media (prefers-reduced-motion: no-preference) {
+    /* Hero art, calm: rings echo out from Abby, the dashed ring turns, Abby drifts, and on load the receiver tunes in. */
+    .receiver-echo {
+      animation: echo 6s cubic-bezier(0.2, 0.6, 0.3, 1) 1.2s infinite;
+    }
+
+    .receiver-echo-late {
+      animation-delay: 4.2s;
+    }
+
+    .receiver-disc::before {
+      animation: turn 120s linear infinite;
+    }
+
+    .abby {
+      animation: drift 7s ease-in-out infinite;
+      transform-origin: 50% 20%;
+    }
+
+    .abby :global(img) {
+      animation: flicker 1.1s steps(1, end) 0.3s 1 both;
+    }
+
+    .receiver-ruler::after {
+      animation: tune 1.6s var(--ease-out-expo) 0.2s 1 both;
+    }
+
     .on-air-lamp {
       animation: blink 1.6s steps(2, jump-none) infinite;
     }
@@ -564,6 +608,84 @@ const channelNumber = (href: string) => pad(primaryNavigation.findIndex((item) =
     overflow: clip;
     overflow-clip-margin: 0.08em;
     vertical-align: bottom;
+  }
+
+  @keyframes echo {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4);
+    }
+    12% {
+      opacity: 0.5;
+    }
+    60%,
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.14);
+    }
+  }
+
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-0.6deg);
+    }
+    50% {
+      transform: translateY(-0.6rem) rotate(0.8deg);
+    }
+  }
+
+  /* Weak signal: a few stepped dropouts and offsets, then a clean picture. Opacity and transform only. */
+  @keyframes flicker {
+    0% {
+      opacity: 0.35;
+      transform: translateX(-4px);
+    }
+    18% {
+      opacity: 0.9;
+      transform: translateX(3px);
+    }
+    34% {
+      opacity: 0.3;
+      transform: translateX(0);
+    }
+    52% {
+      opacity: 1;
+      transform: translateX(-2px);
+    }
+    68% {
+      opacity: 0.6;
+      transform: translateX(2px);
+    }
+    84%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes tune {
+    0% {
+      top: 82%;
+    }
+    30% {
+      top: 10%;
+    }
+    55% {
+      top: 66%;
+    }
+    78% {
+      top: 28%;
+    }
+    100% {
+      top: 38%;
+    }
   }
 
   @keyframes rise {

@@ -90,7 +90,9 @@ summary is "on air"; everything else is a numbered schedule.
 
 Dials (antislop): **ENERGY 3 / RHYTHM 3 / MOTION 2**. The homepage changes composition from band to band (poster hero,
 gold ticker, dark on-air panel beside a schedule rail, a light paper band, the footer waveform). Motion is limited to
-the title rise, the ticker drift, the on-air lamp and audio feedback, and all of it stops under reduced motion.
+the title rise, the ticker drift, the on-air lamp, audio feedback and the hero art (gold echo rings from Abby, a
+slowly turning dashed ring, a gentle drift, and a one-second tune-in flicker with the ruler marker sweeping on load),
+and all of it stops under reduced motion.
 
 Reading still comes first: prose pages stay calm (Literata at 68ch on the dark field), every effect is optional, and
 pages are readable with JavaScript disabled.
