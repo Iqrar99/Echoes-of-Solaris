@@ -81,7 +81,7 @@ const channelNumber = (href: string) => pad(primaryNavigation.findIndex((item) =
             <>
               {i > 0 && ' '}
               <span class="title-word">
-                <span class:list={[i === 4 && 'text-surya-400']} style={`--i: ${i}`}>
+                <span class:list={[(i === 2 || i === 4) && 'text-surya-400']} style={`--i: ${i}`}>
                   {word}
                 </span>
               </span>
@@ -100,7 +100,10 @@ const channelNumber = (href: string) => pad(primaryNavigation.findIndex((item) =
             <div class:list={['flex flex-col-reverse justify-end pt-3', i > 0 && 'border-l border-malam-700 pl-4']}>
               <dt class="readout mt-1 text-tulang-400">{channel.name}</dt>
               <dd class="font-wide text-[1.625rem] leading-none font-bold text-tulang-50 tabular-nums sm:text-3xl">
-                {channel.count}
+                <span class="sr-only">{channel.count}</span>
+                <span aria-hidden="true" data-count-to={channel.count}>
+                  {channel.count}
+                </span>
               </dd>
             </div>
           ))}
@@ -453,6 +456,28 @@ const channelNumber = (href: string) => pad(primaryNavigation.findIndex((item) =
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  // Channel counts tick up from 0 on load. The markup already holds the final number, so without JavaScript or with
+  // reduced motion nothing changes; screen readers get the final value from the sr-only copy.
+  const counters = document.querySelectorAll<HTMLElement>('[data-count-to]');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const DURATION = 1400;
+    const DELAY = 350;
+    for (const el of counters) {
+      const target = Number(el.dataset['countTo']);
+      if (!Number.isFinite(target) || target <= 0) continue;
+      el.textContent = '0';
+      const start = performance.now() + DELAY;
+      const tick = (now: number) => {
+        const t = Math.min(Math.max((now - start) / DURATION, 0), 1);
+        el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 4))));
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+</script>
 
 <style>
   /* Receiver frame around the cover art: corner brackets, a tuning ring and a frequency ruler. */
