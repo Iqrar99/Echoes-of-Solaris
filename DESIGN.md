@@ -192,8 +192,8 @@ label, gold underline on the current one). Every target is at least 44px.
 ## Shapes and depth
 
 Flat: no shadows. Depth comes from malam-800 bands and panels on malam-900, and from rules. Corners are square, or cut
-with the `chamfer` utility (panels, primary buttons, inputs, the site mark). Chamfered focusable elements draw their
-focus outline inside (`outline-offset: -4px`) because clip-path clips outlines. Round shapes are kept only for
+with the `chamfer` utility (panels, primary buttons, inputs, the site mark). A focused chamfered element drops the
+cut (`clip-path: none`) and shows the normal square gold ring, because clip-path would cut the ring's corners. Round shapes are kept only for
 Resonator portraits in the channel card and for the official attribute/weapon icon discs.
 
 ## Components

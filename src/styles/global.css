@@ -195,14 +195,14 @@ rt {
 }
 
 /*
- * Cut corner: the receiver's panel shape, taken from in-game HUD frames. Clip-path also clips outlines, so focusable
- * chamfered controls draw their focus ring inside (`outline-offset: -4px`).
+ * Cut corner: the receiver's panel shape, taken from in-game HUD frames. Clip-path also clips outlines (the ring's
+ * corners would be cut off), so a focused control drops the cut and shows a complete square ring instead.
  */
 @utility chamfer {
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
 
   &:focus-visible {
-    outline-offset: -4px;
+    clip-path: none;
   }
 }
 
