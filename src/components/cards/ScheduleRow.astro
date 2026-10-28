@@ -1,47 +1,53 @@
 ---
-/** One line of the homepage broadcast schedule ("Daftar Siaran"). */
+/** One line of the homepage broadcast schedule ("Daftar Siaran"), optionally numbered like a receiver preset. */
 import AudioSummary from '@/components/audio/AudioSummary.astro';
 import type { ScheduleEntry } from '@/data/schedule';
-import { formatShortDate } from '@/lib/format';
+import { formatReadoutDate } from '@/lib/format';
 
 interface Props {
   entry: ScheduleEntry;
+  /** 1-based position; shown as `01`, `02`… when given. */
+  index?: number | undefined;
 }
 
-const { entry } = Astro.props;
+const { entry, index } = Astro.props;
 ---
 
-<li class="schedule-row grid grid-cols-1 gap-x-6 gap-y-3 border-t border-laut-700 py-4 sm:grid-cols-[1fr_auto] sm:items-center lg:grid-cols-1">
+<li
+  class:list={[
+    'schedule-row group/row grid gap-x-3 gap-y-3 border-t border-malam-700 py-4 transition-colors hover:bg-malam-800/60',
+    index === undefined ? 'grid-cols-1' : 'grid-cols-[2.25rem_minmax(0,1fr)]',
+  ]}
+>
+  {index !== undefined && (
+    <span
+      class="readout pt-1 text-tulang-400 transition-colors group-hover/row:text-surya-400 group-has-[eos-audio[data-state=playing]]/row:text-surya-400"
+      aria-hidden="true"
+    >
+      {String(index).padStart(2, '0')}
+    </span>
+  )}
   <div class="min-w-0">
-    <h3 class="flex items-center gap-2 font-sans text-lg leading-snug font-semibold text-buih-50">
-      <span class="row-lamp hidden size-2 shrink-0 rounded-full bg-sinyal-400" aria-hidden="true"></span>
+    <h3 class="font-sans text-[1.0625rem] leading-snug font-semibold text-tulang-50">
       <a href={entry.href} class="line-clamp-2 hover:underline">
         {entry.title}
       </a>
     </h3>
-    <p class="mt-1 text-sm text-buih-400">
-      {entry.section}
-      <span aria-hidden="true" class="px-1">
-        ·
-      </span>
-      Baca {entry.readingMinutes} menit
-      <span aria-hidden="true" class="px-1">
-        ·
-      </span>
-      <time datetime={entry.lastUpdated.toISOString().slice(0, 10)}>{formatShortDate(entry.lastUpdated)}</time>
+    <p class="readout mt-1.5 flex flex-wrap gap-x-2 text-tulang-400">
+      <span>{entry.section.replace('Main Story · ', '')}</span>
+      <span aria-hidden="true">·</span>
+      <span class="whitespace-nowrap">Baca {entry.readingMinutes} menit</span>
+      <span aria-hidden="true">·</span>
+      <time class="whitespace-nowrap" datetime={entry.lastUpdated.toISOString().slice(0, 10)}>
+        {formatReadoutDate(entry.lastUpdated)}
+      </time>
     </p>
-  </div>
-  <div class="sm:justify-self-end lg:justify-self-start">
-    {entry.audio ? (
-      <AudioSummary src={entry.audio} title={entry.title} seconds={entry.audioSeconds} seed={entry.id} />
-    ) : (
-      <p class="text-sm text-buih-400">Audio menyusul</p>
-    )}
+    <div class="mt-3">
+      {entry.audio ? (
+        <AudioSummary src={entry.audio} title={entry.title} seconds={entry.audioSeconds} seed={entry.id} />
+      ) : (
+        <p class="text-sm text-tulang-400">Audio menyusul</p>
+      )}
+    </div>
   </div>
 </li>
-
-<style>
-  .schedule-row:has(eos-audio[data-state='playing']) .row-lamp {
-    display: block;
-  }
-</style>

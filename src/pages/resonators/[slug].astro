@@ -129,7 +129,7 @@ const href = `/resonators/${entry.id}`;
   image={data.cover ?? data.portrait}
 >
   <article aria-labelledby="judul">
-    <header class="border-b border-laut-700 bg-laut-800">
+    <header class="border-b border-malam-700 bg-malam-800">
       <div
         class:list={[
           'mx-auto grid max-w-6xl gap-x-12 px-4 pt-10 pb-12 sm:pt-16 sm:pb-16',
@@ -137,21 +137,21 @@ const href = `/resonators/${entry.id}`;
         ]}
       >
         <div class="md:col-start-1 md:row-start-1">
-          <nav aria-label="Remah roti" class="text-sm text-buih-400">
-            <a href="/resonators" class="inline-flex min-h-11 items-center hover:text-buih-50 hover:underline">
+          <nav aria-label="Remah roti" class="readout text-tulang-400">
+            <a href="/resonators" class="inline-flex min-h-11 items-center hover:text-tulang-50 hover:underline">
               Resonator
             </a>
           </nav>
           <h1
             id="judul"
-            class="font-wide mt-1 text-[clamp(2.25rem,7.5vw,5rem)] leading-[0.95] font-bold tracking-[-0.03em] text-balance text-buih-50"
+            class="font-wide mt-1 text-[clamp(2.25rem,7.5vw,5rem)] leading-[0.95] font-bold tracking-[-0.03em] text-balance text-tulang-50"
           >
             {data.name}
           </h1>
           {(identity.length > 0 || data.rarity) && (
             <ul class="mt-5 flex flex-wrap gap-2" aria-label="Identitas">
               {identity.map((item) => (
-                <li class="inline-flex h-8 items-center gap-1.5 rounded-full border border-laut-600 pr-3 pl-1.5 text-sm font-semibold text-buih-200">
+                <li class="inline-flex h-8 items-center gap-1.5 border border-malam-600 pr-3 pl-1.5 text-sm font-semibold text-tulang-200">
                   {item.icon ? (
                     <img src={item.icon} alt="" width="20" height="20" class="size-5" />
                   ) : (
@@ -161,7 +161,7 @@ const href = `/resonators/${entry.id}`;
                 </li>
               ))}
               {data.rarity && (
-                <li class="inline-flex h-8 items-center gap-1 rounded-full border border-laut-600 px-3 text-sm font-semibold text-buih-200 tabular-nums">
+                <li class="inline-flex h-8 items-center gap-1 border border-malam-600 px-3 text-sm font-semibold text-tulang-200 tabular-nums">
                   {data.rarity}
                   <svg viewBox="0 0 20 20" aria-hidden="true" class="size-3.5 fill-current">
                     <path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6-4.5-4.2 6.1-.7z" />
@@ -173,8 +173,8 @@ const href = `/resonators/${entry.id}`;
           )}
           {ability && (
             <p class="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span class="text-sm text-buih-400">Kemampuan</span>
-              <span class="font-wide text-xl leading-snug font-semibold tracking-[-0.01em] text-buih-50 sm:text-2xl">
+              <span class="readout text-tulang-400">Kemampuan</span>
+              <span class="font-wide text-xl leading-snug font-semibold tracking-[-0.01em] text-tulang-50 sm:text-2xl">
                 {ability}
               </span>
             </p>
@@ -197,7 +197,7 @@ const href = `/resonators/${entry.id}`;
         )}
 
         <div class="md:col-start-1 md:row-start-2">
-          <p class="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-buih-400 tabular-nums">
+          <p class="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-tulang-400 tabular-nums">
             <span>Baca {minutes} menit</span>
             <span aria-hidden="true">·</span>
             <span>
@@ -209,13 +209,11 @@ const href = `/resonators/${entry.id}`;
               </span>
             )}
             {data.status === 'draft' && (
-              <span class="rounded-full border border-buih-400 px-2.5 py-0.5 text-xs font-bold text-buih-200">
-                Draf
-              </span>
+              <span class="border border-tulang-400 px-2.5 py-0.5 text-xs font-bold text-tulang-200">Draf</span>
             )}
           </p>
           {data.introduction && (
-            <p class="mt-5 max-w-[60ch] font-serif text-lg leading-relaxed whitespace-pre-line text-buih-200">
+            <p class="mt-5 max-w-[60ch] font-serif text-lg leading-relaxed whitespace-pre-line text-tulang-200">
               <InlineText text={data.introduction} />
             </p>
           )}
@@ -229,7 +227,7 @@ const href = `/resonators/${entry.id}`;
                 variant="hero"
               />
             ) : (
-              <p class="text-sm text-buih-400">Ringkasan audio untuk Resonator ini menyusul.</p>
+              <p class="text-sm text-tulang-400">Ringkasan audio untuk Resonator ini menyusul.</p>
             )}
           </div>
         </div>
@@ -238,13 +236,13 @@ const href = `/resonators/${entry.id}`;
 
     <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_14rem]">
       {toc.length > 1 && (
-        <details class="toc-mobile group mb-10 border-y border-laut-700 lg:hidden">
-          <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold text-buih-50 [&::-webkit-details-marker]:hidden">
+        <details class="toc-mobile group mb-10 border-y border-malam-700 lg:hidden">
+          <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold text-tulang-50 [&::-webkit-details-marker]:hidden">
             Daftar isi
             <svg
               viewBox="0 0 20 20"
               aria-hidden="true"
-              class="size-4 text-buih-400 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+              class="size-4 text-tulang-400 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
               fill="none"
               stroke="currentColor"
               stroke-width="1.8"
@@ -259,8 +257,8 @@ const href = `/resonators/${entry.id}`;
                   <a
                     href={`#${item.slug}`}
                     class:list={[
-                      'flex min-h-11 items-center text-sm hover:text-buih-50 hover:underline',
-                      item.depth === 3 ? 'pl-4 text-buih-400' : 'text-buih-200',
+                      'flex min-h-11 items-center text-sm hover:text-tulang-50 hover:underline',
+                      item.depth === 3 ? 'pl-4 text-tulang-400' : 'text-tulang-200',
                     ]}
                   >
                     {item.text}
@@ -274,7 +272,7 @@ const href = `/resonators/${entry.id}`;
 
       <div
         class:list={[
-          'character-prose story-prose prose max-w-prose min-w-0 font-serif prose-invert prose-headings:scroll-mt-6 prose-headings:font-sans prose-h2:text-ganggang-300 prose-h3:text-buih-400 prose-a:text-buih-50 prose-strong:text-buih-50 prose-code:before:content-none prose-code:after:content-none [--tw-prose-invert-body:var(--color-buih-200)] prose-h2:first:mt-0',
+          'character-prose story-prose prose max-w-prose min-w-0 font-serif prose-invert prose-headings:scroll-mt-6 prose-headings:font-sans prose-h2:text-surya-200 prose-h3:text-tulang-400 prose-a:text-tulang-50 prose-strong:text-tulang-50 prose-code:before:content-none prose-code:after:content-none [--tw-prose-invert-body:var(--color-tulang-200)] prose-h2:first:mt-0',
           ability && 'lift-ability',
         ]}
       >
@@ -284,21 +282,21 @@ const href = `/resonators/${entry.id}`;
       {toc.length > 1 && (
         <nav aria-label="Daftar isi" class:list={['hidden lg:block', image && 'lg:pt-24']}>
           <div class="sticky top-8">
-            <h2 class="text-sm font-semibold text-buih-200">Daftar isi</h2>
+            <h2 class="readout text-tulang-200">Daftar isi</h2>
             {/* pl-px keeps the active link's -1px marker inside the scroll box, which clips its overflow. */}
             <div
               class="toc-scroll mt-3 max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain pl-px"
               data-toc-scroll
             >
-              <ol class="toc border-l border-laut-700">
+              <ol class="toc border-l border-malam-700">
                 {toc.map((item) => (
                   <li>
                     <a
                       href={`#${item.slug}`}
                       data-toc={item.slug}
                       class:list={[
-                        '-ml-px flex min-h-9 items-center border-l border-transparent py-1 text-sm leading-snug transition-colors duration-200 hover:text-buih-50 aria-[current=true]:border-buih-50 aria-[current=true]:text-buih-50',
-                        item.depth === 3 ? 'pl-7 text-buih-400' : 'pl-4 text-buih-200',
+                        '-ml-px flex min-h-9 items-center border-l border-transparent py-1 text-sm leading-snug transition-colors duration-200 hover:text-tulang-50 aria-[current=true]:border-tulang-50 aria-[current=true]:text-tulang-50',
+                        item.depth === 3 ? 'pl-7 text-tulang-400' : 'pl-4 text-tulang-200',
                       ]}
                     >
                       {item.text}
@@ -317,11 +315,11 @@ const href = `/resonators/${entry.id}`;
         <section aria-labelledby="muncul-dalam-cerita" class="min-w-0">
           <h2
             id="muncul-dalam-cerita"
-            class="font-wide scroll-mt-6 text-2xl font-bold tracking-[-0.01em] text-balance text-buih-50"
+            class="font-wide scroll-mt-6 text-2xl font-bold tracking-[-0.01em] text-balance text-tulang-50"
           >
             Muncul dalam cerita
           </h2>
-          <ul class="mt-4 border-b border-laut-700">
+          <ul class="mt-4 border-b border-malam-700">
             {stories.map((story) => (
               <ScheduleRow entry={story} />
             ))}
@@ -333,15 +331,15 @@ const href = `/resonators/${entry.id}`;
         <section aria-labelledby="resonator-terkait" class:list={[stories.length === 0 && 'lg:col-start-2']}>
           <h2
             id="resonator-terkait"
-            class="font-wide scroll-mt-6 text-2xl font-bold tracking-[-0.01em] text-balance text-buih-50"
+            class="font-wide scroll-mt-6 text-2xl font-bold tracking-[-0.01em] text-balance text-tulang-50"
           >
             Resonator terkait
           </h2>
-          <ul class="mt-4 border-b border-laut-700">
+          <ul class="mt-4 border-b border-malam-700">
             {relatedCharacters.map((related) => (
-              <li class="border-t border-laut-700">
+              <li class="border-t border-malam-700">
                 <a href={`/resonators/${related.slug}`} class="group flex items-center gap-4 py-3">
-                  <span class="relative size-12 shrink-0 overflow-hidden border border-laut-700 bg-laut-800 transition-colors duration-200 group-hover:border-buih-200">
+                  <span class="relative size-12 shrink-0 overflow-hidden border border-malam-700 bg-malam-800 transition-colors duration-200 group-hover:border-tulang-200">
                     {related.portrait ? (
                       <img
                         src={related.portrait}
@@ -355,17 +353,17 @@ const href = `/resonators/${entry.id}`;
                     ) : (
                       <span
                         aria-hidden="true"
-                        class="font-wide absolute inset-0 grid place-items-center text-lg font-bold text-laut-600"
+                        class="font-wide absolute inset-0 grid place-items-center text-lg font-bold text-malam-600"
                       >
                         {related.name.charAt(0)}
                       </span>
                     )}
                   </span>
                   <span class="min-w-0">
-                    <span class="block truncate font-semibold text-buih-50 decoration-1 underline-offset-4 group-hover:underline">
+                    <span class="block truncate font-semibold text-tulang-50 decoration-1 underline-offset-4 group-hover:underline">
                       {related.name}
                     </span>
-                    {related.attribute && <span class="block text-sm text-buih-400">{related.attribute}</span>}
+                    {related.attribute && <span class="block text-sm text-tulang-400">{related.attribute}</span>}
                   </span>
                 </a>
               </li>
@@ -377,15 +375,15 @@ const href = `/resonators/${entry.id}`;
 
     {note && (
       <section aria-labelledby="catatan" class="mx-auto mt-16 max-w-6xl px-4">
-        <div class="border-t border-laut-600 pt-8">
+        <div class="border-t border-malam-600 pt-8">
           <h2
             id="catatan"
-            class="font-wide scroll-mt-6 text-2xl font-bold tracking-[-0.01em] text-balance text-buih-50"
+            class="font-wide scroll-mt-6 text-2xl font-bold tracking-[-0.01em] text-balance text-tulang-50"
           >
             Catatan Penerjemah
           </h2>
           <div
-            class="prose mt-4 max-w-prose font-serif prose-invert prose-a:text-buih-50 prose-strong:text-buih-50 [--tw-prose-invert-body:var(--color-buih-400)] [--tw-prose-invert-bullets:var(--color-laut-600)]"
+            class="prose mt-4 max-w-prose font-serif prose-invert prose-a:text-tulang-50 prose-strong:text-tulang-50 [--tw-prose-invert-body:var(--color-tulang-400)] [--tw-prose-invert-bullets:var(--color-malam-600)]"
             set:html={note}
           />
         </div>
@@ -398,7 +396,7 @@ const href = `/resonators/${entry.id}`;
 <style is:global>
   /* The half-body art is cut out on a transparent ground; its cropped lower edge dissolves into the sea. */
   .cover-art {
-    mask-image: linear-gradient(to bottom, var(--color-laut-950) 70%, transparent);
+    mask-image: linear-gradient(to bottom, var(--color-malam-950) 70%, transparent);
   }
 
   /* The ability name already sits in the header, so its one-line section is not repeated in the body. */
@@ -423,8 +421,8 @@ const href = `/resonators/${entry.id}`;
     height: 4rem;
     margin: 0 0 0.5rem;
     object-fit: contain;
-    border: 1px solid var(--color-laut-700);
-    background: var(--color-laut-800);
+    border: 1px solid var(--color-malam-700);
+    background: var(--color-malam-800);
   }
   @media (width >= 40rem) {
     .character-prose td:first-child:has(img) {

@@ -10,6 +10,12 @@ export function formatShortDate(date: Date): string {
   return dateFormatter.format(date);
 }
 
+/** Receiver-readout date, day first with dots, e.g. `26.10.2026`. Always UTC, like the content dates. */
+export function formatReadoutDate(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${pad(date.getUTCDate())}.${pad(date.getUTCMonth() + 1)}.${date.getUTCFullYear()}`;
+}
+
 const ROMAN_NUMERALS: [number, string][] = [
   [1000, 'M'],
   [900, 'CM'],

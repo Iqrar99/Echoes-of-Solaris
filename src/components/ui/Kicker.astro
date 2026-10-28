@@ -1,0 +1,13 @@
+---
+/** Receiver readout above a page title: a short gold rule, then the channel or page label. */
+interface Props {
+  class?: string | undefined;
+}
+
+const { class: className } = Astro.props;
+---
+
+<p class:list={['readout flex items-center gap-3 text-surya-400', className]}>
+  <span class="h-px w-7 shrink-0 bg-surya-400" aria-hidden="true"></span>
+  <slot />
+</p>

@@ -24,22 +24,14 @@ const shapes = bars.map((bar, index) => {
     <svg
       class:list={[
         'block h-full w-full',
-        layer === 'base' ? 'text-buih-400/45' : 'waveform-played absolute inset-0 text-sinyal-400',
+        layer === 'base' ? 'text-tulang-400/45' : 'waveform-played absolute inset-0 text-surya-400',
       ]}
       viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="none"
       focusable="false"
     >
       {shapes.map((shape, index) => (
-        <rect
-          x={shape.x}
-          y={shape.y}
-          width="2.4"
-          height={shape.height}
-          rx="1.2"
-          fill="currentColor"
-          style={`--i:${index}`}
-        />
+        <rect x={shape.x} y={shape.y} width="2.4" height={shape.height} fill="currentColor" style={`--i:${index}`} />
       ))}
     </svg>
   ))}
