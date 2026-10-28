@@ -43,10 +43,7 @@ const [characters, chapters, quests] = await Promise.all([
 ]);
 const portraits = new Map(characters.map((entry) => [entry.id, { name: entry.data.name, src: entry.data.portrait }]));
 const faces = (ids: string[]) =>
-  ids
-    .map((id) => portraits.get(id))
-    .filter((face): face is { name: string; src: string } => face?.src !== undefined)
-    .slice(0, FACES_LIMIT);
+  ids.map((id) => portraits.get(id)).filter((face): face is { name: string; src: string } => face?.src !== undefined);
 const channelFaces = {
   characters: faces(
     [...characters].sort((a, b) => b.data.lastUpdated.getTime() - a.data.lastUpdated.getTime()).map((c) => c.id),
@@ -367,8 +364,12 @@ const channelNumber = (href: string) => pad(primaryNavigation.findIndex((item) =
                   </span>
                 )}
                 {channel.channel !== 'main-story' && channelFaces[channel.channel].length > 0 && (
-                  <span class="mt-4 flex" aria-hidden="true">
-                    {channelFaces[channel.channel].map((face) => (
+                  <span
+                    class="mt-4 flex"
+                    aria-hidden="true"
+                    data-faces={JSON.stringify(channelFaces[channel.channel].map((face) => face.src))}
+                  >
+                    {channelFaces[channel.channel].slice(0, FACES_LIMIT).map((face) => (
                       <img
                         src={face.src}
                         alt=""
@@ -456,6 +457,23 @@ const channelNumber = (href: string) => pad(primaryNavigation.findIndex((item) =
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  // Portrait rows show a different random handful on every load. The page is static, so the shuffle happens here:
+  // the row ships a few default images and the full pool as data, and only the picked ones are ever requested (they
+  // are lazy and below the fold). Without JavaScript the default row stays.
+  for (const row of document.querySelectorAll<HTMLElement>('[data-faces]')) {
+    const pool: string[] = JSON.parse(row.dataset['faces'] ?? '[]');
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+    }
+    row.querySelectorAll('img').forEach((img, i) => {
+      const src = pool[i];
+      if (src) img.src = src;
+    });
+  }
+</script>
 
 <script>
   // Channel counts tick up from 0 on load. The markup already holds the final number, so without JavaScript or with
