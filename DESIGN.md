@@ -216,7 +216,9 @@ Resonator portraits in the channel card and for the official attribute/weapon ic
 - **Spoiler chip:** readout text in tacet with a 1px tacet border and a warning triangle, square corners.
 - **Filter chip (Resonator index):** square 44px chip, malam-600 border; checked turns the border gold on malam-800.
 - **Footer:** readout column headings, then the static "akhir siaran" waveform (seeded, `aria-hidden`), then the
-  unofficial attribution.
+  unofficial attribution beside a "Dibangun dengan" row: monochrome Simple Icons logos (Astro, TypeScript, Tailwind
+  CSS, MDX, Cloudflare) in tulang-400 that turn gold on hover, each a 44px link with its name as `title` and screen
+  reader text. The language is not repeated there; the receiver strip already states it.
 
 ## Do's and Don'ts
 
