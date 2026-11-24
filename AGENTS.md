@@ -69,6 +69,9 @@ content:
 - **Required frontmatter:** `type`, `name`, `slug`, `status`, `lastUpdated`. Optional shared fields: `introduction`,
   `portrait`, `cover`, `audio`, `audioDuration` (`m:ss` or `h:mm:ss`, shown in homepage schedules),
   `relatedCharacters`.
+- **Quote frontmatter text that contains `: `** (or starts with a YAML symbol such as `*`, `&`, `[`, `{`, `#`, `@`):
+  `name: "Yangyang: Xuanling"`. Unquoted, it is invalid YAML and breaks the build.
+  `tests/unit/frontmatter-yaml.test.ts` reports the file and line.
 - **Acts use `title` instead of `name`:** the story title, shown as the Act page heading (quote it when it contains
   `: `). Optional `originalTitle` holds the English in-game title shown under it.
 - **`introduction` supports `*italic*`** for in-game terms (`*Reverberation*`); it is the only Markdown allowed in
