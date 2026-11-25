@@ -41,6 +41,9 @@
   --color-surya-400: #f5c542;
   --color-surya-500: #d9a521;
 
+  /* Echo violet: the 4★ rarity mark only (5★ uses surya-500), matching the in-game rarity colours. */
+  --color-gema-400: #b48cf2;
+
   /* Tacet crimson: on-air lamp and spoiler warnings only. */
   --color-tacet-400: #ff4d61;
 

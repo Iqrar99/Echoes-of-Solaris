@@ -159,21 +159,34 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                           </span>
                         ),
                     )}
-                  </div>
-                  <div class="mt-2 flex items-baseline justify-between gap-1">
-                    <h2 class="min-w-0 truncate text-sm leading-snug font-semibold text-tulang-50 decoration-1 underline-offset-4 group-hover:underline sm:text-base">
-                      {name}
-                    </h2>
                     {rarity && (
-                      <span class="inline-flex shrink-0 items-center gap-0.5 text-xs text-tulang-400 tabular-nums">
-                        {rarity}
-                        <svg viewBox="0 0 20 20" aria-hidden="true" class="size-2.5 fill-current">
-                          <path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6-4.5-4.2 6.1-.7z" />
-                        </svg>
-                        <span class="sr-only">bintang</span>
-                      </span>
+                      <>
+                        <span
+                          class:list={[
+                            'absolute top-1 right-1 inline-flex items-center gap-0.5 rounded-full bg-malam-950/80 px-1.5 py-0.5 text-xs font-semibold tabular-nums',
+                            rarity === 5 ? 'text-surya-500' : 'text-gema-400',
+                          ]}
+                        >
+                          {rarity}
+                          <svg viewBox="0 0 20 20" aria-hidden="true" class="size-2.5 fill-current">
+                            <path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6-4.5-4.2 6.1-.7z" />
+                          </svg>
+                          <span class="sr-only">bintang</span>
+                        </span>
+                        {/* In-game rarity bar: gold for 5★, purple for 4★; the count above says it in text too. */}
+                        <span
+                          aria-hidden="true"
+                          class:list={[
+                            'absolute inset-x-0 bottom-0 h-1',
+                            rarity === 5 ? 'bg-surya-500' : 'bg-gema-400',
+                          ]}
+                        />
+                      </>
                     )}
                   </div>
+                  <h2 class="mt-2 text-sm leading-snug font-semibold break-words text-tulang-50 decoration-1 underline-offset-4 group-hover:underline sm:text-base">
+                    {name}
+                  </h2>
                   {(audio || status === 'draft') && (
                     <p class="mt-1.5 flex flex-wrap gap-1">
                       {audio && (
