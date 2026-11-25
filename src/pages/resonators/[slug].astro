@@ -23,7 +23,7 @@ import { withBaseText } from '@/lib/content/annotations';
 import { abilityName, translatorNote } from '@/lib/content/character-format';
 import { plainText } from '@/lib/content/inline-text';
 import { parseDuration, readingMinutes } from '@/lib/content/feed';
-import { featuresCharacter, linkableCharacters } from '@/lib/content/related';
+import { featuresCharacter, linkableCharacters, sortByName } from '@/lib/content/related';
 import { includeDrafts, isVisible } from '@/lib/content/status';
 import { formatShortDate } from '@/lib/format';
 import { LAST_VISITED_KEY } from '@/lib/progress/last-visited';
@@ -52,19 +52,21 @@ const visibleCharacters = new Set(
 );
 const characterById = new Map(characters.map((character) => [character.id, character.data]));
 
-const relatedCharacters = linkableCharacters(
-  data.relatedCharacters.map((ref) => ref.id),
-  entry.id,
-  visibleCharacters,
-).map((slug) => {
-  const related = characterById.get(slug);
-  return {
-    slug,
-    name: related?.name ?? slug,
-    portrait: related?.portrait,
-    attribute: resonatorOption('attribute', related?.attribute)?.label,
-  };
-});
+const relatedCharacters = sortByName(
+  linkableCharacters(
+    data.relatedCharacters.map((ref) => ref.id),
+    entry.id,
+    visibleCharacters,
+  ).map((slug) => {
+    const related = characterById.get(slug);
+    return {
+      slug,
+      name: related?.name ?? slug,
+      portrait: related?.portrait,
+      attribute: resonatorOption('attribute', related?.attribute)?.label,
+    };
+  }),
+);
 
 const storiesFrom = (prefix: string, items: { id: string; character?: string | undefined; related: string[] }[]) =>
   items

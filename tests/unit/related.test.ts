@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { featuresCharacter, linkableCharacters } from '@/lib/content/related';
+import { featuresCharacter, linkableCharacters, sortByName } from '@/lib/content/related';
 
 describe('featuresCharacter', () => {
   it('matches a Companion Quest main character', () => {
@@ -25,5 +25,17 @@ describe('linkableCharacters', () => {
 
   it('drops hidden characters, duplicates and self-links', () => {
     expect(linkableCharacters(['mortefi', 'draft-only', 'jiyan', 'mortefi'], 'jiyan', visible)).toEqual(['mortefi']);
+  });
+});
+
+describe('sortByName', () => {
+  it('sorts by display name, case-insensitively, regardless of written order', () => {
+    const items = [
+      { slug: 'yangyang', name: 'Yangyang' },
+      { slug: 'aemeath', name: 'aemeath' },
+      { slug: 'rover', name: 'Rover' },
+      { slug: 'chisa', name: 'Chisa' },
+    ];
+    expect(sortByName(items).map((item) => item.slug)).toEqual(['aemeath', 'chisa', 'rover', 'yangyang']);
   });
 });

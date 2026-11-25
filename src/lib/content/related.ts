@@ -24,3 +24,14 @@ export function featuresCharacter(entry: CharacterLinks, slug: string): boolean 
 export function linkableCharacters(slugs: readonly string[], self: string, visible: ReadonlySet<string>): string[] {
   return [...new Set(slugs)].filter((slug) => slug !== self && visible.has(slug));
 }
+
+/**
+ * Sorts related Resonators alphabetically by display name, whatever order the
+ * frontmatter lists them in. Case-insensitive, Indonesian collation; the slug
+ * breaks ties so the order is stable.
+ */
+export function sortByName<T extends { slug: string; name: string }>(items: readonly T[]): T[] {
+  return [...items].sort(
+    (a, b) => a.name.localeCompare(b.name, 'id', { sensitivity: 'base' }) || a.slug.localeCompare(b.slug),
+  );
+}
