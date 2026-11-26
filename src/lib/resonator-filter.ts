@@ -27,3 +27,17 @@ export function matchesSelection(entry: Record<string, string | undefined>, sele
     return value !== undefined && values.includes(value);
   });
 }
+
+/** Lowercases and strips diacritics so "rover" finds "Rôver" and "Ç" finds "c". */
+export function foldName(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
+}
+
+/** Case- and diacritic-insensitive substring match; an empty query matches every name. */
+export function matchesName(name: string, query: string): boolean {
+  return foldName(name).includes(foldName(query));
+}

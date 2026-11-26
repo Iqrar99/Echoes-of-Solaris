@@ -46,6 +46,34 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
           aria-label="Saring Resonator"
           hidden
         >
+          <div class="max-w-md" role="search">
+            <label for="resonator-search" class="readout mb-2 block text-tulang-400">
+              Cari nama
+            </label>
+            <div class="relative">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+                class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-tulang-400"
+              >
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4.5 4.5" stroke-linecap="round" />
+              </svg>
+              <input
+                id="resonator-search"
+                name="q"
+                type="search"
+                autocomplete="off"
+                spellcheck="false"
+                enterkeyhint="search"
+                placeholder="Contoh: Jinhsi"
+                class="chamfer min-h-11 w-full border border-malam-600 bg-malam-950 pr-3.5 pl-10 text-tulang-50 transition-colors duration-200 placeholder:text-tulang-400 hover:border-tulang-200 focus:border-surya-400"
+              />
+            </div>
+          </div>
           {resonatorFilterGroups.map((group) => (
             <fieldset class="min-w-0">
               <legend class="readout mb-2 text-tulang-400">{group.legend}</legend>
@@ -112,7 +140,12 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
               { option: optionOf(weaponGroup, weapon), corner: 'right-1 bottom-1' },
             ];
             return (
-              <li data-attribute={attribute} data-weapon={weapon} data-rarity={rarity && String(rarity)}>
+              <li
+                data-name={name}
+                data-attribute={attribute}
+                data-weapon={weapon}
+                data-rarity={rarity && String(rarity)}
+              >
                 <a href={`/resonators/${resonator.id}`} class="group block">
                   <div class="relative aspect-square overflow-hidden border border-malam-700 bg-malam-800 transition-colors duration-200 group-hover:border-tulang-200">
                     {portrait ? (
@@ -213,7 +246,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
         </ul>
 
         <p id="resonator-empty" class="mt-6 text-sm text-tulang-400" hidden>
-          Tidak ada Resonator yang cocok dengan penyaring ini.
+          Tidak ada Resonator yang cocok dengan pencarian atau penyaring ini.
         </p>
       </>
     ) : (
@@ -269,29 +302,33 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
 </style>
 
 <script>
-  import { matchesSelection, selectionFromParams } from '@/lib/resonator-filter';
+  import { matchesName, matchesSelection, selectionFromParams } from '@/lib/resonator-filter';
 
-  // Filters are an enhancement: the selection mirrors the URL (?attribute=aero&weapon=sword&rarity=5).
+  // Filters are an enhancement: the selection mirrors the URL (?q=jin&attribute=aero&weapon=sword&rarity=5).
+  // The name search narrows whatever the filters leave.
   const form = document.querySelector<HTMLFormElement>('#resonator-filter');
   const items = [...document.querySelectorAll<HTMLLIElement>('[data-resonators] > li')];
   const count = document.querySelector<HTMLElement>('#resonator-count');
   const reset = document.querySelector<HTMLButtonElement>('#resonator-filter-reset');
   const empty = document.querySelector<HTMLElement>('#resonator-empty');
+  const search = document.querySelector<HTMLInputElement>('#resonator-search');
 
-  if (form && count && reset && empty) {
+  if (form && count && reset && empty && search) {
     const boxes = [...form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     const allowed: Record<string, string[]> = {};
     for (const box of boxes) (allowed[box.name] ??= []).push(box.value);
 
     const apply = () => {
-      const selection = selectionFromParams(new URLSearchParams(location.search), allowed);
+      const params = new URLSearchParams(location.search);
+      const selection = selectionFromParams(params, allowed);
+      const query = params.get('q')?.trim() ?? '';
       let shown = 0;
       for (const item of items) {
-        const match = matchesSelection(item.dataset, selection);
+        const match = matchesSelection(item.dataset, selection) && matchesName(item.dataset['name'] ?? '', query);
         item.hidden = !match;
         if (match) shown++;
       }
-      const filtered = Object.values(selection).some((values) => values.length > 0);
+      const filtered = query !== '' || Object.values(selection).some((values) => values.length > 0);
       count.textContent = filtered ? `${shown} dari ${items.length} Resonator` : `${items.length} Resonator`;
       reset.disabled = !filtered;
       empty.hidden = shown > 0;
@@ -299,17 +336,24 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
 
     const sync = () => {
       const params = new URLSearchParams(location.search);
+      search.value = params.get('q') ?? '';
       for (const box of boxes) box.checked = params.getAll(box.name).includes(box.value);
       apply();
     };
 
-    form.addEventListener('change', () => {
+    const update = () => {
       const params = new URLSearchParams();
+      if (search.value.trim()) params.set('q', search.value.trim());
       for (const box of boxes) if (box.checked) params.append(box.name, box.value);
       const query = params.toString();
       history.replaceState(null, '', query ? `?${query}` : location.pathname);
       apply();
-    });
+    };
+
+    form.addEventListener('change', update);
+    form.addEventListener('input', update);
+    // Enter in the search box filters in place instead of reloading the page.
+    form.addEventListener('submit', (event) => event.preventDefault());
 
     reset.addEventListener('click', () => {
       history.replaceState(null, '', location.pathname);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { matchesSelection, selectionFromParams } from '@/lib/resonator-filter';
+import { matchesName, matchesSelection, selectionFromParams } from '@/lib/resonator-filter';
 
 const allowed = { attribute: ['aero', 'havoc'], weapon: ['sword'], rarity: ['4', '5'] };
 
@@ -30,5 +30,18 @@ describe('matchesSelection', () => {
   it('excludes entries without a value from an active group', () => {
     expect(matchesSelection({ attribute: undefined }, { attribute: ['aero'] })).toBe(false);
     expect(matchesSelection({ attribute: undefined }, { attribute: [] })).toBe(true);
+  });
+});
+
+describe('matchesName', () => {
+  it('matches substrings regardless of case and diacritics', () => {
+    expect(matchesName('Yangyang: Xuanling', 'XUAN')).toBe(true);
+    expect(matchesName('Phœbe Çantarella', 'cant')).toBe(true);
+    expect(matchesName('Jiyan', 'jinhsi')).toBe(false);
+  });
+
+  it('matches every name for an empty or blank query', () => {
+    expect(matchesName('Jiyan', '')).toBe(true);
+    expect(matchesName('Jiyan', '   ')).toBe(true);
   });
 });
