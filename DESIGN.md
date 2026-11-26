@@ -149,7 +149,7 @@ pages are readable with JavaScript disabled.
   selection, readout indices, the on-air panel's top tab.
 - **surya-300:** hover for gold controls.
 - **surya-200:** h2 headings and annotation (`<ruby>`) text inside story prose only. Never actions or focus.
-- **surya-500 / gema-400 (rarity):** the rarity chip and bar on Resonator tiles, gold for 5★ and violet for 4★ as
+- **surya-500 / gema-400 (rarity):** the rarity chip and bar on Resonator tiles and the rarity tag on the Resonator page, gold for 5★ and violet for 4★ as
   in-game. The star count is always shown with it, so colour is never the only cue. Nowhere else.
 - **tacet-400:** the on-air "Mengudara" label, the spoiler chip, the audio error message, the note marker on paper.
 
