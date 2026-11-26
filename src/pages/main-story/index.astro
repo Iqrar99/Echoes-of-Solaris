@@ -12,7 +12,7 @@ import { readingMinutes } from '@/lib/content/feed';
 import { plainText } from '@/lib/content/inline-text';
 import { buildReadingOrder, chapterIdOf, labelActs } from '@/lib/content/main-story';
 import { includeDrafts, isVisible } from '@/lib/content/status';
-import { formatReadingTotal, formatShortDate, toRoman } from '@/lib/format';
+import { formatReadingTotal, toRoman } from '@/lib/format';
 
 const visible = <T extends { data: { status: 'draft' | 'published' } }>(entry: T) =>
   isVisible(entry.data.status, includeDrafts);
@@ -44,7 +44,6 @@ const chapters = [...chapterEntries]
       title: plainText(act.data.title),
       href: `/main-story/${act.id}`,
       minutes: readingMinutes(act.body ?? ''),
-      lastUpdated: act.data.lastUpdated,
       audio: act.data.audio,
       audioDuration: act.data.audioDuration,
       draft: act.data.status === 'draft',
@@ -275,10 +274,6 @@ const continueTargets = Object.fromEntries(
                       </span>
                       <span class="mt-1 flex flex-wrap items-center gap-x-1 gap-y-1.5 text-sm text-tulang-400 tabular-nums">
                         <span>Baca {act.minutes} menit</span>
-                        <span aria-hidden="true">·</span>
-                        <time datetime={act.lastUpdated.toISOString().slice(0, 10)}>
-                          {formatShortDate(act.lastUpdated)}
-                        </time>
                         {act.audio && (
                           <span class="ml-2 inline-flex items-center gap-1 border border-malam-600 px-1.5 py-px text-[0.6875rem] text-tulang-200">
                             <svg viewBox="0 0 12 12" aria-hidden="true" class="size-2.5 fill-current">
