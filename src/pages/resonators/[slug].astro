@@ -23,6 +23,7 @@ import { withBaseText } from '@/lib/content/annotations';
 import { abilityName, translatorNote } from '@/lib/content/character-format';
 import { plainText } from '@/lib/content/inline-text';
 import { parseDuration, readingMinutes } from '@/lib/content/feed';
+import { buildReadingOrder } from '@/lib/content/main-story';
 import { featuresCharacter, linkableCharacters, sortByName } from '@/lib/content/related';
 import { includeDrafts, isVisible } from '@/lib/content/status';
 import { formatShortDate } from '@/lib/format';
@@ -38,9 +39,10 @@ const { data } = entry;
 const { Content, headings: renderedHeadings, remarkPluginFrontmatter } = await render(entry);
 const headings = withBaseText(renderedHeadings, remarkPluginFrontmatter);
 
-const [{ entries }, characters, acts, quests] = await Promise.all([
+const [{ entries }, characters, chapters, acts, quests] = await Promise.all([
   getSchedule(),
   getCollection('characters'),
+  getCollection('mainStoryChapters'),
   getCollection('mainStoryActs'),
   getCollection('companionQuests'),
 ]);
@@ -63,7 +65,6 @@ const relatedCharacters = sortByName(
       slug,
       name: related?.name ?? slug,
       portrait: related?.portrait,
-      attribute: resonatorOption('attribute', related?.attribute)?.label,
     };
   }),
 );
@@ -74,10 +75,18 @@ const storiesFrom = (prefix: string, items: { id: string; character?: string | u
     .map((item) => scheduled.get(`${prefix}/${item.id}`))
     .filter((item) => item !== undefined);
 
+// Acts follow the reader's path through the Main Story, so the list starts at the earliest appearance.
+const readingOrder = buildReadingOrder(
+  chapters.map((chapter) => ({ id: chapter.id, order: chapter.data.order })),
+  acts.map((act) => ({ id: act.id, order: act.data.order })),
+);
+const actById = new Map(acts.map((act) => [act.id, act]));
+const orderedActs = readingOrder.map(({ actId }) => actById.get(actId)).filter((act) => act !== undefined);
+
 const stories = [
   ...storiesFrom(
     'main-story',
-    acts.map((act) => ({ id: act.id, related: act.data.relatedCharacters.map((ref) => ref.id) })),
+    orderedActs.map((act) => ({ id: act.id, related: act.data.relatedCharacters.map((ref) => ref.id) })),
   ),
   ...storiesFrom(
     'companion-quests',
@@ -105,6 +114,9 @@ const note = noteSource
   : undefined;
 
 // Table of contents: every section, plus the sub-stories of "Kisah Karakter", plus the closing lists.
+// Long appearance lists show the first few; the rest stay in the markup and a script folds them (see below).
+const STORIES_SHOWN = 5;
+
 const toc: { slug: string; text: string; depth: number }[] = [];
 let parent = '';
 for (const heading of headings) {
@@ -328,11 +340,35 @@ const href = `/resonators/${entry.id}`;
           >
             Muncul dalam cerita
           </h2>
-          <ul class="mt-4 border-b border-malam-700">
+          <ul id="daftar-cerita" class="mt-4 border-b border-malam-700" data-fold={STORIES_SHOWN}>
             {stories.map((story) => (
               <ScheduleRow entry={story} />
             ))}
           </ul>
+          {stories.length > STORIES_SHOWN && (
+            <button
+              type="button"
+              aria-controls="daftar-cerita"
+              aria-expanded="true"
+              data-fold-toggle
+              data-more={`Tampilkan semua (${stories.length})`}
+              data-less="Tampilkan lebih sedikit"
+              class="group mt-4 inline-flex min-h-11 items-center gap-2 border border-malam-600 px-4 text-sm font-semibold text-tulang-50 transition-colors duration-200 hover:border-tulang-200 hover:bg-malam-800"
+              hidden
+            >
+              <span data-fold-label>Tampilkan lebih sedikit</span>
+              <svg
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+                class="size-4 rotate-180 text-tulang-400 transition-transform duration-200 group-aria-[expanded=false]:rotate-0 motion-reduce:transition-none"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          )}
         </section>
       )}
 
@@ -344,17 +380,17 @@ const href = `/resonators/${entry.id}`;
           >
             Resonator terkait
           </h2>
-          <ul class="mt-4 border-b border-malam-700">
+          <ul class="mt-4 grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6 lg:grid-cols-4">
             {relatedCharacters.map((related) => (
-              <li class="border-t border-malam-700">
-                <a href={`/resonators/${related.slug}`} class="group flex items-center gap-4 py-3">
-                  <span class="relative size-12 shrink-0 overflow-hidden border border-malam-700 bg-malam-800 transition-colors duration-200 group-hover:border-tulang-200">
+              <li>
+                <a href={`/resonators/${related.slug}`} class="group block">
+                  <span class="relative block aspect-square overflow-hidden border border-malam-700 bg-malam-800 transition-colors duration-200 group-hover:border-tulang-200">
                     {related.portrait ? (
                       <img
                         src={related.portrait}
                         alt=""
-                        width="96"
-                        height="96"
+                        width="128"
+                        height="128"
                         loading="lazy"
                         decoding="async"
                         class="size-full object-cover"
@@ -368,11 +404,8 @@ const href = `/resonators/${entry.id}`;
                       </span>
                     )}
                   </span>
-                  <span class="min-w-0">
-                    <span class="block truncate font-semibold text-tulang-50 decoration-1 underline-offset-4 group-hover:underline">
-                      {related.name}
-                    </span>
-                    {related.attribute && <span class="block text-sm text-tulang-400">{related.attribute}</span>}
+                  <span class="mt-1.5 block text-sm leading-snug font-semibold break-words text-tulang-50 decoration-1 underline-offset-4 group-hover:underline">
+                    {related.name}
                   </span>
                 </a>
               </li>
@@ -459,6 +492,24 @@ const href = `/resonators/${entry.id}`;
 
 <script>
   import '@/components/navigation/toc-highlight';
+
+  // Fold long "Muncul dalam cerita" lists to their first rows. Without JavaScript every row stays visible and the
+  // toggle stays hidden, so nothing is out of reach.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-fold-toggle]')) {
+    const list = document.getElementById(button.getAttribute('aria-controls') ?? '');
+    const label = button.querySelector('[data-fold-label]');
+    if (!list || !label) continue;
+    const shown = Number(list.dataset['fold']);
+    const extra = [...list.children].slice(shown) as HTMLElement[];
+    const setOpen = (open: boolean) => {
+      for (const item of extra) item.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      label.textContent = (open ? button.dataset['less'] : button.dataset['more']) ?? '';
+    };
+    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+    setOpen(false);
+    button.hidden = false;
+  }
 </script>
 
 <script is:inline define:vars={{ record: { href, title: data.name, section: 'Resonator' }, key: LAST_VISITED_KEY }}>
