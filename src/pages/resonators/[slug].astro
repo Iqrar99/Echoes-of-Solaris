@@ -114,7 +114,7 @@ const note = noteSource
   : undefined;
 
 // Table of contents: every section, plus the sub-stories of "Kisah Karakter", plus the closing lists.
-// Long appearance lists show the first few; the rest stay in the markup and a script folds them (see below).
+// Long appearance lists show the first few; the rest stay in the markup and a script folds them away (see below).
 const STORIES_SHOWN = 5;
 
 const toc: { slug: string; text: string; depth: number }[] = [];
@@ -340,35 +340,53 @@ const href = `/resonators/${entry.id}`;
           >
             Muncul dalam cerita
           </h2>
-          <ul id="daftar-cerita" class="mt-4 border-b border-malam-700" data-fold={STORIES_SHOWN}>
-            {stories.map((story) => (
+          <ul class="mt-4">
+            {stories.slice(0, STORIES_SHOWN).map((story) => (
               <ScheduleRow entry={story} />
             ))}
           </ul>
           {stories.length > STORIES_SHOWN && (
-            <button
-              type="button"
-              aria-controls="daftar-cerita"
-              aria-expanded="true"
-              data-fold-toggle
-              data-more={`Tampilkan semua (${stories.length})`}
-              data-less="Tampilkan lebih sedikit"
-              class="group mt-4 inline-flex min-h-11 items-center gap-2 border border-malam-600 px-4 text-sm font-semibold text-tulang-50 transition-colors duration-200 hover:border-tulang-200 hover:bg-malam-800"
-              hidden
-            >
-              <span data-fold-label>Tampilkan lebih sedikit</span>
-              <svg
-                viewBox="0 0 20 20"
-                aria-hidden="true"
-                class="size-4 rotate-180 text-tulang-400 transition-transform duration-200 group-aria-[expanded=false]:rotate-0 motion-reduce:transition-none"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-              >
-                <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </button>
+            <div id="cerita-lainnya" class="fold" data-fold>
+              <div class="min-h-0 overflow-hidden">
+                <ul>
+                  {stories.slice(STORIES_SHOWN).map((story) => (
+                    <ScheduleRow entry={story} />
+                  ))}
+                </ul>
+              </div>
+            </div>
           )}
+          {/* The toggle's square sits astride the closing rule, tucked under the last row (spec §43: 44px target). */}
+          <div class:list={['border-t border-malam-700', stories.length > STORIES_SHOWN && 'mt-2']}>
+            {stories.length > STORIES_SHOWN && (
+              <button
+                type="button"
+                aria-controls="cerita-lainnya"
+                aria-expanded="true"
+                data-fold-toggle
+                data-more="Tampilkan Semua"
+                data-less="Ringkas"
+                class="group -mt-[23px] mx-auto flex flex-col items-center gap-2 text-surya-400 hover:text-surya-300"
+                hidden
+              >
+                <span class="grid size-11 place-items-center border border-surya-400 bg-malam-900 transition-colors duration-200 group-hover:bg-surya-400 group-hover:text-malam-950 group-aria-expanded:bg-surya-400 group-aria-expanded:text-malam-950">
+                  <svg
+                    viewBox="0 0 20 20"
+                    aria-hidden="true"
+                    class="fold-chevron size-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="m5 7.5 5 5 5-5" stroke-linecap="square" />
+                  </svg>
+                </span>
+                <span data-fold-label class="readout">
+                  Ringkas
+                </span>
+              </button>
+            )}
+          </div>
         </section>
       )}
 
@@ -436,6 +454,29 @@ const href = `/resonators/${entry.id}`;
 </BaseLayout>
 
 <style is:global>
+  /* Folded story rows: the grid row eases between 0fr and 1fr so the list slides open to its natural height. */
+  .fold {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+  .fold[data-collapsed] {
+    grid-template-rows: 0fr;
+  }
+  .fold-chevron {
+    rotate: 180deg;
+  }
+  [aria-expanded='false'] .fold-chevron {
+    rotate: 0deg;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fold {
+      transition: grid-template-rows 600ms var(--ease-out-expo);
+    }
+    .fold-chevron {
+      transition: rotate 300ms var(--ease-out-expo);
+    }
+  }
+
   /* The half-body art is cut out on a transparent ground; its cropped lower edge dissolves into the sea. */
   .cover-art {
     mask-image: linear-gradient(to bottom, var(--color-malam-950) 70%, transparent);
@@ -496,13 +537,12 @@ const href = `/resonators/${entry.id}`;
   // Fold long "Muncul dalam cerita" lists to their first rows. Without JavaScript every row stays visible and the
   // toggle stays hidden, so nothing is out of reach.
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-fold-toggle]')) {
-    const list = document.getElementById(button.getAttribute('aria-controls') ?? '');
+    const fold = document.getElementById(button.getAttribute('aria-controls') ?? '');
     const label = button.querySelector('[data-fold-label]');
-    if (!list || !label) continue;
-    const shown = Number(list.dataset['fold']);
-    const extra = [...list.children].slice(shown) as HTMLElement[];
+    if (!fold || !label) continue;
     const setOpen = (open: boolean) => {
-      for (const item of extra) item.hidden = !open;
+      fold.toggleAttribute('data-collapsed', !open);
+      fold.inert = !open;
       button.setAttribute('aria-expanded', String(open));
       label.textContent = (open ? button.dataset['less'] : button.dataset['more']) ?? '';
     };
