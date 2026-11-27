@@ -65,7 +65,7 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
           controlslist="nodownload noplaybackrate"
           data-mode={track.mode}
           data-spoken={track.spoken}
-          data-total={clock(track.seconds)}
+          data-length={clock(track.seconds)}
           aria-label={`${track.spoken.charAt(0).toUpperCase()}${track.spoken.slice(1)}: ${title}`}
         />
       </div>
@@ -304,7 +304,7 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         const ratio = duration > 0 ? audio.currentTime / duration : 0;
         this.style.setProperty('--progress', `${(ratio * 100).toFixed(2)}%`);
         if (current) current.textContent = formatClock(audio.currentTime);
-        if (total) total.textContent = duration > 0 ? formatClock(duration) : (audio.dataset.total ?? '--:--');
+        if (total) total.textContent = duration > 0 ? formatClock(duration) : (audio.dataset.length ?? '--:--');
         if (seek) {
           seek.disabled = duration === 0;
           seek.value = String(ratio * 100);
