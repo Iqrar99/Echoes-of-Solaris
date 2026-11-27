@@ -554,8 +554,8 @@
             </ul>
             <p class="meta">Baca 12 menit · Diperbarui Sabtu, 04.10.2026</p>
             <p class="intro">
-              Jiyan, pemimpin Midnight Rangers, bertindak dengan keadilan yang cepat dan tegas. Ia memiliki kemampuan luar
-              biasa untuk memanggil Qingloong yang perkasa dari angin.
+              Jiyan, pemimpin Midnight Rangers, bertindak dengan keadilan yang cepat dan tegas. Ia memiliki kemampuan
+              luar biasa untuk memanggil Qingloong yang perkasa dari angin.
             </p>
           </div>
           <figure class="cover">
@@ -581,7 +581,9 @@
               <div class="player">
                 <button type="button" class="play chamfer" data-play>
                   <span class="play-glyph">
-                    <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15L20 12Z" fill="currentColor" /></svg>
+                    <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M7.5 4.5v15L20 12Z" fill="currentColor" />
+                    </svg>
                     <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
                       <rect x="6.5" y="5" width="4" height="14" fill="currentColor" />
                       <rect x="13.5" y="5" width="4" height="14" fill="currentColor" />
@@ -593,7 +595,9 @@
                   <span class="now" data-current>0:00</span> <span aria-hidden="true">/</span>
                   <span class="sr-only">dari</span> <span data-total>0:00</span>
                 </p>
-                <button type="button" class="speed readout chamfer" data-speed aria-label="Kecepatan putar: 1×">1×</button>
+                <button type="button" class="speed readout chamfer" data-speed aria-label="Kecepatan putar: 1×">
+                  1×
+                </button>
                 <div class="seek">
                   <div class="waveform" aria-hidden="true"></div>
                   <input type="range" min="0" max="100" step="any" value="0" data-seek />
@@ -613,7 +617,9 @@
     </p>
     <div data-hero data-mode="deepDive" data-summary="252" data-deep="876" data-deep-at="400" data-summary-at="0"></div>
 
-    <p class="state-label readout"><b>03</b><span>Segera</span><span>Mendalam belum ada audionya; segmen nonaktif.</span></p>
+    <p class="state-label readout">
+      <b>03</b><span>Segera</span><span>Mendalam belum ada audionya; segmen nonaktif.</span>
+    </p>
     <div data-hero data-mode="summary" data-summary="252" data-deep=""></div>
 
     <p class="state-label readout">
@@ -629,22 +635,39 @@
       <div>
         <h2>Perilaku</h2>
         <ul>
-          <li>Mode bawaan <strong>Rangkuman</strong>. Pilihan terakhir disimpan di <code>localStorage</code> (<code>eos:audio-mode</code>) dan dipakai di semua halaman Resonator; jika mode itu tidak tersedia, kembali ke yang ada.</li>
-          <li>Ganti mode = ganti <code>src</code>, jeda, dan pemutar lompat ke posisi tersimpan mode itu (per Resonator, per mode). Tombol menjadi <em>Lanjutkan</em> bila ada posisi tersimpan.</li>
+          <li>
+            Mode bawaan <strong>Rangkuman</strong>. Pilihan terakhir disimpan di
+            <code>localStorage</code> (<code>eos:audio-mode</code>) dan dipakai di semua halaman Resonator; jika mode
+            itu tidak tersedia, kembali ke yang ada.
+          </li>
+          <li>
+            Ganti mode = ganti <code>src</code>, jeda, dan pemutar lompat ke posisi tersimpan mode itu (per Resonator,
+            per mode). Tombol menjadi <em>Lanjutkan</em> bila ada posisi tersimpan.
+          </li>
           <li>Hanya satu audio berbunyi di halaman (event <code>eos:audio-play</code> yang sudah ada).</li>
           <li>Segmen tanpa audio: <code>disabled</code>, label <em>Segera</em>, tidak bisa difokus atau dipilih.</li>
-          <li>Tanpa JavaScript: saklar disembunyikan dan dua <code>&lt;audio controls&gt;</code> bawaan peramban tampil berurutan, masing-masing berlabel.</li>
+          <li>
+            Tanpa JavaScript: saklar disembunyikan dan dua <code>&lt;audio controls&gt;</code> bawaan peramban tampil
+            berurutan, masing-masing berlabel.
+          </li>
         </ul>
       </div>
       <div>
         <h2>Data (frontmatter Resonator)</h2>
-        <pre>audioSummary: /audio/jiyan.m4a
+        <pre>
+audioSummary: /audio/jiyan.m4a
 audioSummaryDuration: '4:12'
 audioDeepDive: /audio/jiyan-deep-dive.m4a
 audioDeepDiveDuration: '14:36'</pre>
         <ul style="margin-top: 12px">
-          <li>Usulan: <code>audio</code> lama dipetakan ke <code>audioSummary</code> saat migrasi; Main Story tetap pakai <code>audio</code>.</li>
-          <li>Aksesibilitas: radio asli dalam <code>&lt;fieldset&gt;</code> + <code>&lt;legend&gt;</code>, panah kiri/kanan berpindah mode, target sentuh ≥ 52px (60px di ponsel sempit), fokus emas penuh.</li>
+          <li>
+            Usulan: <code>audio</code> lama dipetakan ke <code>audioSummary</code> saat migrasi; Main Story tetap pakai
+            <code>audio</code>.
+          </li>
+          <li>
+            Aksesibilitas: radio asli dalam <code>&lt;fieldset&gt;</code> + <code>&lt;legend&gt;</code>, panah
+            kiri/kanan berpindah mode, target sentuh ≥ 52px (60px di ponsel sempit), fokus emas penuh.
+          </li>
           <li>Kecepatan putar (1× → 1,25× → 1,5× → 2×) adalah tambahan baru, berguna untuk audio 14 menit.</li>
         </ul>
       </div>
@@ -730,7 +753,10 @@ audioDeepDiveDuration: '14:36'</pre>
           const playing = audio.dataset.state === 'playing';
           const resumable = !playing && t > 0 && t < d;
           label.textContent = playing ? 'Jeda' : resumable ? 'Lanjutkan' : 'Dengarkan';
-          play.setAttribute('aria-label', `${playing ? 'Jeda' : resumable ? 'Lanjutkan' : 'Putar'} ${modeName[mode].toLowerCase()} audio: Jiyan`);
+          play.setAttribute(
+            'aria-label',
+            `${playing ? 'Jeda' : resumable ? 'Lanjutkan' : 'Putar'} ${modeName[mode].toLowerCase()} audio: Jiyan`,
+          );
         };
 
         const stop = () => {
