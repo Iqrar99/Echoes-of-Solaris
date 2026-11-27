@@ -31,3 +31,5 @@ audio-out/
 
 # playwright
 .playwright-mcp
+# local design mockups (shared via the project folder, not the repo)
+/design/
