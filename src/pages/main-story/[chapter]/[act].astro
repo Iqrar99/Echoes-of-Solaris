@@ -18,7 +18,7 @@ import { plainText } from '@/lib/content/inline-text';
 import { parseDuration, readingMinutes } from '@/lib/content/feed';
 import { buildReadingOrder, chapterIdOf, getAdjacentActs, labelActs } from '@/lib/content/main-story';
 import { includeDrafts, isVisible } from '@/lib/content/status';
-import { formatShortDate } from '@/lib/format';
+import { formatShortDate, formatWeekday } from '@/lib/format';
 import { LAST_VISITED_KEY } from '@/lib/progress/last-visited';
 
 export const getStaticPaths = (async () => {
@@ -130,7 +130,10 @@ const title = plainText(data.title);
           <span>Baca {minutes} menit</span>
           <span aria-hidden="true">·</span>
           <span>
-            Diperbarui <time datetime={updated}>{formatShortDate(data.lastUpdated)}</time>
+            Diperbarui{' '}
+            <time datetime={updated}>
+              {formatWeekday(data.lastUpdated)}, {formatShortDate(data.lastUpdated)}
+            </time>
           </span>
           <span class="ml-1">
             <SpoilerBadge />

@@ -16,6 +16,13 @@ export function formatReadoutDate(date: Date): string {
   return `${pad(date.getUTCDate())}.${pad(date.getUTCMonth() + 1)}.${date.getUTCFullYear()}`;
 }
 
+const weekdayFormatter = new Intl.DateTimeFormat('id-ID', { weekday: 'long', timeZone: 'UTC' });
+
+/** Indonesian day name, e.g. `Selasa`. UTC like the content dates, so a `YYYY-MM-DD` keeps its own calendar day. */
+export function formatWeekday(date: Date): string {
+  return weekdayFormatter.format(date);
+}
+
 const ROMAN_NUMERALS: [number, string][] = [
   [1000, 'M'],
   [900, 'CM'],

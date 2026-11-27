@@ -8,7 +8,7 @@ import { primaryNavigation } from '@/data/navigation';
 import { getSchedule } from '@/data/schedule';
 import { site } from '@/data/site';
 import { sortByLastUpdated } from '@/lib/content/feed';
-import { formatReadoutDate } from '@/lib/format';
+import { formatReadoutDate, formatWeekday } from '@/lib/format';
 import { cleanPathname } from '@/lib/url';
 
 const currentPath = cleanPathname(Astro.url.pathname);
@@ -29,7 +29,9 @@ const lastUpdate = sortByLastUpdated(entries)[0]?.lastUpdated;
       {lastUpdate && (
         <span>
           <span class="hidden sm:inline">Diperbarui </span>
-          <time datetime={lastUpdate.toISOString().slice(0, 10)}>{formatReadoutDate(lastUpdate)}</time>
+          <time datetime={lastUpdate.toISOString().slice(0, 10)}>
+            {formatWeekday(lastUpdate)}, {formatReadoutDate(lastUpdate)}
+          </time>
         </span>
       )}
     </p>

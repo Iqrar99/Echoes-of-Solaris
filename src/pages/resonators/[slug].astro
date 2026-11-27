@@ -26,7 +26,7 @@ import { parseDuration, readingMinutes } from '@/lib/content/feed';
 import { buildReadingOrder } from '@/lib/content/main-story';
 import { featuresCharacter, linkableCharacters, sortByName } from '@/lib/content/related';
 import { includeDrafts, isVisible } from '@/lib/content/status';
-import { formatShortDate } from '@/lib/format';
+import { formatShortDate, formatWeekday } from '@/lib/format';
 import { LAST_VISITED_KEY } from '@/lib/progress/last-visited';
 
 export const getStaticPaths = (async () => {
@@ -222,7 +222,10 @@ const href = `/resonators/${entry.id}`;
             <span>Baca {minutes} menit</span>
             <span aria-hidden="true">·</span>
             <span>
-              Diperbarui <time datetime={updated}>{formatShortDate(data.lastUpdated)}</time>
+              Diperbarui{' '}
+              <time datetime={updated}>
+                {formatWeekday(data.lastUpdated)}, {formatShortDate(data.lastUpdated)}
+              </time>
             </span>
             {data.spoiler && (
               <span class="ml-1">

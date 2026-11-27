@@ -20,7 +20,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { selectOnAir, sortByLastUpdated, waveformBars } from '@/lib/content/feed';
 import { chapterIdOf } from '@/lib/content/main-story';
 import { includeDrafts, isVisible } from '@/lib/content/status';
-import { formatReadoutDate } from '@/lib/format';
+import { formatReadoutDate, formatWeekday } from '@/lib/format';
 
 const SCHEDULE_LIMIT = 6;
 const TICKER_LIMIT = 8;
@@ -202,7 +202,7 @@ const channelNumber = (href: string) => pad(primaryNavigation.findIndex((item) =
         </h2>
         {onAir && (
           <time class="readout text-tulang-400" datetime={onAir.lastUpdated.toISOString().slice(0, 10)}>
-            {formatReadoutDate(onAir.lastUpdated)}
+            {formatWeekday(onAir.lastUpdated)}, {formatReadoutDate(onAir.lastUpdated)}
           </time>
         )}
       </div>
