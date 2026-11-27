@@ -39,8 +39,28 @@ export const baseContentSchema = z.object({
   introduction: z.string().trim().min(1).optional(),
   portrait: assetSchema.optional(),
   cover: assetSchema.optional(),
+});
+
+/** Single audio summary used by Main Story Acts and Companion Quests. */
+export const audioFieldsSchema = z.object({
   audio: audioSchema.optional(),
   audioDuration: audioDurationSchema.optional(),
+});
+
+/**
+ * Resonators carry two audio modes: a short summary (`Rangkuman`, the default) and a longer deep dive
+ * (`Pembahasan Mendalam`). Either may be missing while it is produced; the page then marks that mode "Segera".
+ */
+export const resonatorAudioSchema = z.object({
+  audioSummary: audioSchema.optional(),
+  audioSummaryDuration: audioDurationSchema.optional(),
+  audioDetail: audioSchema.optional(),
+  audioDetailDuration: audioDurationSchema.optional(),
+  // A leftover single `audio` would otherwise be dropped silently.
+  audio: z.never({ error: 'Resonator memakai audioSummary dan audioDetail, bukan audio' }).optional(),
+  audioDuration: z
+    .never({ error: 'Resonator memakai audioSummaryDuration dan audioDetailDuration, bukan audioDuration' })
+    .optional(),
 });
 
 /*

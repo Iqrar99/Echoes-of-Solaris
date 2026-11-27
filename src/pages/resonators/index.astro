@@ -134,7 +134,12 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
           data-resonators
         >
           {resonators.map((resonator, index) => {
-            const { name, portrait, attribute, weapon, rarity, status, audio, audioDuration } = resonator.data;
+            const { name, portrait, attribute, weapon, rarity, status } = resonator.data;
+            // The tile shows the summary's length, or the deep dive's while no summary is out.
+            const audio = resonator.data.audioSummary ?? resonator.data.audioDetail;
+            const audioDuration = resonator.data.audioSummary
+              ? resonator.data.audioSummaryDuration
+              : resonator.data.audioDetailDuration;
             const badges = [
               { option: optionOf(attributeGroup, attribute), corner: 'top-1 left-1' },
               { option: optionOf(weaponGroup, weapon), corner: 'right-1 bottom-1' },

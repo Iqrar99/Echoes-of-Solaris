@@ -3,7 +3,13 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 import { slugId } from './content/ids';
-import { baseContentSchema, requirePublishedResonatorFields, resonatorFieldsSchema } from './content/schemas';
+import {
+  audioFieldsSchema,
+  baseContentSchema,
+  requirePublishedResonatorFields,
+  resonatorAudioSchema,
+  resonatorFieldsSchema,
+} from './content/schemas';
 
 /*
  * Entry ids come from file paths and every `slug` must match its file or
@@ -20,6 +26,7 @@ const characters = defineCollection({
       relatedCharacters: z.array(reference('characters')).default([]),
     })
     .extend(resonatorFieldsSchema.shape)
+    .extend(resonatorAudioSchema.shape)
     .superRefine(requirePublishedResonatorFields),
 });
 
@@ -61,6 +68,7 @@ const mainStoryActs = defineCollection({
     originalTitle: z.string().trim().min(1, 'originalTitle tidak boleh kosong').optional(),
     order: z.number().int().positive(),
     relatedCharacters: z.array(reference('characters')).default([]),
+    ...audioFieldsSchema.shape,
   }),
 });
 
@@ -70,6 +78,7 @@ const companionQuests = defineCollection({
     type: z.literal('companion-quest'),
     character: reference('characters').optional(),
     relatedCharacters: z.array(reference('characters')).default([]),
+    ...audioFieldsSchema.shape,
   }),
 });
 

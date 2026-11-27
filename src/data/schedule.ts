@@ -64,8 +64,9 @@ export async function getSchedule() {
       title: entry.data.name,
       href: `/resonators/${entry.id}`,
       introduction: entry.data.introduction,
-      audio: entry.data.audio,
-      audioSeconds: seconds(entry.data.audioDuration),
+      // Schedules play one audio: the summary, or the deep dive while the summary is not out yet.
+      audio: entry.data.audioSummary ?? entry.data.audioDetail,
+      audioSeconds: seconds(entry.data.audioSummary ? entry.data.audioSummaryDuration : entry.data.audioDetailDuration),
       readingMinutes: readingMinutes(entry.body ?? ''),
       lastUpdated: entry.data.lastUpdated,
       spoiler: entry.data.spoiler,

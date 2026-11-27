@@ -67,8 +67,11 @@ Every entry is validated by the schemas in `src/content.config.ts` and `src/cont
 content:
 
 - **Required frontmatter:** `type`, `name`, `slug`, `status`, `lastUpdated`. Optional shared fields: `introduction`,
-  `portrait`, `cover`, `audio`, `audioDuration` (`m:ss` or `h:mm:ss`, shown in homepage schedules),
-  `relatedCharacters`.
+  `portrait`, `cover`, `relatedCharacters`. Acts and Companion Quests take one `audio` with `audioDuration`
+  (`m:ss` or `h:mm:ss`, shown in homepage schedules).
+- **Resonator audio has two modes:** `audioSummary` / `audioSummaryDuration` (Rangkuman, the default) and
+  `audioDetail` / `audioDetailDuration` (Pembahasan Mendalam). Either may be missing; the page marks it "Segera".
+  A plain `audio` on a Resonator fails the build.
 - **Quote frontmatter text that contains `: `** (or starts with a YAML symbol such as `*`, `&`, `[`, `{`, `#`, `@`):
   `name: "Yangyang: Xuanling"`. Unquoted, it is invalid YAML and breaks the build.
   `tests/unit/frontmatter-yaml.test.ts` reports the file and line.

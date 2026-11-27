@@ -132,7 +132,12 @@ if (note) toc.push({ slug: 'catatan', text: 'Catatan Penerjemah', depth: 2 });
 
 // The page shows half-body art (`cover`); the square head icon (`portrait`) is only for tiles and link previews.
 const image = data.cover;
-const audioSeconds = data.audioDuration === undefined ? undefined : parseDuration(data.audioDuration);
+const seconds = (value: string | undefined) => (value === undefined ? undefined : parseDuration(value));
+// Summary first: it is the default mode; the deep dive follows (spec: two audio modes per Resonator).
+const audioModes = [
+  { mode: 'summary' as const, src: data.audioSummary, seconds: seconds(data.audioSummaryDuration) },
+  { mode: 'detail' as const, src: data.audioDetail, seconds: seconds(data.audioDetailDuration) },
+];
 const minutes = readingMinutes(entry.body ?? '');
 const updated = data.lastUpdated.toISOString().slice(0, 10);
 const href = `/resonators/${entry.id}`;
@@ -242,14 +247,8 @@ const href = `/resonators/${entry.id}`;
             </p>
           )}
           <div class="mt-8 max-w-2xl">
-            {data.audio ? (
-              <AudioSummary
-                src={data.audio}
-                title={data.name}
-                seconds={audioSeconds}
-                seed={`characters/${entry.id}`}
-                variant="hero"
-              />
+            {data.audioSummary || data.audioDetail ? (
+              <AudioSummary title={data.name} seed={`characters/${entry.id}`} variant="hero" modes={audioModes} />
             ) : (
               <p class="text-sm text-tulang-400">Ringkasan audio untuk Resonator ini menyusul.</p>
             )}
