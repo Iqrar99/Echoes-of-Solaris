@@ -572,7 +572,7 @@
                     <span class="mode-time readout"></span>
                   </label>
                   <label class="mode">
-                    <input type="radio" value="deepDive" />
+                    <input type="radio" value="detail" />
                     <span class="mode-name">Mendalam</span>
                     <span class="mode-time readout"></span>
                   </label>
@@ -615,7 +615,7 @@
     <p class="state-label readout">
       <b>02</b><span>Mendalam</span><span>Mendalam terpilih, dilanjutkan dari posisi tersimpan (6:40).</span>
     </p>
-    <div data-hero data-mode="deepDive" data-summary="252" data-deep="876" data-deep-at="400" data-summary-at="0"></div>
+    <div data-hero data-mode="detail" data-summary="252" data-deep="876" data-deep-at="400" data-summary-at="0"></div>
 
     <p class="state-label readout">
       <b>03</b><span>Segera</span><span>Mendalam belum ada audionya; segmen nonaktif.</span>
@@ -657,8 +657,8 @@
         <pre>
 audioSummary: /audio/jiyan.m4a
 audioSummaryDuration: '4:12'
-audioDeepDive: /audio/jiyan-deep-dive.m4a
-audioDeepDiveDuration: '14:36'</pre>
+audioDetail: /audio/jiyan-detail.m4a
+audioDetailDuration: '14:36'</pre>
         <ul style="margin-top: 12px">
           <li>
             Usulan: <code>audio</code> lama dipetakan ke <code>audioSummary</code> saat migrasi; Main Story tetap pakai
@@ -702,15 +702,15 @@ audioDeepDiveDuration: '14:36'</pre>
         return svg('base') + svg('played');
       }
       const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-      const mins = (s) => `${Math.round(s / 60)} mnt`;
+      const mins = (s) => `${Math.round(s / 60)} menit`;
       const SPEEDS = [1, 1.25, 1.5, 2];
       const players = [];
 
       function mount(root, uid, { single = false } = {}) {
         const audio = root.querySelector('.audio');
         const modes = root.querySelector('.modes');
-        const durations = { summary: Number(root.dataset.summary) || 0, deepDive: Number(root.dataset.deep) || 0 };
-        const position = { summary: Number(root.dataset.summaryAt) || 0, deepDive: Number(root.dataset.deepAt) || 0 };
+        const durations = { summary: Number(root.dataset.summary) || 0, detail: Number(root.dataset.deep) || 0 };
+        const position = { summary: Number(root.dataset.summaryAt) || 0, detail: Number(root.dataset.deepAt) || 0 };
         let mode = root.dataset.mode || 'summary';
         if (!durations[mode]) mode = 'summary';
         let speed = 0;
@@ -723,9 +723,9 @@ audioDeepDiveDuration: '14:36'</pre>
         const seek = root.querySelector('[data-seek]');
         const wave = root.querySelector('.waveform');
         const speedButton = root.querySelector('[data-speed]');
-        const modeName = { summary: 'Rangkuman', deepDive: 'Pembahasan Mendalam' };
+        const modeName = { summary: 'Rangkuman', detail: 'Pembahasan Mendalam' };
 
-        if (single || !durations.deepDive || !durations.summary) {
+        if (single || !durations.detail || !durations.summary) {
           if (single) modes.remove();
         }
         if (modes.isConnected) {
