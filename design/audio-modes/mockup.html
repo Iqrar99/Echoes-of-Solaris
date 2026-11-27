@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mockup · Audio dua mode (Rangkuman / Mendalam)</title>
+    <!--
+      Design mockup only (not shipped). Mirrors the hero player in src/components/audio/AudioSummary.astro and the
+      Resonator hero in src/pages/resonators/[slug].astro, with a mode switch added above it. Tokens are copied
+      from src/styles/global.css. Open this file directly in a browser; playback is simulated, no audio loads.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400&family=Martian+Mono:wdth,wght@75..112.5,400..600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --malam-950: #050608;
+        --malam-900: #08090c;
+        --malam-800: #111319;
+        --malam-700: #24262c;
+        --malam-600: #3a3c42;
+        --tulang-50: #ece6d8;
+        --tulang-200: #bdb7aa;
+        --tulang-400: #8d897f;
+        --surya-300: #ffdb7a;
+        --surya-400: #f5c542;
+        --surya-500: #d9a521;
+        --tacet-400: #ff4d61;
+        --sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+        --serif: 'Literata', ui-serif, Georgia, serif;
+        --mono: 'Martian Mono', ui-monospace, monospace;
+        --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--malam-900);
+        color: var(--tulang-200);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      :focus-visible {
+        outline: 2px solid var(--surya-400);
+        outline-offset: 2px;
+      }
+      .readout {
+        font-family: var(--mono);
+        font-size: 0.6875rem;
+        line-height: 1.5;
+        font-stretch: 87.5%;
+        font-weight: 450;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+      }
+      .chamfer {
+        clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      }
+      .chamfer:focus-visible {
+        clip-path: none;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      /* ---------- Mockup page chrome (not part of the design) ---------- */
+      .doc {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 40px 16px 8px;
+      }
+      .doc h1 {
+        margin: 0;
+        font-stretch: 118%;
+        font-size: clamp(1.75rem, 4vw, 2.5rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--tulang-50);
+      }
+      .doc p {
+        max-width: 68ch;
+        font-family: var(--serif);
+        line-height: 1.6;
+      }
+      .state-label {
+        max-width: 72rem;
+        margin: 48px auto 0;
+        padding: 0 16px 10px;
+        display: flex;
+        gap: 12px;
+        align-items: baseline;
+        border-bottom: 1px solid var(--malam-600);
+        color: var(--tulang-400);
+      }
+      .state-label b {
+        color: var(--surya-400);
+        font-weight: 450;
+      }
+      .state-label span:last-child {
+        font-family: var(--sans);
+        font-size: 0.9rem;
+        text-transform: none;
+        letter-spacing: 0;
+        color: var(--tulang-200);
+      }
+
+      /* ---------- Resonator hero band (copied from [slug].astro) ---------- */
+      .hero {
+        background: var(--malam-800);
+        border-bottom: 1px solid var(--malam-700);
+        overflow: hidden;
+      }
+      .hero-grid {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 40px 16px 48px;
+        display: grid;
+        column-gap: 48px;
+      }
+      @media (min-width: 768px) {
+        .hero-grid {
+          grid-template-columns: minmax(0, 1fr) 16rem;
+          padding-top: 64px;
+          padding-bottom: 64px;
+        }
+      }
+      @media (min-width: 1024px) {
+        .hero-grid {
+          grid-template-columns: minmax(0, 1fr) 24rem;
+        }
+      }
+      .crumb {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        color: var(--tulang-400);
+      }
+      .name {
+        margin: 4px 0 0;
+        font-stretch: 118%;
+        font-size: clamp(2.25rem, 7.5vw, 5rem);
+        line-height: 0.95;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: var(--tulang-50);
+      }
+      .chips {
+        margin: 20px 0 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chips li {
+        display: inline-flex;
+        height: 32px;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid var(--malam-600);
+        padding: 0 12px 0 6px;
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+      .chips img {
+        width: 20px;
+        height: 20px;
+      }
+      .chips .rarity {
+        border-color: var(--surya-500);
+        color: var(--surya-500);
+        padding: 0 12px;
+      }
+      .meta {
+        margin: 24px 0 0;
+        font-size: 0.875rem;
+        color: var(--tulang-400);
+      }
+      .intro {
+        margin: 20px 0 0;
+        max-width: 60ch;
+        font-family: var(--serif);
+        font-size: 1.125rem;
+        line-height: 1.625;
+      }
+      .cover {
+        margin: 32px 0 0;
+        aspect-ratio: 4 / 3;
+        max-width: 28rem;
+        overflow: hidden;
+      }
+      .cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 40%;
+        display: block;
+      }
+      @media (min-width: 768px) {
+        .cover {
+          grid-column: 2;
+          grid-row: 1 / span 2;
+          margin: 0;
+          aspect-ratio: 4 / 5;
+          max-width: none;
+          align-self: end;
+        }
+        .cover img {
+          object-position: top;
+        }
+      }
+      .player-slot {
+        margin-top: 32px;
+        max-width: 42rem;
+      }
+
+      /* ---------- NEW: mode switch ---------- */
+      /*
+       * Native radios inside a fieldset: arrow keys move between modes, the checked one is announced, and it works
+       * as plain form controls before JavaScript runs. Styled as a two-cell tab strip: the current mode is bone text
+       * with a 2px gold rule, the same "you are here" mark as the header nav.
+       */
+      .modes {
+        margin: 0 0 16px;
+        padding: 0;
+        border: 0;
+        min-width: 0;
+      }
+      .modes legend {
+        padding: 0;
+        margin-bottom: 8px;
+        color: var(--tulang-400);
+      }
+      .modes-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border: 1px solid var(--malam-600);
+        background: var(--malam-950);
+      }
+      .mode {
+        position: relative;
+        display: flex;
+        min-height: 52px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 14px;
+        cursor: pointer;
+        color: var(--tulang-400);
+        transition:
+          color 0.2s,
+          background-color 0.2s;
+      }
+      .mode + .mode {
+        border-left: 1px solid var(--malam-600);
+      }
+      .mode input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .mode-name {
+        font-weight: 600;
+        font-size: 1rem;
+      }
+      .mode-time {
+        white-space: nowrap;
+      }
+      .mode::after {
+        content: '';
+        position: absolute;
+        inset: auto -1px -1px -1px;
+        height: 2px;
+        background: transparent;
+        transition: background-color 0.2s;
+      }
+      .mode:hover {
+        color: var(--tulang-50);
+      }
+      .mode:has(input:checked) {
+        background: var(--malam-800);
+        color: var(--tulang-50);
+      }
+      .mode:has(input:checked)::after {
+        background: var(--surya-400);
+      }
+      .mode:has(input:checked) .mode-time {
+        color: var(--surya-400);
+      }
+      .mode:has(input:focus-visible) {
+        outline: 2px solid var(--surya-400);
+        outline-offset: -2px;
+      }
+      /* "Segera": the mode exists but its audio does not yet. Dimmed, not selectable, still labelled. */
+      .mode:has(input:disabled) {
+        cursor: not-allowed;
+        color: var(--tulang-400);
+        background: repeating-linear-gradient(
+          -45deg,
+          transparent 0 6px,
+          color-mix(in srgb, var(--malam-700) 55%, transparent) 6px 7px
+        );
+      }
+      .mode:has(input:disabled):hover {
+        color: var(--tulang-400);
+      }
+      .mode:has(input:disabled) .mode-time {
+        border: 1px solid var(--malam-600);
+        padding: 1px 6px;
+      }
+      @media (max-width: 479px) {
+        /* Narrow phones: stack name over duration so both stay readable at 52px+ tall targets. */
+        .mode {
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: center;
+          gap: 2px;
+          min-height: 60px;
+          padding: 8px 12px;
+        }
+      }
+
+      /* ---------- Hero player (copied from AudioSummary.astro, variant hero) ---------- */
+      .player {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        column-gap: 16px;
+        row-gap: 12px;
+      }
+      @media (min-width: 640px) {
+        .player {
+          column-gap: 24px;
+        }
+      }
+      .play {
+        display: inline-flex;
+        min-height: 56px;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 24px 8px 8px;
+        border: 0;
+        background: var(--surya-400);
+        color: var(--malam-950);
+        font: 600 1rem var(--sans);
+        cursor: pointer;
+        transition:
+          background-color 0.2s,
+          transform 0.2s;
+      }
+      .play:hover {
+        background: var(--surya-300);
+      }
+      .play:active {
+        transform: scale(0.98);
+      }
+      .play-glyph {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        padding: 10px;
+        background: var(--malam-950);
+        color: var(--surya-400);
+      }
+      .play-glyph svg {
+        width: 100%;
+        height: 100%;
+      }
+      .icon-pause {
+        display: none;
+      }
+      [data-state='playing'] .icon-play {
+        display: none;
+      }
+      [data-state='playing'] .icon-pause {
+        display: block;
+      }
+      .clock {
+        margin: 0;
+        color: var(--tulang-400);
+      }
+      .clock .now {
+        color: var(--tulang-50);
+      }
+      /* NEW: playback speed, a 44px square chip at the row end. Cycles 1× → 1,25× → 1,5× → 2×. */
+      .speed {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 10px;
+        border: 1px solid var(--malam-600);
+        background: transparent;
+        color: var(--tulang-200);
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          color 0.2s;
+      }
+      .speed:hover {
+        border-color: var(--surya-400);
+        color: var(--surya-300);
+      }
+      .seek {
+        position: relative;
+        grid-column: 1 / -1;
+        height: 64px;
+      }
+      @media (min-width: 640px) {
+        .seek {
+          height: 80px;
+        }
+      }
+      .seek:has(input:focus-visible) {
+        outline: 2px solid var(--surya-400);
+        outline-offset: 4px;
+      }
+      .seek input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        margin: 0;
+        cursor: pointer;
+      }
+      .waveform {
+        position: relative;
+        height: 100%;
+      }
+      .waveform svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .waveform .base {
+        color: color-mix(in srgb, var(--tulang-400) 45%, transparent);
+      }
+      .waveform .played {
+        position: absolute;
+        inset: 0;
+        color: var(--surya-400);
+        clip-path: inset(0 calc(100% - var(--progress, 0%)) 0 0);
+        transition: clip-path 0.25s linear;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        [data-state='playing'] .waveform .played rect {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: breathe 1.4s var(--ease-out-expo) infinite alternate;
+          animation-delay: calc(var(--i) * -97ms);
+        }
+        /* Swapping modes fades the new waveform in, so the change of source is visible. */
+        .waveform.swap {
+          animation: tune 0.45s var(--ease-out-expo);
+        }
+      }
+      @keyframes breathe {
+        to {
+          transform: scaleY(0.72);
+        }
+      }
+      @keyframes tune {
+        from {
+          opacity: 0.2;
+        }
+      }
+      .resume-note {
+        grid-column: 1 / -1;
+        margin: -4px 0 0;
+        color: var(--tulang-400);
+      }
+
+      /* ---------- Annotations ---------- */
+      .notes {
+        max-width: 72rem;
+        margin: 56px auto 64px;
+        padding: 0 16px;
+        display: grid;
+        gap: 24px;
+      }
+      @media (min-width: 768px) {
+        .notes {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .notes h2 {
+        margin: 0 0 8px;
+        font-size: 1.0625rem;
+        font-weight: 600;
+        color: var(--tulang-50);
+      }
+      .notes ul {
+        margin: 0;
+        padding-left: 1.1em;
+        font-family: var(--serif);
+        line-height: 1.6;
+      }
+      .notes code {
+        font-family: var(--mono);
+        font-size: 0.8em;
+        color: var(--tulang-50);
+      }
+      pre {
+        margin: 8px 0 0;
+        padding: 12px;
+        background: var(--malam-950);
+        border: 1px solid var(--malam-700);
+        font: 0.75rem/1.6 var(--mono);
+        color: var(--tulang-200);
+        overflow-x: auto;
+      }
+      /* Main Story comparison: player only, no switch. */
+      .plain {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 32px 16px 40px;
+        background: var(--malam-800);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="doc">
+      <p class="readout" style="color: var(--tulang-400); margin: 0 0 8px">Mockup · bukan komponen produksi</p>
+      <h1>Audio dua mode di halaman Resonator</h1>
+      <p>
+        Satu pemutar, dua sumber: <em>Rangkuman</em> (bawaan) dan <em>Pembahasan Mendalam</em>. Saklar mode hanya muncul
+        bila Resonator punya lebih dari satu audio. Pemutaran di halaman ini disimulasikan; klik Dengarkan, ganti mode,
+        lalu kembali untuk melihat posisi tiap mode tersimpan.
+      </p>
+    </header>
+
+    <!-- Each state is the same hero; data-* sets the starting state. -->
+    <template id="hero-template">
+      <section class="hero">
+        <div class="hero-grid">
+          <div>
+            <nav aria-label="Remah roti" class="readout"><a class="crumb" href="#">Resonator</a></nav>
+            <h2 class="name">Jiyan</h2>
+            <ul class="chips" aria-label="Identitas">
+              <li><img src="../../public/images/icons/attributes/aero.webp" alt="" />Aero</li>
+              <li><img src="../../public/images/icons/weapons/broadblade.webp" alt="" />Broadblade</li>
+              <li class="rarity">5 ★<span class="sr-only">bintang</span></li>
+            </ul>
+            <p class="meta">Baca 12 menit · Diperbarui Sabtu, 04.10.2026</p>
+            <p class="intro">
+              Jiyan, pemimpin Midnight Rangers, bertindak dengan keadilan yang cepat dan tegas. Ia memiliki kemampuan luar
+              biasa untuk memanggil Qingloong yang perkasa dari angin.
+            </p>
+          </div>
+          <figure class="cover">
+            <img src="../../public/images/resonators/jiyan-cover.webp" alt="Potret Jiyan" />
+          </figure>
+          <div class="player-slot">
+            <div class="audio" data-state="paused">
+              <fieldset class="modes">
+                <legend class="readout">Pilih audio</legend>
+                <div class="modes-row">
+                  <label class="mode">
+                    <input type="radio" value="summary" />
+                    <span class="mode-name">Rangkuman</span>
+                    <span class="mode-time readout"></span>
+                  </label>
+                  <label class="mode">
+                    <input type="radio" value="deepDive" />
+                    <span class="mode-name">Mendalam</span>
+                    <span class="mode-time readout"></span>
+                  </label>
+                </div>
+              </fieldset>
+              <div class="player">
+                <button type="button" class="play chamfer" data-play>
+                  <span class="play-glyph">
+                    <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15L20 12Z" fill="currentColor" /></svg>
+                    <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="6.5" y="5" width="4" height="14" fill="currentColor" />
+                      <rect x="13.5" y="5" width="4" height="14" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <span data-play-label>Dengarkan</span>
+                </button>
+                <p class="clock readout">
+                  <span class="now" data-current>0:00</span> <span aria-hidden="true">/</span>
+                  <span class="sr-only">dari</span> <span data-total>0:00</span>
+                </p>
+                <button type="button" class="speed readout chamfer" data-speed aria-label="Kecepatan putar: 1×">1×</button>
+                <div class="seek">
+                  <div class="waveform" aria-hidden="true"></div>
+                  <input type="range" min="0" max="100" step="any" value="0" data-seek />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <p class="state-label readout"><b>01</b><span>Bawaan</span><span>Rangkuman terpilih, belum diputar.</span></p>
+    <div data-hero data-mode="summary" data-summary="252" data-deep="876"></div>
+
+    <p class="state-label readout">
+      <b>02</b><span>Mendalam</span><span>Mendalam terpilih, dilanjutkan dari posisi tersimpan (6:40).</span>
+    </p>
+    <div data-hero data-mode="deepDive" data-summary="252" data-deep="876" data-deep-at="400" data-summary-at="0"></div>
+
+    <p class="state-label readout"><b>03</b><span>Segera</span><span>Mendalam belum ada audionya; segmen nonaktif.</span></p>
+    <div data-hero data-mode="summary" data-summary="252" data-deep=""></div>
+
+    <p class="state-label readout">
+      <b>04</b><span>Main Story</span><span>Satu audio saja: saklar tidak dirender, pemutar tetap sama.</span>
+    </p>
+    <section class="plain">
+      <div class="player-slot" style="margin-top: 0">
+        <div data-single data-summary="1328"></div>
+      </div>
+    </section>
+
+    <section class="notes" aria-label="Catatan desain">
+      <div>
+        <h2>Perilaku</h2>
+        <ul>
+          <li>Mode bawaan <strong>Rangkuman</strong>. Pilihan terakhir disimpan di <code>localStorage</code> (<code>eos:audio-mode</code>) dan dipakai di semua halaman Resonator; jika mode itu tidak tersedia, kembali ke yang ada.</li>
+          <li>Ganti mode = ganti <code>src</code>, jeda, dan pemutar lompat ke posisi tersimpan mode itu (per Resonator, per mode). Tombol menjadi <em>Lanjutkan</em> bila ada posisi tersimpan.</li>
+          <li>Hanya satu audio berbunyi di halaman (event <code>eos:audio-play</code> yang sudah ada).</li>
+          <li>Segmen tanpa audio: <code>disabled</code>, label <em>Segera</em>, tidak bisa difokus atau dipilih.</li>
+          <li>Tanpa JavaScript: saklar disembunyikan dan dua <code>&lt;audio controls&gt;</code> bawaan peramban tampil berurutan, masing-masing berlabel.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Data (frontmatter Resonator)</h2>
+        <pre>audioSummary: /audio/jiyan.m4a
+audioSummaryDuration: '4:12'
+audioDeepDive: /audio/jiyan-deep-dive.m4a
+audioDeepDiveDuration: '14:36'</pre>
+        <ul style="margin-top: 12px">
+          <li>Usulan: <code>audio</code> lama dipetakan ke <code>audioSummary</code> saat migrasi; Main Story tetap pakai <code>audio</code>.</li>
+          <li>Aksesibilitas: radio asli dalam <code>&lt;fieldset&gt;</code> + <code>&lt;legend&gt;</code>, panah kiri/kanan berpindah mode, target sentuh ≥ 52px (60px di ponsel sempit), fokus emas penuh.</li>
+          <li>Kecepatan putar (1× → 1,25× → 1,5× → 2×) adalah tambahan baru, berguna untuk audio 14 menit.</li>
+        </ul>
+      </div>
+    </section>
+
+    <script>
+      // Same seeded bars as waveformBars() in src/lib/content/feed.ts.
+      function waveformBars(seed, count) {
+        let state = 2166136261;
+        for (const char of seed) state = Math.imul(state ^ char.charCodeAt(0), 16777619);
+        const random = () => {
+          state = (state + 0x6d2b79f5) | 0;
+          let t = Math.imul(state ^ (state >>> 15), 1 | state);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        return Array.from({ length: count }, (_, i) => {
+          const envelope = 0.55 + 0.45 * Math.sin((Math.PI * (i + 0.5)) / count);
+          const h = (0.25 + 0.75 * random()) * envelope;
+          return Math.round(Math.min(1, Math.max(0.12, h)) * 100) / 100;
+        });
+      }
+      function waveformSvg(seed) {
+        const bars = waveformBars(seed, 72);
+        const rects = bars
+          .map((b, i) => {
+            const h = Math.max(2, b * 40);
+            return `<rect x="${i * 4 + 0.8}" y="${(40 - h) / 2}" width="2.4" height="${h}" fill="currentColor" style="--i:${i}"/>`;
+          })
+          .join('');
+        const svg = (cls) => `<svg class="${cls}" viewBox="0 0 288 40" preserveAspectRatio="none">${rects}</svg>`;
+        return svg('base') + svg('played');
+      }
+      const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+      const mins = (s) => `${Math.round(s / 60)} mnt`;
+      const SPEEDS = [1, 1.25, 1.5, 2];
+      const players = [];
+
+      function mount(root, uid, { single = false } = {}) {
+        const audio = root.querySelector('.audio');
+        const modes = root.querySelector('.modes');
+        const durations = { summary: Number(root.dataset.summary) || 0, deepDive: Number(root.dataset.deep) || 0 };
+        const position = { summary: Number(root.dataset.summaryAt) || 0, deepDive: Number(root.dataset.deepAt) || 0 };
+        let mode = root.dataset.mode || 'summary';
+        if (!durations[mode]) mode = 'summary';
+        let speed = 0;
+        let timer = null;
+
+        const play = root.querySelector('[data-play]');
+        const label = root.querySelector('[data-play-label]');
+        const now = root.querySelector('[data-current]');
+        const total = root.querySelector('[data-total]');
+        const seek = root.querySelector('[data-seek]');
+        const wave = root.querySelector('.waveform');
+        const speedButton = root.querySelector('[data-speed]');
+        const modeName = { summary: 'Rangkuman', deepDive: 'Pembahasan Mendalam' };
+
+        if (single || !durations.deepDive || !durations.summary) {
+          if (single) modes.remove();
+        }
+        if (modes.isConnected) {
+          modes.querySelectorAll('input').forEach((input) => {
+            input.name = `mode-${uid}`;
+            const seconds = durations[input.value];
+            input.disabled = !seconds;
+            input.checked = input.value === mode;
+            input.closest('.mode').querySelector('.mode-time').textContent = seconds ? mins(seconds) : 'Segera';
+            if (!seconds) input.closest('.mode').title = 'Audio ini sedang disiapkan';
+            input.addEventListener('change', () => switchTo(input.value));
+          });
+        }
+
+        const render = () => {
+          const d = durations[mode];
+          const t = position[mode];
+          const ratio = d ? t / d : 0;
+          audio.style.setProperty('--progress', `${(ratio * 100).toFixed(2)}%`);
+          now.textContent = clock(t);
+          total.textContent = clock(d);
+          seek.value = String(ratio * 100);
+          seek.setAttribute('aria-label', `Posisi audio: ${modeName[mode]} Jiyan`);
+          seek.setAttribute('aria-valuetext', `${clock(t)} dari ${clock(d)}`);
+          const playing = audio.dataset.state === 'playing';
+          const resumable = !playing && t > 0 && t < d;
+          label.textContent = playing ? 'Jeda' : resumable ? 'Lanjutkan' : 'Dengarkan';
+          play.setAttribute('aria-label', `${playing ? 'Jeda' : resumable ? 'Lanjutkan' : 'Putar'} ${modeName[mode].toLowerCase()} audio: Jiyan`);
+        };
+
+        const stop = () => {
+          clearInterval(timer);
+          timer = null;
+          audio.dataset.state = 'paused';
+          render();
+        };
+        const start = () => {
+          players.forEach((p) => p !== api && p.stop());
+          audio.dataset.state = 'playing';
+          // ponytail: simulated clock at 4× real time so the demo visibly moves.
+          timer = setInterval(() => {
+            position[mode] = Math.min(durations[mode], position[mode] + SPEEDS[speed]);
+            if (position[mode] >= durations[mode]) {
+              position[mode] = 0;
+              stop();
+            }
+            render();
+          }, 250);
+          render();
+        };
+        const switchTo = (next) => {
+          stop();
+          mode = next;
+          wave.innerHTML = waveformSvg(`characters/jiyan/${mode}`);
+          wave.classList.remove('swap');
+          void wave.offsetWidth;
+          wave.classList.add('swap');
+          render();
+        };
+
+        play.addEventListener('click', () => (audio.dataset.state === 'playing' ? stop() : start()));
+        seek.addEventListener('input', () => {
+          position[mode] = (Number(seek.value) / 100) * durations[mode];
+          render();
+        });
+        speedButton.addEventListener('click', () => {
+          speed = (speed + 1) % SPEEDS.length;
+          const text = `${String(SPEEDS[speed]).replace('.', ',')}×`;
+          speedButton.textContent = text;
+          speedButton.setAttribute('aria-label', `Kecepatan putar: ${text}`);
+        });
+
+        wave.innerHTML = waveformSvg(`characters/jiyan/${mode}`);
+        render();
+        const api = { stop };
+        players.push(api);
+      }
+
+      const template = document.getElementById('hero-template');
+      document.querySelectorAll('[data-hero]').forEach((slot, i) => {
+        const node = template.content.cloneNode(true);
+        Object.assign(node.firstElementChild.dataset, slot.dataset);
+        slot.replaceWith(node);
+      });
+      document.querySelectorAll('section.hero').forEach((hero, i) => mount(hero, i));
+
+      // Main Story: same player, switch removed.
+      const single = document.querySelector('[data-single]');
+      const audioNode = template.content.querySelector('.audio').cloneNode(true);
+      single.append(audioNode);
+      mount(single, 'single', { single: true });
+    </script>
+  </body>
+</html>
