@@ -83,6 +83,7 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
                   value={track.mode}
                   checked={track.mode === first.mode}
                   disabled={!track.src}
+                  autocomplete="off"
                   class="sr-only"
                 />
                 <span class="font-semibold">{MODE_TEXT[track.mode].name}</span>
@@ -343,7 +344,17 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         });
       });
 
+      // The browser can restore a radio's checked state on reload or back navigation without firing `change`;
+      // the visible choice wins, so the selected mode is always the one that plays.
+      const syncToRadios = () => {
+        const mode = radios.find((radio) => radio.checked)?.value;
+        const next = audios.find((element) => element.dataset.mode === mode);
+        if (next) select(next);
+      };
+      window.addEventListener('pageshow', syncToRadios);
+
       button.addEventListener('click', () => {
+        syncToRadios();
         if (audio.paused) {
           audio.play().catch(() => setPlaying(false));
         } else {
