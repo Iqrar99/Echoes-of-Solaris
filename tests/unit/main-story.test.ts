@@ -72,18 +72,20 @@ describe('chapterIdOf', () => {
 });
 
 describe('labelActs', () => {
-  it('numbers Acts only, so a prologue or interlude does not shift later Acts', () => {
+  it('numbers Acts only, so a prologue, interlude or segue does not shift later Acts', () => {
     const labels = labelActs([
       { id: 'chapter-01/prologue', kind: 'prologue' },
       { id: 'chapter-01/act-01', kind: 'act' },
       { id: 'chapter-01/interlude', kind: 'interlude' },
       { id: 'chapter-01/act-02', kind: 'act' },
+      { id: 'chapter-01/segue', kind: 'segue' },
     ]);
     expect([...labels.values()]).toEqual([
       { number: undefined, label: 'Prologue' },
       { number: '01', label: 'Act 01' },
       { number: undefined, label: 'Interlude' },
       { number: '02', label: 'Act 02' },
+      { number: undefined, label: 'Segue' },
     ]);
   });
 });
