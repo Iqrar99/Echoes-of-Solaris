@@ -95,7 +95,8 @@ content:
 - **Every Main Story chapter folder needs a `chapter.yaml`** with `order` and `description`. Acts are `act-NN.mdx`
   files inside it, each with its own `order`. An interlude between Acts is `interlude.mdx` (or `interlude-NN.mdx`)
   with `type: act` and `kind: interlude`: it takes its place by `order` but gets no Act number, so later Acts keep
-  their in-game numbers.
+  their in-game numbers. A chapter's Prologue works the same way: `prologue.mdx` with `type: act` and
+  `kind: prologue`, given the lowest `order` in its chapter so it comes first.
 - **Ordering comes from `order`, never from file names.** Chapters are ordered by `order` in `chapter.yaml`, Acts by
   `order` within their chapter. Next/Previous navigation crosses chapter boundaries automatically.
 - **References use slugs.** `relatedCharacters` and a Companion Quest's `character` must name existing character slugs;

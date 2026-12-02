@@ -50,19 +50,20 @@ const mainStoryChapters = defineCollection({
  * One MDX document per Act. The folder decides the chapter; `order` decides
  * the position inside it so navigation never depends on filename sorting.
  * The entry id is `<chapter-folder>/<act-file>` (e.g. `chapter-01/act-01`).
- * Interludes (`interlude*.mdx` with `kind: interlude`) share this collection.
+ * Prologues (`prologue*.mdx` with `kind: prologue`) and interludes
+ * (`interlude*.mdx` with `kind: interlude`) share this collection.
  */
 const mainStoryActs = defineCollection({
   loader: glob({
     base: './content/main-story',
-    pattern: '*/{act-*,interlude*}.mdx',
+    pattern: '*/{act-*,prologue*,interlude*}.mdx',
     generateId: slugId('nested'),
   }),
   // An Act is headed by its story title, so `title` replaces the shared `name`.
   schema: baseContentSchema.omit({ name: true }).extend({
     type: z.literal('act'),
-    // An interlude sits between Acts in reading order but takes no Act number.
-    kind: z.enum(['act', 'interlude']).default('act'),
+    // A prologue opens a chapter and an interlude sits between Acts; neither takes an Act number.
+    kind: z.enum(['act', 'prologue', 'interlude']).default('act'),
     title: z.string().trim().min(1, 'title tidak boleh kosong'),
     // The English in-game title, shown under the Indonesian one.
     originalTitle: z.string().trim().min(1, 'originalTitle tidak boleh kosong').optional(),
