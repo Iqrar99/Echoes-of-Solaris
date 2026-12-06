@@ -11,7 +11,7 @@
  */
 import PlayIcon from '@/components/audio/PlayIcon.astro';
 import Waveform from '@/components/audio/Waveform.astro';
-import { type AudioMode, minutesLabel } from '@/lib/audio-mode';
+import { type AudioMode, minutesLabel, PLAYBACK_RATES, rateLabel } from '@/lib/audio-mode';
 import { formatClock, waveformBars } from '@/lib/content/feed';
 
 interface ModeTrack {
@@ -125,9 +125,14 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
             type="button"
             data-speed
             aria-label="Kecepatan putar: 1×"
-            class="chamfer readout min-h-11 min-w-11 border border-malam-600 px-2.5 text-tulang-200 transition-colors duration-200 hover:border-surya-400 hover:text-surya-300"
+            class="chamfer readout grid min-h-11 min-w-11 place-items-center border border-malam-600 px-2.5 text-tulang-200 transition-colors duration-200 hover:border-surya-400 hover:text-surya-300"
           >
-            1×
+            {/* Every rate sits in one grid cell, so the button keeps the widest rate's width. */}
+            {PLAYBACK_RATES.map((value, index) => (
+              <span data-rate class:list={['[grid-area:1/1]', index > 0 && 'invisible']}>
+                {rateLabel(value)}
+              </span>
+            ))}
           </button>
           <div class="seek relative col-span-3 h-16 sm:h-20">
             <Waveform bars={waveformBars(seed, 72)} class="h-full" />
@@ -385,7 +390,9 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
           element.defaultPlaybackRate = value;
           element.playbackRate = value;
         });
-        speed.textContent = rateLabel(value);
+        speed
+          .querySelectorAll<HTMLElement>('[data-rate]')
+          .forEach((element, index) => element.classList.toggle('invisible', index !== rate));
         speed.setAttribute('aria-label', `Kecepatan putar: ${rateLabel(value)}`);
       });
 
