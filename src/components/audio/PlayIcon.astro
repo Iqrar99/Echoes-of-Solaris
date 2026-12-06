@@ -1,11 +1,51 @@
 ---
-/** Play and pause glyphs; `eos-audio` shows the one matching its state. */
+/**
+ * Play and pause glyphs, stacked in one grid cell (the parent must be a grid). `eos-audio` crossfades to the one
+ * matching its state; with motion allowed, the glyphs also turn and scale into each other.
+ */
 ---
 
 <svg class="icon-play size-full" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
   <path d="M7.5 4.5v15L20 12Z" fill="currentColor"></path>
 </svg>
-<svg class="icon-pause hidden size-full" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<svg class="icon-pause size-full" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
   <rect x="6.5" y="5" width="4" height="14" fill="currentColor"></rect>
   <rect x="13.5" y="5" width="4" height="14" fill="currentColor"></rect>
 </svg>
+
+<style>
+  svg {
+    grid-area: 1 / 1;
+    transition: opacity 180ms ease-out;
+  }
+
+  .icon-pause,
+  :global(eos-audio[data-state='playing']) .icon-play {
+    opacity: 0;
+  }
+
+  :global(eos-audio[data-state='playing']) .icon-pause {
+    opacity: 1;
+  }
+
+  /* Reduced motion keeps the plain crossfade; otherwise the glyphs also turn into each other. */
+  @media (prefers-reduced-motion: no-preference) {
+    .icon-pause {
+      transform: rotate(-90deg) scale(0.5);
+    }
+
+    :global(eos-audio[data-state='playing']) .icon-play {
+      transform: rotate(90deg) scale(0.5);
+    }
+
+    :global(eos-audio[data-state='playing']) .icon-pause {
+      transform: none;
+    }
+
+    svg {
+      transition:
+        opacity 180ms ease-out,
+        transform 320ms var(--ease-out-expo);
+    }
+  }
+</style>

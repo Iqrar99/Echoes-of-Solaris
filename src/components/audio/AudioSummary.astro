@@ -106,7 +106,12 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
             <span class="grid size-10 place-items-center bg-malam-950 p-2.5 text-surya-400">
               <PlayIcon />
             </span>
-            <span data-play-label>Dengarkan</span>
+            {/* Every label sits in one grid cell, so the button keeps the longest label's width in every state. */}
+            <span class="play-labels grid">
+              <span data-label="start">Dengarkan</span>
+              <span data-label="resume">Lanjutkan</span>
+              <span data-label="pause">Jeda</span>
+            </span>
           </button>
           <p class="readout text-tulang-400">
             <span data-current class="text-tulang-50">
@@ -166,12 +171,18 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
 )}
 
 <style>
-  eos-audio[data-state='playing'] :global(.icon-play) {
-    display: none;
+  /* Only the label for the next action shows; the hidden ones still size the cell. */
+  .play-labels > span {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity 180ms ease-out;
   }
 
-  eos-audio[data-state='playing'] :global(.icon-pause) {
-    display: block;
+  eos-audio:not([data-label]) [data-label='start'],
+  eos-audio[data-label='start'] [data-label='start'],
+  eos-audio[data-label='resume'] [data-label='resume'],
+  eos-audio[data-label='pause'] [data-label='pause'] {
+    opacity: 1;
   }
 
   /* A playing schedule row lights its button in the signal colour. */
@@ -283,7 +294,6 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
       if (audios.length === 0 || !ui || !button) return;
 
       const title = this.dataset.title ?? '';
-      const label = this.querySelector<HTMLElement>('[data-play-label]');
       const seek = this.querySelector<HTMLInputElement>('[data-seek]');
       const current = this.querySelector<HTMLElement>('[data-current]');
       const total = this.querySelector<HTMLElement>('[data-total]');
@@ -318,7 +328,7 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         const action = playing ? 'Jeda' : resumable ? 'Lanjutkan' : 'Putar';
         this.dataset.state = playing ? 'playing' : 'paused';
         button.setAttribute('aria-label', `${action} ${audio.dataset.spoken ?? 'ringkasan audio'}: ${title}`);
-        if (label) label.textContent = playing ? 'Jeda' : resumable ? 'Lanjutkan' : 'Dengarkan';
+        this.dataset.label = playing ? 'pause' : resumable ? 'resume' : 'start';
       };
 
       const select = (next: HTMLAudioElement) => {
