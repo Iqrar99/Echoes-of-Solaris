@@ -7,10 +7,12 @@
 import { getCollection } from 'astro:content';
 
 import Kicker from '@/components/ui/Kicker.astro';
+import LocationPills from '@/components/ui/LocationPills.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { readingMinutes } from '@/lib/content/feed';
 import { plainText } from '@/lib/content/inline-text';
 import { buildReadingOrder, chapterIdOf, labelActs } from '@/lib/content/main-story';
+import { parseChapterLocations } from '@/lib/content/region';
 import { includeDrafts, isVisible } from '@/lib/content/status';
 import { formatReadingTotal, toRoman } from '@/lib/format';
 
@@ -53,7 +55,7 @@ const chapters = [...chapterEntries]
       // The Prologue (order 0) is not "Chapter 0", so it gets no numeral.
       numeral: chapter.data.order > 0 ? toRoman(chapter.data.order) : undefined,
       name: chapter.data.name,
-      region: chapter.data.region,
+      locations: parseChapterLocations(chapter.data.region),
       cover: chapter.data.cover,
       description: chapter.data.description,
       acts,
@@ -139,26 +141,17 @@ const continueTargets = Object.fromEntries(
                   href={`#${chapter.id}`}
                   class="jump group -mx-3 flex items-center justify-between gap-4 px-3 py-3.5 transition-colors duration-200 hover:bg-malam-700/70"
                 >
-                  <span class="min-w-0">
+                  <div class="min-w-0">
                     <span class="font-narrow block text-2xl font-semibold text-tulang-50">{chapter.name}</span>
-                    <span class="mt-0.5 block text-sm text-tulang-400">
+                    <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-tulang-400">
+                      <LocationPills locations={chapter.locations} size="list" />
                       {chapter.acts.length > 0 ? (
-                        <>
-                          {chapter.region && (
-                            <>
-                              {chapter.region}
-                              <span aria-hidden="true" class="px-1">
-                                ·
-                              </span>
-                            </>
-                          )}
-                          <span class="tabular-nums">{chapter.acts.length} Act</span>
-                        </>
+                        <span class="tabular-nums">{chapter.acts.length} Act</span>
                       ) : (
-                        (chapter.region ?? 'Segera')
+                        chapter.locations.length === 0 && <span>Segera</span>
                       )}
-                    </span>
-                  </span>
+                    </div>
+                  </div>
                   <span
                     aria-hidden="true"
                     class="jump-arrow grid size-11 shrink-0 place-items-center border border-malam-600 text-tulang-200 transition-colors duration-200 group-hover:border-tulang-200 group-hover:text-tulang-50"
@@ -204,12 +197,8 @@ const continueTargets = Object.fromEntries(
               class="font-wide text-2xl font-bold tracking-[-0.01em] text-balance text-tulang-50"
             >
               {chapter.name}
-              {chapter.region && (
-                <span class="block font-sans text-base font-semibold tracking-normal text-tulang-200">
-                  {chapter.region}
-                </span>
-              )}
             </h2>
+            <LocationPills locations={chapter.locations} class="mt-3" />
             {chapter.cover && (
               <img
                 src={chapter.cover}

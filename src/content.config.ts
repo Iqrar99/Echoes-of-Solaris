@@ -40,7 +40,8 @@ const mainStoryChapters = defineCollection({
     type: z.literal('chapter'),
     // 0 is reserved for the Prologue: it sorts first and has no Roman numeral.
     order: z.number().int().nonnegative(),
-    // Display subtitle on the Main Story index, e.g. `Huanglong · Jinzhou`.
+    // Locations on the Main Story index, comma-separated; `·` or `|` sets a region before its place:
+    // `Huanglong · Jinzhou, The Black Shores` (see src/lib/content/region.ts).
     region: z.string().trim().min(1, 'region tidak boleh kosong').optional(),
     description: z.string().min(1),
   }),

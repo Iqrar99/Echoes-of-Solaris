@@ -1,0 +1,44 @@
+---
+/**
+ * A chapter's locations as hairline pills, one per location (Main Story index). A region shown before its place
+ * is dimmed and set apart by a bar: `Huanglong | Jinzhou`. Screen readers hear "Huanglong, Jinzhou".
+ */
+import { type ChapterLocation, locationLabel } from '@/lib/content/region';
+
+interface Props {
+  locations: ChapterLocation[];
+  /** `card`: the expanded chapter column; `list`: the compact "Lompat ke Chapter" rows. */
+  size?: 'card' | 'list';
+  class?: string;
+}
+
+const { locations, size = 'card', class: className } = Astro.props;
+---
+
+{locations.length > 0 && (
+  <ul aria-label="Lokasi" class:list={['flex flex-wrap', size === 'card' ? 'gap-2' : 'gap-1.5', className]}>
+    {locations.map((location) => (
+      <li
+        class:list={[
+          'inline-flex items-center gap-1.5 border border-malam-600 leading-tight font-medium text-tulang-200',
+          size === 'card' ? 'px-2.5 py-1 text-sm' : 'px-2 py-0.5 text-[0.8125rem]',
+        ]}
+      >
+        {location.region ? (
+          <>
+            <span class="sr-only">{locationLabel(location)}</span>
+            <span aria-hidden="true" class="text-tulang-400">
+              {location.region}
+            </span>
+            <span aria-hidden="true" class="text-malam-600">
+              |
+            </span>
+            <span aria-hidden="true">{location.place}</span>
+          </>
+        ) : (
+          location.place
+        )}
+      </li>
+    ))}
+  </ul>
+)}
