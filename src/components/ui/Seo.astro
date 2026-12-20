@@ -1,19 +1,60 @@
 ---
 import { site } from '@/data/site';
+import { articleLd, breadcrumbLd, jsonLdHtml, publisherLd, websiteLd, type AudioInput } from '@/lib/seo';
 import { cleanPathname } from '@/lib/url';
 
 interface Props {
   title?: string | undefined;
   description?: string | undefined;
+  /** Link-preview image, always 1200×630 (`/og/default.png` or a generated `/og/...` card). */
   image?: string | undefined;
+  imageAlt?: string | undefined;
   noindex?: boolean | undefined;
+  /** Trail above this page, home first, this page last. */
+  breadcrumbs?: { name: string; href: string }[] | undefined;
+  /** Story pages: emitted as an Article (og:type article) with optional audio. */
+  article?: { headline: string; section: string; modified: Date; audio?: AudioInput[] | undefined } | undefined;
 }
 
-const { title, description = site.description, image, noindex = false } = Astro.props;
+const {
+  title,
+  description: rawDescription,
+  image = '/og/default.png',
+  imageAlt = `${site.name}: arsip lore Wuthering Waves berbahasa Indonesia`,
+  noindex = false,
+  breadcrumbs,
+  article,
+} = Astro.props;
 
-const fullTitle = title ? `${title} · ${site.name}` : site.name;
-const canonical = new URL(cleanPathname(Astro.url.pathname), Astro.site);
-const imageUrl = image ? new URL(image, Astro.site).href : undefined;
+const description = rawDescription?.trim() || site.description;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Arsip Lore Wuthering Waves Indonesia`;
+const canonical = new URL(cleanPathname(Astro.url.pathname), Astro.site).href;
+const imageUrl = new URL(image, Astro.site).href;
+const absolute = (href: string) => new URL(href, Astro.site).href;
+
+const seoSite = { name: site.name, description: site.description, url: Astro.site!.href, author: site.author };
+const graph = noindex
+  ? undefined
+  : jsonLdHtml([
+      websiteLd(seoSite),
+      publisherLd(seoSite),
+      ...(breadcrumbs
+        ? [breadcrumbLd(breadcrumbs.map((crumb) => ({ name: crumb.name, url: absolute(crumb.href) })))]
+        : []),
+      ...(article
+        ? [
+            articleLd(seoSite, {
+              url: canonical,
+              headline: article.headline,
+              description,
+              image: imageUrl,
+              dateModified: article.modified,
+              section: article.section,
+              audio: article.audio?.map((item) => ({ ...item, url: absolute(item.url) })),
+            }),
+          ]
+        : []),
+    ]);
 ---
 
 <title>{fullTitle}</title>
@@ -21,11 +62,20 @@ const imageUrl = image ? new URL(image, Astro.site).href : undefined;
 <link rel="canonical" href={canonical} />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 
-<meta property="og:type" content="website" />
+<meta property="og:type" content={article ? 'article' : 'website'} />
 <meta property="og:site_name" content={site.name} />
 <meta property="og:locale" content={site.locale} />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
-{imageUrl && <meta property="og:image" content={imageUrl} />}
-<meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imageAlt} />
+{article && <meta property="article:modified_time" content={article.modified.toISOString()} />}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+<meta name="twitter:image:alt" content={imageAlt} />
+{graph && <script type="application/ld+json" set:html={graph} />}

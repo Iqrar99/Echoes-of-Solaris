@@ -1,19 +1,16 @@
 ---
 import '@/styles/global.css';
 
+import type { ComponentProps } from 'astro/types';
+
 import SiteHeader from '@/components/navigation/SiteHeader.astro';
 import Seo from '@/components/ui/Seo.astro';
 import SiteFooter from '@/components/ui/SiteFooter.astro';
 import { site } from '@/data/site';
 
-interface Props {
-  title?: string | undefined;
-  description?: string | undefined;
-  image?: string | undefined;
-  noindex?: boolean | undefined;
-}
+type Props = ComponentProps<typeof Seo>;
 
-const { title, description, image, noindex } = Astro.props;
+const props = Astro.props;
 ---
 
 <!doctype html>
@@ -23,8 +20,11 @@ const { title, description, image, noindex } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#08090c" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <Seo title={title} description={description} image={image} noindex={noindex} />
+    <Seo {...props} />
   </head>
   <body class="flex min-h-dvh flex-col">
     <a

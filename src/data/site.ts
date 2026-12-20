@@ -3,7 +3,9 @@ export const site = {
   locale: 'id_ID',
   lang: 'id',
   description:
-    'Arsip lore Wuthering Waves berbahasa Indonesia: latar belakang Resonator, Main Story, dan Companion Quest.',
+    'Arsip lore Wuthering Waves berbahasa Indonesia: kisah para Resonator, Main Story, dan Quest, lengkap dengan rangkuman audio.',
+  /** Sole writer of the archive; named as author in structured data. */
+  author: { name: 'Iqrar', url: 'https://github.com/Iqrar99' },
   email: 'wwi_team@protonmail.com',
   social: {
     facebook: 'https://www.facebook.com/groups/wutheringwavesindo',

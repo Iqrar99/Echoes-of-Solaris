@@ -12,7 +12,14 @@ const { entries } = await getSchedule();
 const items = [...entries].sort((a, b) => a.title.localeCompare(b.title, 'id'));
 ---
 
-<BaseLayout title="Cari" description="Cari Resonator, Chapter, atau quest di arsip lore Echoes of Solaris.">
+<BaseLayout
+  title="Cari di arsip"
+  description="Cari Resonator, Chapter, Act, atau quest di arsip lore Wuthering Waves berbahasa Indonesia."
+  breadcrumbs={[
+    { name: 'Beranda', href: '/' },
+    { name: 'Cari', href: '/search' },
+  ]}
+>
   <div class="mx-auto max-w-6xl px-4 py-10 sm:py-16">
     <Kicker>Pencarian arsip</Kicker>
     <h1 class="font-wide mt-4 text-[clamp(2.5rem,8vw,5.25rem)] leading-[0.92] font-extrabold tracking-[-0.035em] text-tulang-50">

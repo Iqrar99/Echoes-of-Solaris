@@ -6,9 +6,13 @@
  *
  * One exception: a `relatedCharacters` slug may name a Resonator whose page is not written yet. Those slugs are
  * deliberate placeholders that start linking once the page exists, so they are reported as warnings instead.
+ *
+ * After a clean build it runs the SEO check in check-seo.mjs (titles, descriptions, canonical, og:image, JSON-LD).
  */
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+
+import { checkSeo } from './check-seo.mjs';
 
 // Run Astro's CLI with the current Node binary instead of `npx`, which needs a
 // shell on Windows (`npx.cmd`) and fails there with `spawn npx ENOENT`.
@@ -40,6 +44,11 @@ child.on('close', (code) => {
   }
   if (errors.length > 0) {
     console.error(`\nBuild logged ${errors.length} error(s):\n${errors.join('\n')}`);
+    process.exit(1);
+  }
+  const seoProblems = checkSeo(fileURLToPath(new URL('../dist', import.meta.url)));
+  if (seoProblems.length > 0) {
+    console.error(`\nSEO check found ${seoProblems.length} problem(s):\n${seoProblems.join('\n')}`);
     process.exit(1);
   }
 });

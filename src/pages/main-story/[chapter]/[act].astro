@@ -23,6 +23,8 @@ import { buildReadingOrder, chapterIdOf, getAdjacentActs, labelActs } from '@/li
 import { linkableCharacters, sortByName } from '@/lib/content/related';
 import { includeDrafts, isVisible } from '@/lib/content/status';
 import { formatShortDate, formatWeekday } from '@/lib/format';
+import { audioUrl } from '@/lib/url';
+import { PUBLIC_R2_URL } from 'astro:env/server';
 
 export const getStaticPaths = (async () => {
   const visible = <T extends { data: { status: 'draft' | 'published' } }>(entry: T) =>
@@ -103,9 +105,23 @@ const relatedCharacters = sortByName(
 ---
 
 <BaseLayout
-  title={title}
+  title={`${title} · ${chapter.data.name} ${label}`}
   description={data.introduction ? plainText(data.introduction) : chapter.data.description}
-  image={data.cover ?? chapter.data.cover}
+  breadcrumbs={[
+    { name: 'Beranda', href: '/' },
+    { name: 'Main Story', href: '/main-story' },
+    { name: chapter.data.name, href: `/main-story#${chapter.id}` },
+    { name: title, href },
+  ]}
+  article={{
+    headline: title,
+    section,
+    modified: data.lastUpdated,
+    audio:
+      data.audio === undefined
+        ? undefined
+        : [{ name: `Rangkuman audio: ${title}`, url: audioUrl(data.audio, PUBLIC_R2_URL), seconds: audioSeconds }],
+  }}
 >
   <div aria-hidden="true" class="fixed inset-x-0 top-0 z-40 h-0.75">
     <div data-reading-bar data-record={JSON.stringify({ href, title, section })} class="h-full w-0 bg-surya-200"></div>
