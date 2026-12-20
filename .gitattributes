@@ -4,3 +4,4 @@
 # Windows batch files need CRLF.
 *.cmd text eol=crlf
 *.bat text eol=crlf
+graphify-out/graph.json merge=graphify
