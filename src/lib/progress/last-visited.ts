@@ -1,6 +1,8 @@
 /**
  * The "last visited content" record kept in localStorage (spec §21, §41) and
- * read by the homepage Continue Reading section (spec §23).
+ * read by the homepage Continue Reading section (spec §23). Only story pages
+ * (Acts) write it: Continue Reading resumes the story, so a Resonator visit
+ * must not replace the reader's place in it.
  */
 
 export const LAST_VISITED_KEY = 'eos:last-visited';
@@ -28,6 +30,8 @@ export function parseLastVisited(raw: string | null): LastVisited | null {
   const { href, title, section, progress } = value as Record<string, unknown>;
   // Only same-site paths: a stored value must never send readers elsewhere.
   if (typeof href !== 'string' || !href.startsWith('/') || href.startsWith('//')) return null;
+  // Records from before Continue Reading became story-only can still point at a Resonator page.
+  if (!href.startsWith('/main-story/')) return null;
   if (typeof title !== 'string' || title.trim() === '') return null;
   if (typeof section !== 'string') return null;
   const validProgress = typeof progress === 'number' && Number.isFinite(progress);

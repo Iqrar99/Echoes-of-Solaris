@@ -27,7 +27,6 @@ import { buildReadingOrder } from '@/lib/content/main-story';
 import { featuresCharacter, linkableCharacters, sortByName } from '@/lib/content/related';
 import { includeDrafts, isVisible } from '@/lib/content/status';
 import { formatShortDate, formatWeekday } from '@/lib/format';
-import { LAST_VISITED_KEY } from '@/lib/progress/last-visited';
 
 export const getStaticPaths = (async () => {
   const characters = await getCollection('characters', (entry) => isVisible(entry.data.status, includeDrafts));
@@ -140,7 +139,6 @@ const audioModes = [
 ];
 const minutes = readingMinutes(entry.body ?? '');
 const updated = data.lastUpdated.toISOString().slice(0, 10);
-const href = `/resonators/${entry.id}`;
 ---
 
 <BaseLayout
@@ -551,14 +549,5 @@ const href = `/resonators/${entry.id}`;
     button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
     setOpen(false);
     button.hidden = false;
-  }
-</script>
-
-<script is:inline define:vars={{ record: { href, title: data.name, section: 'Resonator' }, key: LAST_VISITED_KEY }}>
-  // Remember this page for the homepage Continue Reading section (spec §21, §23).
-  try {
-    localStorage.setItem(key, JSON.stringify(record));
-  } catch {
-    // Storage can be unavailable (private mode, blocked site data); the page works without it.
   }
 </script>

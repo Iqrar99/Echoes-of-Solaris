@@ -337,76 +337,90 @@ const channelNumber = (href: string) =>
           Tiga kanal, satu dunia yang bergema.
         </p>
         <ul class="mt-8 grid border-t border-malam-900 md:grid-cols-3">
-          {channels.map((channel, i) => (
-            <li
-              class:list={[
-                'border-malam-900/25',
-                i > 0 && 'border-t md:border-t-0 md:border-l md:pl-5',
-                i < channels.length - 1 && 'md:pr-5',
-              ]}
-            >
-              <a href={channel.href} class="channel group flex h-full flex-col py-5 md:min-h-60">
-                <span class="readout flex justify-between text-kertas-600" aria-hidden="true">
-                  <span>Kanal {channelNumber(channel.href)}</span>
-                </span>
-                <span class="font-narrow mt-3 text-[1.875rem] leading-none font-bold uppercase group-hover:underline group-hover:decoration-2">
-                  {channel.name}
-                </span>
-                <span class="mt-2 text-sm leading-snug text-kertas-600">{channel.description}</span>
-                {channel.channel === 'main-story' && chapterNames.length > 0 && (
-                  <span class="mt-4 flex flex-wrap gap-1.5">
-                    {chapterNames.map((name) => (
-                      <span
-                        class:list={[
-                          'readout border border-malam-900 px-1.5 py-0.5',
-                          name === onAirChapterName && 'bg-malam-900 text-surya-400',
-                        ]}
-                      >
-                        {name}
-                      </span>
-                    ))}
+          {channels.map((channel, i) => {
+            // A channel with nothing published yet has no page worth opening, so its card is not a link.
+            const Card = channel.count > 0 ? 'a' : 'div';
+            return (
+              <li
+                class:list={[
+                  'border-malam-900/25',
+                  i > 0 && 'border-t md:border-t-0 md:border-l md:pl-5',
+                  i < channels.length - 1 && 'md:pr-5',
+                ]}
+              >
+                <Card
+                  href={channel.count > 0 ? channel.href : undefined}
+                  class="channel group flex h-full flex-col py-5 md:min-h-60"
+                >
+                  <span class="readout flex justify-between text-kertas-600" aria-hidden="true">
+                    <span>Kanal {channelNumber(channel.href)}</span>
                   </span>
-                )}
-                {channel.channel !== 'main-story' && channelFaces[channel.channel].length > 0 && (
                   <span
-                    class="mt-4 flex"
-                    aria-hidden="true"
-                    data-faces={JSON.stringify(channelFaces[channel.channel].map((face) => face.src))}
+                    class:list={[
+                      'font-narrow mt-3 text-[1.875rem] leading-none font-bold uppercase',
+                      channel.count > 0 && 'group-hover:underline group-hover:decoration-2',
+                    ]}
                   >
-                    {channelFaces[channel.channel].slice(0, FACES_LIMIT).map((face) => (
-                      <img
-                        src={face.src}
-                        alt=""
-                        width="40"
-                        height="40"
-                        loading="lazy"
-                        decoding="async"
-                        class="-mr-2.5 size-10 rounded-full border-2 border-kertas-100 bg-[#d8d0bd] object-cover"
-                      />
-                    ))}
+                    {channel.name}
                   </span>
-                )}
-                <span class="mt-auto flex items-end justify-between pt-5">
-                  {channel.count > 0 ? (
-                    <span class="font-wide text-[2.75rem] leading-[0.8] font-extrabold tracking-[-0.04em] tabular-nums">
-                      {pad(channel.count)}
-                      <span class="readout ml-1.5 tracking-[0.08em] text-kertas-600">entri</span>
+                  <span class="mt-2 text-sm leading-snug text-kertas-600">{channel.description}</span>
+                  {channel.channel === 'main-story' && chapterNames.length > 0 && (
+                    <span class="mt-4 flex flex-wrap gap-1.5">
+                      {chapterNames.map((name) => (
+                        <span
+                          class:list={[
+                            'readout border border-malam-900 px-1.5 py-0.5',
+                            name === onAirChapterName && 'bg-malam-900 text-surya-400',
+                          ]}
+                        >
+                          {name}
+                        </span>
+                      ))}
                     </span>
-                  ) : (
-                    <span class="readout text-kertas-600">Segera mengudara</span>
                   )}
-                  <span
-                    class="grid size-9 place-items-center bg-malam-900 text-kertas-100 transition-colors group-hover:bg-surya-400 group-hover:text-malam-900"
-                    aria-hidden="true"
-                  >
-                    <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1.75">
-                      <path d="M3 8h9M8.5 4 12.5 8l-4 4" stroke-linecap="square" />
-                    </svg>
+                  {channel.channel !== 'main-story' && channelFaces[channel.channel].length > 0 && (
+                    <span
+                      class="mt-4 flex"
+                      aria-hidden="true"
+                      data-faces={JSON.stringify(channelFaces[channel.channel].map((face) => face.src))}
+                    >
+                      {channelFaces[channel.channel].slice(0, FACES_LIMIT).map((face) => (
+                        <img
+                          src={face.src}
+                          alt=""
+                          width="40"
+                          height="40"
+                          loading="lazy"
+                          decoding="async"
+                          class="-mr-2.5 size-10 rounded-full border-2 border-kertas-100 bg-[#d8d0bd] object-cover"
+                        />
+                      ))}
+                    </span>
+                  )}
+                  <span class="mt-auto flex items-end justify-between pt-5">
+                    {channel.count > 0 ? (
+                      <span class="font-wide text-[2.75rem] leading-[0.8] font-extrabold tracking-[-0.04em] tabular-nums">
+                        {pad(channel.count)}
+                        <span class="readout ml-1.5 tracking-[0.08em] text-kertas-600">entri</span>
+                      </span>
+                    ) : (
+                      <span class="readout text-kertas-600">Segera mengudara</span>
+                    )}
+                    {channel.count > 0 && (
+                      <span
+                        class="grid size-9 place-items-center bg-malam-900 text-kertas-100 transition-colors group-hover:bg-surya-400 group-hover:text-malam-900"
+                        aria-hidden="true"
+                      >
+                        <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1.75">
+                          <path d="M3 8h9M8.5 4 12.5 8l-4 4" stroke-linecap="square" />
+                        </svg>
+                      </span>
+                    )}
                   </span>
-                </span>
-              </a>
-            </li>
-          ))}
+                </Card>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
