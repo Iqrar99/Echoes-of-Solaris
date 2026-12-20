@@ -95,7 +95,7 @@ const continueTargets = Object.fromEntries(
           <span aria-hidden="true" class="px-1">
             ·
           </span>
-          {totalActs} Act
+          {totalActs} Bab
           {totalAudio > 0 && (
             <>
               <span aria-hidden="true" class="px-1">
@@ -146,7 +146,7 @@ const continueTargets = Object.fromEntries(
                     <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-tulang-400">
                       <LocationPills locations={chapter.locations} size="list" />
                       {chapter.acts.length > 0 ? (
-                        <span class="tabular-nums">{chapter.acts.length} Act</span>
+                        <span class="tabular-nums">{chapter.acts.length} Bab</span>
                       ) : (
                         chapter.locations.length === 0 && <span>Segera</span>
                       )}
@@ -213,7 +213,7 @@ const continueTargets = Object.fromEntries(
             <p class="mt-4 max-w-[60ch] font-serif leading-relaxed text-tulang-200">{chapter.description}</p>
             {chapter.acts.length > 0 && (
               <p class="mt-3 text-sm text-tulang-400 tabular-nums">
-                {chapter.acts.length} Act
+                {chapter.acts.length} Bab
                 <span aria-hidden="true" class="px-1">
                   ·
                 </span>
