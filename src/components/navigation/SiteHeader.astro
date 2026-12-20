@@ -46,10 +46,12 @@ const lastUpdate = sortByLastUpdated(entries)[0]?.lastUpdated;
         <span class="font-wide text-sm leading-tight font-bold tracking-[0.06em] whitespace-nowrap text-tulang-50 uppercase sm:text-base">
           {site.name}
         </span>
-        <span class="readout mt-0.5 hidden text-tulang-400 sm:block">Siaran lore · Wuthering Waves</span>
+        <span class="readout mt-0.5 hidden whitespace-nowrap text-tulang-400 sm:block">
+          Siaran lore · Wuthering Waves
+        </span>
       </span>
     </a>
-    <nav aria-label="Navigasi utama" class="hidden md:block">
+    <nav aria-label="Navigasi utama" class="hidden lg:block">
       <ul class="flex gap-x-1 text-sm">
         {primaryNavigation.map((item, i) => (
           <li>
@@ -59,7 +61,7 @@ const lastUpdate = sortByLastUpdated(entries)[0]?.lastUpdated;
               <a
                 href={item.href}
                 aria-current={isCurrent(item.href) ? 'page' : undefined}
-                class="group relative inline-flex min-h-11 items-baseline gap-1.5 px-2.5 pt-3 text-tulang-200 transition-colors hover:text-tulang-50 aria-[current=page]:text-tulang-50 lg:px-3"
+                class="group relative inline-flex min-h-11 items-baseline gap-1.5 px-2.5 pt-3 whitespace-nowrap text-tulang-200 transition-colors hover:text-tulang-50 aria-[current=page]:text-tulang-50 lg:px-3"
               >
                 <span
                   class="readout text-[0.625rem] text-tulang-400 group-aria-[current=page]:text-surya-400"
@@ -120,7 +122,7 @@ const lastUpdate = sortByLastUpdated(entries)[0]?.lastUpdated;
       </svg>
     </a>
   </div>
-  <nav aria-label="Navigasi utama" class="border-t border-malam-700 md:hidden">
+  <nav aria-label="Navigasi utama" class="border-t border-malam-700 lg:hidden">
     <ul class="mx-auto grid max-w-6xl grid-cols-4">
       {primaryNavigation.map((item, i) => (
         <li class="border-l border-malam-700 first:border-l-0">

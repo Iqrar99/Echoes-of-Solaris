@@ -73,6 +73,8 @@
   body {
     @apply bg-malam-900 font-sans text-tulang-200 antialiased;
     caret-color: var(--color-surya-400);
+    /* Safety net: nothing hidden off to the side (a closed dropdown, a wide table) may add a sideways scroll. */
+    overflow-x: clip;
   }
 
   ::selection {
@@ -82,6 +84,11 @@
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-surya-400;
+  }
+
+  /* Gold on paper is about 1.3:1, too faint to see (WCAG 2.4.7), so the paper band rings in night ink instead. */
+  .paper :focus-visible {
+    outline-color: var(--color-malam-900);
   }
 
   a {
