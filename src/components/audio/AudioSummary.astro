@@ -13,6 +13,8 @@ import PlayIcon from '@/components/audio/PlayIcon.astro';
 import Waveform from '@/components/audio/Waveform.astro';
 import { type AudioMode, minutesLabel, PLAYBACK_RATES, rateLabel } from '@/lib/audio-mode';
 import { formatClock, waveformBars } from '@/lib/content/feed';
+import { audioUrl } from '@/lib/url';
+import { PUBLIC_R2_URL } from 'astro:env/server';
 
 interface ModeTrack {
   mode: AudioMode;
@@ -59,7 +61,7 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         {/* eslint-disable-next-line astro/jsx-a11y/media-has-caption -- audio-only summary; the entry's full text is its text alternative (WCAG 1.2.1) */}
         <audio
           class="w-full"
-          src={track.src}
+          src={audioUrl(track.src, PUBLIC_R2_URL)}
           preload="none"
           controls
           controlslist="nodownload noplaybackrate"

@@ -17,10 +17,19 @@ const assetSchema = z.string().refine((value) => value.startsWith('/') || value.
   message: 'aset harus berupa path absolut ("/...") atau URL https',
 });
 
-/** Audio summaries are NotebookLM exports, so `.m4a` is the supported format. */
-const audioSchema = assetSchema.refine((value) => value.endsWith('.m4a'), {
-  message: 'audio harus berformat .m4a',
-});
+/**
+ * Audio summaries are NotebookLM exports, so `.m4a` is the supported format. Write the R2 object key
+ * (`phrolova_summary.m4a`); `audioUrl` in `@/lib/url` prefixes `PUBLIC_R2_URL`. A root-relative path or full
+ * `https://` URL is still accepted and used as is.
+ */
+const audioSchema = z
+  .string()
+  .refine(
+    (value) => value.startsWith('/') || value.startsWith('https://') || /^[\w-][\w./-]*$/.test(value),
+    'audio harus berupa nama file R2 (mis. "jiyan.m4a"), path absolut ("/...") atau URL https',
+  )
+  .refine((value) => !value.split('/').includes('..'), 'nama file audio tidak boleh memuat ".."')
+  .refine((value) => value.endsWith('.m4a'), 'audio harus berformat .m4a');
 
 /** Length of the audio summary as shown in schedules, e.g. `12:05` or `1:02:09`. */
 const audioDurationSchema = z

@@ -108,8 +108,11 @@ content:
   navigation, the sitemap or the search index. Use `isVisible` / `includeDrafts` from `src/lib/content/status.ts` when
   listing content.
 - **`lastUpdated`** is a `YYYY-MM-DD` date. Update it whenever the content of an entry meaningfully changes.
-- **Assets** are root-relative paths (`/images/...`) or `https://` URLs (R2). **Audio is `.m4a` only.** Large media
-  belongs on R2, not in the repo.
+- **Assets** are root-relative paths (`/images/...`) or `https://` URLs (R2). Large media belongs on R2, not in the
+  repo.
+- **Audio is `.m4a` only and named by its R2 object key** (`audioSummary: jiyan.m4a`), never the full bucket URL. The
+  site prefixes `PUBLIC_R2_URL` (`audioUrl` in `src/lib/url.ts`); unset, it falls back to `public/audio/`. The key
+  matches the file's path under `audio-out/` from `npm run audio:compress`.
 - **Character stories share one body format.** Copy `templates/character.mdx` (outside `content/`, so it never
   reaches the site) to `content/characters/<slug>.mdx`. `tests/unit/character-format.test.ts` checks every character
   file against `src/lib/content/character-format.ts`: required sections in order, `##`/`###` only, fixed table

@@ -41,7 +41,8 @@ npm run dev        # http://localhost:4321
 | `npm run validate`       | Everything CI runs, in order                                              |
 | `npm run audio:compress` | Compress NotebookLM audio from `audio-src/` into `audio-out/` (see Audio) |
 
-Set `SITE_URL` (see `.env.example`) for canonical URLs, Open Graph and the sitemap.
+Set `SITE_URL` (see `.env.example`) for canonical URLs, Open Graph and the sitemap, and `PUBLIC_R2_URL` for the
+audio bucket (see Audio).
 
 ## Project structure
 
@@ -107,8 +108,17 @@ Audio summaries are NotebookLM exports, served from R2 as `.m4a`. Compress them 
    - Higher quality: `npm run audio:compress -- --bitrate 64k`
    - Re-encode everything: `npm run audio:compress -- --force`
 3. Copy the printed duration (`m:ss` or `h:mm:ss`) into the entry's `audioDuration`.
-4. Upload the file from `audio-out/` to R2 manually. The script never uploads anything.
-5. Set the entry's `audio` to the R2 `https://` URL of that file.
+4. Upload the file from `audio-out/` to R2 manually, keeping its path under `audio-out/` as the object key
+   (`audio-out/jiyan.m4a` becomes `jiyan.m4a`, `audio-out/characters/jiyan.m4a` becomes `characters/jiyan.m4a`). The
+   script never uploads anything.
+5. Set the entry's `audio` (or `audioSummary` / `audioDetail`) to that object key only: `audioSummary: jiyan.m4a`.
+   The site prefixes `PUBLIC_R2_URL`, so moving to a custom domain means changing one variable, not every entry.
+
+`PUBLIC_R2_URL` is the bucket's public URL (`https://pub-....r2.dev` now, a custom domain later; trailing slash
+optional). Put it in `.env` locally and in the Cloudflare Pages project's environment variables for production.
+When it is unset, audio is served from `public/audio/` (handy for local testing; those files stay untracked), and a
+Cloudflare Pages build fails so a deploy never ships broken audio links. Root-relative paths and full `https://` URLs
+in frontmatter still work and are used as is.
 
 ## Deployment
 
