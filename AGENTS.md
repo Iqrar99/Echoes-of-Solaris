@@ -61,6 +61,22 @@ public/                               static files served as-is
 Import from `src` with the `@/` alias (`@/content/schemas`). Keep logic that does not need Astro in `src/lib/` so it can
 be unit-tested.
 
+### Code knowledge graph (graphify)
+
+Maintainers may have a local [graphify](https://github.com/Graphify-Labs/graphify) graph in `graphify-out/`
+(gitignored; `.graphifyignore` leaves out agent tooling). It is built from code only, parsed locally with no LLM or API
+key: `graphify extract . --code-only`, then `graphify cluster-only .` for `GRAPH_REPORT.md`.
+
+- When `graphify-out/graph.json` exists, use it before your first grep or source-file read for a codebase question,
+  and tell subagents that explore code to do the same. Structural lookups print `file:line`: `graphify def NAME`,
+  `graphify callers NAME` (`--depth 3` for callers of callers), `graphify callees NAME`, `graphify chain FROM TO`,
+  `graphify importers FILE`, `graphify tests NAME`, `graphify outline FILE`. Use `graphify query "<question>"` for how
+  a feature spans files, `graphify path "<A>" "<B>"` and `graphify explain "<concept>"` for relationships. Then read
+  only the lines they point to.
+- `GRAPH_REPORT.md` is for broad architecture review, when the commands above do not surface enough.
+- After changing code, run `graphify update .` (AST only, no API cost). Lore in `content/` is not in the graph; read
+  it directly.
+
 ## Content rules
 
 Every entry is validated by the schemas in `src/content.config.ts` and `src/content/schemas.ts`. When adding or editing

@@ -1,0 +1,4 @@
+﻿# Agent tooling, not site code
+.claude/
+.impeccable/
+

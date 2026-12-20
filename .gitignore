@@ -33,3 +33,9 @@ audio-out/
 .playwright-mcp
 # local design mockups (shared via the project folder, not the repo)
 /design/
+
+# graphify knowledge graph (local, rebuild with `graphify update .`)
+graphify-out/
+
+# personal Claude Code settings (graphify hooks use a machine-specific path)
+.claude/settings.local.json
