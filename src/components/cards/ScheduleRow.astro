@@ -34,6 +34,12 @@ const { entry, index } = Astro.props;
     </h3>
     <p class="readout mt-1.5 flex flex-wrap gap-x-2 text-tulang-400">
       <span>{entry.section.replace('Main Story · ', '')}</span>
+      {entry.actLabel && (
+        <>
+          <span aria-hidden="true">·</span>
+          <span>{entry.actLabel}</span>
+        </>
+      )}
       <span aria-hidden="true">·</span>
       <span class="whitespace-nowrap">Baca {entry.readingMinutes} menit</span>
     </p>

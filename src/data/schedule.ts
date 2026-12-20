@@ -2,7 +2,7 @@ import { getCollection } from 'astro:content';
 
 import { parseDuration, readingMinutes } from '@/lib/content/feed';
 import { plainText } from '@/lib/content/inline-text';
-import { buildReadingOrder, chapterIdOf } from '@/lib/content/main-story';
+import { buildReadingOrder, chapterIdOf, labelActs } from '@/lib/content/main-story';
 import { includeDrafts, isVisible } from '@/lib/content/status';
 
 export type Channel = 'characters' | 'main-story' | 'companion-quests';
@@ -13,6 +13,8 @@ export interface ScheduleEntry {
   channel: Channel;
   /** Where the entry sits, e.g. `Main Story · Chapter 1`. */
   section: string;
+  /** An Act's place in its chapter, e.g. `Act 03`, `Interlude` or `Segue`. */
+  actLabel?: string | undefined;
   title: string;
   /** English in-game title, for Acts that have one. */
   originalTitle?: string | undefined;
@@ -55,6 +57,17 @@ export async function getSchedule() {
     chapters.map((chapter) => ({ id: chapter.id, order: chapter.data.order })),
     liveActs.map((act) => ({ id: act.id, order: act.data.order })),
   );
+  // Labelled per chapter in reading order, as on the Act pages, so interludes and segues stay unnumbered.
+  const kindById = new Map(liveActs.map((act) => [act.id, act.data.kind]));
+  const actLabels = new Map(
+    chapters.flatMap((chapter) => [
+      ...labelActs(
+        readingOrder
+          .filter((entry) => entry.chapterId === chapter.id)
+          .map((entry) => ({ id: entry.actId, kind: kindById.get(entry.actId) ?? 'act' })),
+      ),
+    ]),
+  );
 
   const entries: ScheduleEntry[] = [
     ...characters.map((entry) => ({
@@ -75,6 +88,7 @@ export async function getSchedule() {
       id: `main-story/${entry.id}`,
       channel: 'main-story' as const,
       section: `Main Story · ${chapterNames.get(chapterIdOf(entry.id)) ?? ''}`,
+      actLabel: actLabels.get(entry.id)?.label,
       title: plainText(entry.data.title),
       originalTitle: entry.data.originalTitle,
       href: `/main-story/${entry.id}`,
