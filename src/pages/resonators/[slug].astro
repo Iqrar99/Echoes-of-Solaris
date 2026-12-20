@@ -29,6 +29,8 @@ import { buildReadingOrder } from '@/lib/content/main-story';
 import { featuresCharacter, linkableCharacters, sortByName } from '@/lib/content/related';
 import { includeDrafts, isVisible } from '@/lib/content/status';
 import { formatShortDate, formatWeekday } from '@/lib/format';
+import { audioUrl } from '@/lib/url';
+import { PUBLIC_R2_URL } from 'astro:env/server';
 
 export const getStaticPaths = (async () => {
   const characters = await getCollection('characters', (entry) => isVisible(entry.data.status, includeDrafts));
@@ -144,9 +146,27 @@ const updated = data.lastUpdated.toISOString().slice(0, 10);
 ---
 
 <BaseLayout
-  title={data.name}
+  title={`${data.name} · Lore Resonator`}
   description={data.introduction && plainText(data.introduction)}
-  image={data.cover ?? data.portrait}
+  image={`/og/resonators/${entry.id}.jpg`}
+  imageAlt={`${data.name}, Resonator Wuthering Waves`}
+  breadcrumbs={[
+    { name: 'Beranda', href: '/' },
+    { name: 'Resonator', href: '/resonators' },
+    { name: data.name, href: `/resonators/${entry.id}` },
+  ]}
+  article={{
+    headline: `${data.name}: kisah dan latar Resonator`,
+    section: 'Resonator',
+    modified: data.lastUpdated,
+    audio: audioModes
+      .filter((item) => item.src !== undefined)
+      .map((item) => ({
+        name: `${item.mode === 'summary' ? 'Rangkuman' : 'Pembahasan Mendalam'}: ${data.name}`,
+        url: audioUrl(item.src!, PUBLIC_R2_URL),
+        seconds: item.seconds,
+      })),
+  }}
 >
   <article aria-labelledby="judul">
     <header class="relative overflow-hidden border-b border-malam-700 bg-malam-800">

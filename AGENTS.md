@@ -175,6 +175,18 @@ content:
 - Validate all API input, verify Turnstile tokens server-side, rate-limit public endpoints, and sanitize report text.
 - D1 schema changes go in a new numbered file in `workers/api/migrations/`; never edit an applied migration.
 - Avoid third-party scripts unless the spec calls for them.
+- Security and cache headers are generated at build into `dist/_headers` (`src/lib/security-headers.ts`); the CSP
+  takes the R2 host from `PUBLIC_R2_URL`. Scripts must stay same-origin files (`vite.build.assetsInlineLimit: 0`): do
+  not add inline `<script>` code or new script hosts without updating the CSP.
+
+## SEO
+
+- `Seo.astro` sets title, description, canonical, Open Graph/Twitter cards and JSON-LD for every page. Story pages
+  pass `breadcrumbs` and `article`; audio becomes an `AudioObject` only when the entry has a file.
+- Link-preview images are always 1200×630: `public/og/default.png`, or a per-Resonator card generated at build by
+  `src/pages/og/resonators/[slug].jpg.ts` (the cover set into the default card).
+- `build:strict` runs `scripts/check-seo.mjs` after the build: missing titles or descriptions, relative canonical or
+  og:image, invalid JSON-LD, and duplicate titles or canonicals among indexable pages fail it.
 
 ## Git and deployment
 

@@ -75,7 +75,14 @@ const continueTargets = Object.fromEntries(
 );
 ---
 
-<BaseLayout title="Main Story" description="Main Story Wuthering Waves dalam bahasa Indonesia, Chapter demi Chapter.">
+<BaseLayout
+  title="Main Story Wuthering Waves"
+  description="Main Story Wuthering Waves dalam bahasa Indonesia, disusun Chapter demi Chapter dan Act demi Act, lengkap dengan rangkuman audio."
+  breadcrumbs={[
+    { name: 'Beranda', href: '/' },
+    { name: 'Main Story', href: '/main-story' },
+  ]}
+>
   <section aria-labelledby="judul" class="border-b border-malam-700 bg-malam-800">
     <div class="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-4 py-10 sm:py-16 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end">
       <div>
