@@ -337,8 +337,7 @@ const continueTargets = Object.fromEntries(
 </style>
 
 <script>
-  import { LAST_VISITED_KEY, parseLastVisited } from '@/lib/progress/last-visited';
-  import { cleanPathname } from '@/lib/url';
+  import { LAST_VISITED_KEY, parseLastVisited, resumeTarget } from '@/lib/progress/last-visited';
 
   // "Terakhir dibaca" shows only when this browser last visited a Main Story Act listed here.
   const block = document.querySelector<HTMLElement>('[data-continue]');
@@ -352,20 +351,20 @@ const continueTargets = Object.fromEntries(
 
   if (block && lastVisited) {
     const targets = JSON.parse(block.dataset['continue'] ?? '{}') as Record<string, { chapter: string; label: string }>;
-    const href = cleanPathname(lastVisited.href.split(/[?#]/)[0] ?? '');
-    const target = Object.hasOwn(targets, href) ? targets[href] : undefined;
-    if (target) {
+    const resume = resumeTarget(lastVisited, new Set(Object.keys(targets)));
+    const target = resume && targets[resume.href.split('#')[0] ?? ''];
+    if (resume && target) {
       const set = (selector: string, text: string) => {
         const element = block.querySelector<HTMLElement>(selector);
         if (element) element.textContent = text;
       };
-      set('[data-continue-section]', `Terakhir dibaca · ${target.chapter}`);
+      set('[data-continue-section]', `${resume.upNext ? 'Berikutnya' : 'Terakhir dibaca'} · ${target.chapter}`);
       set('[data-continue-title]', target.label);
-      block.querySelector<HTMLAnchorElement>('[data-continue-link]')?.setAttribute('href', lastVisited.href);
-      if (lastVisited.progress !== undefined) {
+      block.querySelector<HTMLAnchorElement>('[data-continue-link]')?.setAttribute('href', resume.href);
+      if (resume.progress !== undefined) {
         const row = block.querySelector<HTMLElement>('[data-continue-progress]');
-        row?.style.setProperty('--value', `${lastVisited.progress}%`);
-        set('[data-continue-percent]', `${lastVisited.progress}%`);
+        row?.style.setProperty('--value', `${resume.progress}%`);
+        set('[data-continue-percent]', `${resume.progress}%`);
         if (row) row.hidden = false;
       }
       block.hidden = false;
