@@ -9,6 +9,8 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, render } from 'astro:content';
 
 import AudioSummary from '@/components/audio/AudioSummary.astro';
+import RelatedResonators from '@/components/cards/RelatedResonators.astro';
+import Kicker from '@/components/ui/Kicker.astro';
 import BackToTop from '@/components/ui/BackToTop.astro';
 import InlineText from '@/components/ui/InlineText.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
@@ -17,6 +19,7 @@ import { withBaseText } from '@/lib/content/annotations';
 import { plainText } from '@/lib/content/inline-text';
 import { parseDuration, readingMinutes } from '@/lib/content/feed';
 import { buildReadingOrder, chapterIdOf, getAdjacentActs, labelActs } from '@/lib/content/main-story';
+import { linkableCharacters, sortByName } from '@/lib/content/related';
 import { includeDrafts, isVisible } from '@/lib/content/status';
 import { formatShortDate, formatWeekday } from '@/lib/format';
 
@@ -85,6 +88,17 @@ const href = `/main-story/${entry.id}`;
 const section = `Main Story · ${chapter.data.name}`;
 // Tab title, audio labels and Continue Reading have no room for annotations, so they get the plain title.
 const title = plainText(data.title);
+
+// Resonators who appear in this Act; slugs without a built page (placeholders, drafts) are left out.
+const characters = await getCollection('characters', (character) => isVisible(character.data.status, includeDrafts));
+const characterById = new Map(characters.map((character) => [character.id, character.data]));
+const relatedCharacters = sortByName(
+  linkableCharacters(
+    data.relatedCharacters.map((ref) => ref.id),
+    '',
+    new Set(characterById.keys()),
+  ).map((slug) => ({ slug, name: characterById.get(slug)?.name ?? slug, portrait: characterById.get(slug)?.portrait })),
+);
 ---
 
 <BaseLayout
@@ -120,9 +134,9 @@ const title = plainText(data.title);
             {chapter.data.name}
           </a>
         </nav>
-        <p class="font-wide mt-2 text-sm font-bold tracking-[0.12em] text-surya-200 uppercase">
+        <Kicker class="mt-2">
           {chapter.data.name} · {label}
-        </p>
+        </Kicker>
         <h1
           id="judul"
           class="font-wide mt-3 max-w-4xl text-[clamp(2.25rem,7.5vw,5rem)] has-[ruby]:mt-6 leading-[0.95] font-bold tracking-[-0.03em] text-balance text-tulang-50"
@@ -242,6 +256,16 @@ const title = plainText(data.title);
         </nav>
       )}
     </div>
+
+    {relatedCharacters.length > 0 && (
+      <RelatedResonators
+        id="resonator-dalam-cerita"
+        title="Resonator dalam cerita ini"
+        items={relatedCharacters}
+        class="mx-auto mt-16 max-w-6xl px-4"
+        columns="grid-cols-4 sm:grid-cols-6 lg:grid-cols-10"
+      />
+    )}
 
     <nav aria-label="Act lainnya" class="mx-auto mt-16 max-w-6xl px-4">
       <ul class="grid border-y border-malam-700 sm:grid-cols-2">
