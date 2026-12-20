@@ -146,5 +146,11 @@ export async function getSchedule() {
   const first = readingOrder[0];
   const firstAct = first ? entries.find((entry) => entry.id === `main-story/${first.actId}`) : undefined;
 
-  return { entries, channels, firstAct };
+  // Main Story Acts in reading order, for Continue Reading to find the Act after a finished one.
+  const storyOrder = readingOrder.flatMap((item) => {
+    const entry = entries.find((candidate) => candidate.id === `main-story/${item.actId}`);
+    return entry ? [{ href: entry.href, title: entry.title, section: entry.section }] : [];
+  });
+
+  return { entries, channels, firstAct, storyOrder };
 }

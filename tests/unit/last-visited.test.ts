@@ -17,13 +17,12 @@ describe('parseLastVisited', () => {
       ...valid,
       progress: 100,
       anchor: undefined,
-      next: undefined,
     });
+    // Records written before the next Act was resolved live still carry `next`; it is ignored.
     expect(parseLastVisited(JSON.stringify({ ...valid, anchor: 'mencari-echo', next }))).toEqual({
       ...valid,
       progress: undefined,
       anchor: 'mencari-echo',
-      next,
     });
   });
 
@@ -39,11 +38,11 @@ describe('parseLastVisited', () => {
     expect(parseLastVisited(JSON.stringify({ ...valid, href: '/resonators/jiyan', section: 'Resonator' }))).toBeNull();
   });
 
-  it('drops an unsafe anchor or next Act but keeps the record', () => {
-    const record = parseLastVisited(
-      JSON.stringify({ ...valid, anchor: '"><script>', next: { ...next, href: 'https://example.com' } }),
-    );
-    expect(record).toMatchObject({ ...valid, anchor: undefined, next: undefined });
+  it('drops an unsafe anchor but keeps the record', () => {
+    expect(parseLastVisited(JSON.stringify({ ...valid, anchor: '"><script>' }))).toMatchObject({
+      ...valid,
+      anchor: undefined,
+    });
   });
 });
 
@@ -67,10 +66,10 @@ describe('mergeProgress', () => {
 });
 
 describe('resumeTarget', () => {
-  const acts = new Set([valid.href, next.href]);
+  const acts = [valid, next];
 
   it('resumes an unfinished Act at the last heading passed', () => {
-    expect(resumeTarget({ ...valid, progress: 40, anchor: 'tengah', next }, acts)).toEqual({
+    expect(resumeTarget({ ...valid, progress: 40, anchor: 'tengah' }, acts)).toEqual({
       ...valid,
       href: `${valid.href}#tengah`,
       progress: 40,
@@ -79,16 +78,24 @@ describe('resumeTarget', () => {
   });
 
   it('hands a finished Act on to the next one', () => {
-    expect(resumeTarget({ ...valid, progress: 100, anchor: 'akhir', next }, acts)).toEqual({ ...next, upNext: true });
+    expect(resumeTarget({ ...valid, progress: 100, anchor: 'akhir' }, acts)).toEqual({ ...next, upNext: true });
   });
 
   it('stays on the last Act when nothing follows it', () => {
-    expect(resumeTarget({ ...valid, progress: 100 }, acts)).toMatchObject({ href: valid.href, upNext: false });
+    expect(resumeTarget({ ...next, progress: 100 }, acts)).toMatchObject({ href: next.href, upNext: false });
+  });
+
+  it('offers an Act published after the reader finished the last one', () => {
+    const newer = { href: '/main-story/chapter-01/act-03', title: 'Act 3', section: 'Main Story · Chapter 1' };
+    expect(resumeTarget({ ...next, progress: 100 }, [...acts, newer])).toEqual({ ...newer, upNext: true });
+  });
+
+  it('shows the current title, not the stored one', () => {
+    expect(resumeTarget({ ...valid, title: 'Judul lama', progress: 40 }, acts)).toMatchObject({ title: valid.title });
   });
 
   it('hides Acts that no longer exist', () => {
-    expect(resumeTarget({ ...valid, progress: 40 }, new Set([next.href]))).toBeNull();
-    expect(resumeTarget({ ...valid, progress: 100, next }, new Set([valid.href]))).toBeNull();
+    expect(resumeTarget({ ...valid, progress: 40 }, [next])).toBeNull();
   });
 });
 

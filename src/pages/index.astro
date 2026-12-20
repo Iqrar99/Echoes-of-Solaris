@@ -29,7 +29,7 @@ const FACES_LIMIT = 5;
 const visible = <T extends { data: { status: 'draft' | 'published' } }>(entry: T) =>
   isVisible(entry.data.status, includeDrafts);
 
-const { entries, channels, firstAct } = await getSchedule();
+const { entries, channels, firstAct, storyOrder } = await getSchedule();
 const onAir = selectOnAir(entries);
 const latest = sortByLastUpdated(entries);
 const schedule = latest.filter((entry) => entry !== onAir).slice(0, SCHEDULE_LIMIT);
@@ -188,7 +188,7 @@ const channelNumber = (href: string) =>
 
   <section
     aria-labelledby="lanjutkan"
-    data-continue={JSON.stringify(entries.filter((entry) => entry.channel === 'main-story').map((entry) => entry.href))}
+    data-continue={JSON.stringify(storyOrder)}
     hidden
     class="border-b border-malam-700 bg-malam-800"
   >
@@ -777,7 +777,7 @@ const channelNumber = (href: string) =>
 </style>
 
 <script>
-  import { LAST_VISITED_KEY, parseLastVisited, resumeTarget } from '@/lib/progress/last-visited';
+  import { LAST_VISITED_KEY, parseLastVisited, resumeTarget, type StoryAct } from '@/lib/progress/last-visited';
 
   // Continue Reading appears only when this browser has saved progress in an Act that still exists (spec §23).
   const section = document.querySelector<HTMLElement>('[data-continue]');
@@ -788,7 +788,7 @@ const channelNumber = (href: string) =>
     // Storage can be blocked; the section simply stays hidden.
   }
   const lastVisited = parseLastVisited(stored);
-  const acts = new Set(JSON.parse(section?.dataset['continue'] ?? '[]') as string[]);
+  const acts = JSON.parse(section?.dataset['continue'] ?? '[]') as StoryAct[];
   const target = lastVisited && resumeTarget(lastVisited, acts);
 
   if (section && target) {

@@ -7,10 +7,11 @@
 
 export const LAST_VISITED_KEY = 'eos:last-visited';
 
-/** The Act that follows, so a finished Act can hand the reader on. */
-export interface NextAct {
+/** An Act as the site lists it now, in reading order. */
+export interface StoryAct {
   href: string;
   title: string;
+  /** Section label, e.g. `Main Story · Chapter 1`. */
   section: string;
 }
 
@@ -24,7 +25,6 @@ export interface LastVisited {
   progress?: number | undefined;
   /** Id of the last story heading the reader passed, to resume at that heading. */
   anchor?: string | undefined;
-  next?: NextAct | undefined;
 }
 
 /** Where Continue Reading sends the reader, and what it shows. */
@@ -48,13 +48,6 @@ const isAnchor = (value: unknown): value is string =>
 
 const nonEmpty = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
 
-function parseNext(value: unknown): NextAct | undefined {
-  if (typeof value !== 'object' || value === null) return undefined;
-  const { href, title, section } = value as Record<string, unknown>;
-  if (!isStoryPath(href) || !nonEmpty(title) || typeof section !== 'string') return undefined;
-  return { href, title, section };
-}
-
 /** Parses a stored record, returning `null` for anything missing or malformed. */
 export function parseLastVisited(raw: string | null): LastVisited | null {
   if (!raw) return null;
@@ -65,7 +58,7 @@ export function parseLastVisited(raw: string | null): LastVisited | null {
     return null;
   }
   if (typeof value !== 'object' || value === null) return null;
-  const { href, title, section, progress, anchor, next } = value as Record<string, unknown>;
+  const { href, title, section, progress, anchor } = value as Record<string, unknown>;
   if (!isStoryPath(href)) return null;
   if (!nonEmpty(title)) return null;
   if (typeof section !== 'string') return null;
@@ -76,7 +69,6 @@ export function parseLastVisited(raw: string | null): LastVisited | null {
     section,
     progress: validProgress ? Math.min(100, Math.max(0, Math.round(progress))) : undefined,
     anchor: isAnchor(anchor) ? anchor : undefined,
-    next: parseNext(next),
   };
 }
 
@@ -91,19 +83,20 @@ export function mergeProgress(previous: LastVisited | null, current: LastVisited
 }
 
 /**
- * A finished Act resumes at the next Act; an unfinished one at the last heading passed. Returns `null` when the
- * target is not one of `validHrefs` (the Act was removed or renamed since it was stored).
+ * A finished Act resumes at the Act after it; an unfinished one at the last heading passed. `acts` is the current
+ * reading order, so titles stay current and an Act published after the reader finished the last one is offered next.
+ * Returns `null` when the stored Act is no longer listed (removed, renamed or unpublished since it was stored).
  */
-export function resumeTarget(record: LastVisited, validHrefs: ReadonlySet<string>): ResumeTarget | null {
-  if (record.progress === 100 && record.next) {
-    const { href, title, section } = record.next;
-    return validHrefs.has(href) ? { href, title, section, upNext: true } : null;
-  }
-  if (!validHrefs.has(record.href)) return null;
+export function resumeTarget(record: LastVisited, acts: readonly StoryAct[]): ResumeTarget | null {
+  const index = acts.findIndex((act) => act.href === record.href);
+  const act = acts[index];
+  if (!act) return null;
+  const following = acts[index + 1];
+  if (record.progress === 100 && following) return { ...following, upNext: true };
   return {
-    href: record.anchor ? `${record.href}#${record.anchor}` : record.href,
-    title: record.title,
-    section: record.section,
+    href: record.anchor ? `${act.href}#${record.anchor}` : act.href,
+    title: act.title,
+    section: act.section,
     progress: record.progress,
     upNext: false,
   };

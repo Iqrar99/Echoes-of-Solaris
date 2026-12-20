@@ -351,7 +351,9 @@ const continueTargets = Object.fromEntries(
 
   if (block && lastVisited) {
     const targets = JSON.parse(block.dataset['continue'] ?? '{}') as Record<string, { chapter: string; label: string }>;
-    const resume = resumeTarget(lastVisited, new Set(Object.keys(targets)));
+    // Object keys keep insertion order, which is reading order here.
+    const acts = Object.entries(targets).map(([href, item]) => ({ href, title: item.label, section: item.chapter }));
+    const resume = resumeTarget(lastVisited, acts);
     const target = resume && targets[resume.href.split('#')[0] ?? ''];
     if (resume && target) {
       const set = (selector: string, text: string) => {
