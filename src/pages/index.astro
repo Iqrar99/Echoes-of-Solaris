@@ -14,7 +14,7 @@ import ScheduleRow from '@/components/cards/ScheduleRow.astro';
 import GhostText from '@/components/ui/GhostText.astro';
 import InlineText from '@/components/ui/InlineText.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
-import { primaryNavigation } from '@/data/navigation';
+import { navLinks, primaryNavigation } from '@/data/navigation';
 import { getSchedule } from '@/data/schedule';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { selectOnAir, sortByLastUpdated, waveformBars } from '@/lib/content/feed';
@@ -58,7 +58,8 @@ const onAirChapterName = chapters.find((chapter) => chapter.id === onAirChapter)
 
 const pad = (value: number) => String(value).padStart(2, '0');
 // Channels keep the number they carry in the header navigation, so `02` always means Resonator.
-const channelNumber = (href: string) => pad(primaryNavigation.findIndex((item) => item.href === href) + 1);
+const channelNumber = (href: string) =>
+  pad(primaryNavigation.findIndex((item) => navLinks(item).some((link) => link.href === href)) + 1);
 ---
 
 <BaseLayout>

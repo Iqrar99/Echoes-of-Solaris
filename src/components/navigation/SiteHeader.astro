@@ -1,10 +1,12 @@
 ---
 /**
  * Site header: a thin receiver strip (unofficial notice, last archive update), then the brand, numbered channels and
- * search. On phones the channels become a four-cell tab strip and search is a link to /search.
+ * search. On phones the channels become a four-cell tab strip and search is a link to /search. A channel with `items`
+ * (Quest) is a dropdown button in both places.
  */
+import NavMenu from '@/components/navigation/NavMenu.astro';
 import SiteLogo from '@/components/ui/SiteLogo.astro';
-import { primaryNavigation } from '@/data/navigation';
+import { navLinks, primaryNavigation } from '@/data/navigation';
 import { getSchedule } from '@/data/schedule';
 import { site } from '@/data/site';
 import { sortByLastUpdated } from '@/lib/content/feed';
@@ -13,6 +15,7 @@ import { cleanPathname } from '@/lib/url';
 
 const currentPath = cleanPathname(Astro.url.pathname);
 const isCurrent = (href: string) => (href === '/' ? currentPath === '/' : currentPath.startsWith(href));
+const inMenu = (item: (typeof primaryNavigation)[number]) => navLinks(item).some((link) => isCurrent(link.href));
 const index = (i: number) => String(i + 1).padStart(2, '0');
 
 const { entries } = await getSchedule();
@@ -50,23 +53,27 @@ const lastUpdate = sortByLastUpdated(entries)[0]?.lastUpdated;
       <ul class="flex gap-x-1 text-sm">
         {primaryNavigation.map((item, i) => (
           <li>
-            <a
-              href={item.href}
-              aria-current={isCurrent(item.href) ? 'page' : undefined}
-              class="group relative inline-flex min-h-11 items-baseline gap-1.5 px-2.5 pt-3 text-tulang-200 transition-colors hover:text-tulang-50 aria-[current=page]:text-tulang-50 lg:px-3"
-            >
-              <span
-                class="readout text-[0.625rem] text-tulang-400 group-aria-[current=page]:text-surya-400"
-                aria-hidden="true"
+            {'items' in item ? (
+              <NavMenu menu={item} number={index(i)} id={`nav-menu-${i}`} current={inMenu(item)} variant="bar" />
+            ) : (
+              <a
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+                class="group relative inline-flex min-h-11 items-baseline gap-1.5 px-2.5 pt-3 text-tulang-200 transition-colors hover:text-tulang-50 aria-[current=page]:text-tulang-50 lg:px-3"
               >
-                {index(i)}
-              </span>
-              {item.label}
-              <span
-                class="absolute inset-x-2.5 -bottom-2.5 hidden h-0.5 bg-surya-400 group-aria-[current=page]:block lg:inset-x-3"
-                aria-hidden="true"
-              />
-            </a>
+                <span
+                  class="readout text-[0.625rem] text-tulang-400 group-aria-[current=page]:text-surya-400"
+                  aria-hidden="true"
+                >
+                  {index(i)}
+                </span>
+                {item.label}
+                <span
+                  class="absolute inset-x-2.5 -bottom-2.5 hidden h-0.5 bg-surya-400 group-aria-[current=page]:block lg:inset-x-3"
+                  aria-hidden="true"
+                />
+              </a>
+            )}
           </li>
         ))}
       </ul>
@@ -117,23 +124,27 @@ const lastUpdate = sortByLastUpdated(entries)[0]?.lastUpdated;
     <ul class="mx-auto grid max-w-6xl grid-cols-4">
       {primaryNavigation.map((item, i) => (
         <li class="border-l border-malam-700 first:border-l-0">
-          <a
-            href={item.href}
-            aria-current={isCurrent(item.href) ? 'page' : undefined}
-            class="group relative flex min-h-14 flex-col justify-center px-2.5 py-2 text-[0.8125rem] leading-tight text-tulang-200 aria-[current=page]:bg-malam-800 aria-[current=page]:text-tulang-50"
-          >
-            <span
-              class="readout text-[0.625rem] text-tulang-400 group-aria-[current=page]:text-surya-400"
-              aria-hidden="true"
+          {'items' in item ? (
+            <NavMenu menu={item} number={index(i)} id={`nav-menu-strip-${i}`} current={inMenu(item)} variant="strip" />
+          ) : (
+            <a
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+              class="group relative flex min-h-14 flex-col justify-center px-2.5 py-2 text-[0.8125rem] leading-tight text-tulang-200 aria-[current=page]:bg-malam-800 aria-[current=page]:text-tulang-50"
             >
-              {index(i)}
-            </span>
-            {item.label}
-            <span
-              class="absolute inset-x-0 bottom-0 hidden h-0.5 bg-surya-400 group-aria-[current=page]:block"
-              aria-hidden="true"
-            />
-          </a>
+              <span
+                class="readout text-[0.625rem] text-tulang-400 group-aria-[current=page]:text-surya-400"
+                aria-hidden="true"
+              >
+                {index(i)}
+              </span>
+              {item.label}
+              <span
+                class="absolute inset-x-0 bottom-0 hidden h-0.5 bg-surya-400 group-aria-[current=page]:block"
+                aria-hidden="true"
+              />
+            </a>
+          )}
         </li>
       ))}
     </ul>
@@ -142,6 +153,27 @@ const lastUpdate = sortByLastUpdated(entries)[0]?.lastUpdated;
 
 <script>
   import { searchItems, type SearchItem } from '@/lib/search';
+
+  // Dropdown channels (NavMenu): click toggles; Escape, a click outside or focus moving elsewhere closes.
+  for (const menu of document.querySelectorAll<HTMLElement>('[data-nav-menu]')) {
+    const button = menu.querySelector('button');
+    if (!button) continue;
+    const setOpen = (open: boolean) => button.setAttribute('aria-expanded', String(open));
+    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || button.getAttribute('aria-expanded') !== 'true') return;
+      setOpen(false);
+      button.focus();
+    });
+    // relatedTarget is null when a click lands on the menu's own plain text; the pointerdown check covers outside.
+    menu.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Node | null;
+      if (next && !menu.contains(next)) setOpen(false);
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!menu.contains(event.target as Node)) setOpen(false);
+    });
+  }
 
   // Header autocomplete (combobox pattern). Without JavaScript the form still submits to /search.
   const SUGGESTION_LIMIT = 6;

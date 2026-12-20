@@ -1,7 +1,7 @@
 ---
 import Waveform from '@/components/audio/Waveform.astro';
 import SiteLogo from '@/components/ui/SiteLogo.astro';
-import { primaryNavigation } from '@/data/navigation';
+import { navLinks, primaryNavigation } from '@/data/navigation';
 import { site } from '@/data/site';
 import { waveformBars } from '@/lib/content/feed';
 
@@ -91,7 +91,10 @@ const headingClass = 'readout text-tulang-400';
           Jelajahi
         </h2>
         <ul class="mt-2 text-sm">
-          {[...primaryNavigation, { label: 'Pencarian', href: '/search' }].map((item) => (
+          {[
+            ...primaryNavigation.flatMap(navLinks).filter((link) => !link.soon),
+            { label: 'Pencarian', href: '/search' },
+          ].map((item) => (
             <li>
               <a href={item.href} class={linkClass}>
                 {item.label}
