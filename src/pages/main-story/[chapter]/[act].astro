@@ -10,6 +10,7 @@ import { getCollection, render } from 'astro:content';
 
 import AudioSummary from '@/components/audio/AudioSummary.astro';
 import RelatedResonators from '@/components/cards/RelatedResonators.astro';
+import SupportCard from '@/components/ui/SupportCard.astro';
 import Kicker from '@/components/ui/Kicker.astro';
 import BackToTop from '@/components/ui/BackToTop.astro';
 import InlineText from '@/components/ui/InlineText.astro';
@@ -296,6 +297,8 @@ const relatedCharacters = sortByName(
         </li>
       </ul>
     </nav>
+
+    <SupportCard class="mx-auto mt-16 max-w-6xl px-4" />
   </article>
   <BackToTop />
 </BaseLayout>

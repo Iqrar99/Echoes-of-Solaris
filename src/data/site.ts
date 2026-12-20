@@ -10,4 +10,6 @@ export const site = {
     discord: 'https://discord.gg/wwi',
     github: 'https://github.com/Iqrar99/Echoes-of-Solaris',
   },
+  /** Donation page, linked from the footer and the end of every story page. */
+  support: 'https://trakteer.id/iqrar99/tip',
 } as const;

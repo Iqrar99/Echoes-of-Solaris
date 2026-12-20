@@ -1,0 +1,39 @@
+---
+import { site } from '@/data/site';
+
+/**
+ * A quiet support note at the very end of a story page, after the reader has finished and past the next-page links,
+ * so it never interrupts reading or the audio player.
+ */
+interface Props {
+  class?: string | undefined;
+}
+
+const { class: className } = Astro.props;
+---
+
+<aside aria-labelledby="dukung-judul" class={className}>
+  <div class="chamfer flex flex-col gap-5 bg-malam-800 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-10 sm:px-8">
+    <div class="min-w-0">
+      <h2 id="dukung-judul" class="readout text-tulang-400">
+        Dukung {site.name}
+      </h2>
+      <p class="mt-2 max-w-[60ch] font-serif leading-relaxed text-tulang-200">
+        Arsip ini dikerjakan secara sukarela. Jika Anda merasa terbantu, Anda dapat mendukung pengerjaan terjemahan dan
+        rangkuman berikutnya.
+      </p>
+    </div>
+    <a
+      href={site.support}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="chamfer inline-flex min-h-12 shrink-0 items-center justify-center gap-2 border border-surya-400 px-5 font-semibold text-surya-400 transition-colors hover:bg-surya-400 hover:text-malam-950"
+    >
+      Traktir lewat Trakteer
+      <svg viewBox="0 0 20 20" aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M7 5h8v8M15 5 5 15" stroke-linecap="square" />
+      </svg>
+      <span class="sr-only">(membuka tab baru)</span>
+    </a>
+  </div>
+</aside>
