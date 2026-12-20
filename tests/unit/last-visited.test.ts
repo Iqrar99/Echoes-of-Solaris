@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { mergeProgress, parseLastVisited, resumeTarget, type LastVisited } from '@/lib/progress/last-visited';
+import {
+  mergeProgress,
+  parseLastVisited,
+  resumeTarget,
+  trackReading,
+  type LastVisited,
+} from '@/lib/progress/last-visited';
 
 const valid = { href: '/main-story/chapter-01/act-01', title: 'Act 1', section: 'Main Story · Chapter 1' };
 const next = { href: '/main-story/chapter-01/act-02', title: 'Act 2', section: 'Main Story · Chapter 1' };
@@ -83,5 +89,35 @@ describe('resumeTarget', () => {
   it('hides Acts that no longer exist', () => {
     expect(resumeTarget({ ...valid, progress: 40 }, new Set([next.href]))).toBeNull();
     expect(resumeTarget({ ...valid, progress: 100, next }, new Set([valid.href]))).toBeNull();
+  });
+});
+
+describe('trackReading', () => {
+  const start = { credited: 0, last: undefined, following: false };
+  const run = (track: Parameters<typeof trackReading>[0], ...steps: number[]) =>
+    steps.reduce((current, progress) => trackReading(current, progress, 15), track);
+
+  // A reach of 15 points: one screen on a page about seven screens long.
+  it('credits steady scrolling', () => {
+    expect(run(start, 0, 5, 12, 20, 30)).toMatchObject({ credited: 30, following: true });
+  });
+
+  it('ignores a jump past credited progress', () => {
+    const track = run(start, 0, 10, 20, 100);
+    expect(track).toMatchObject({ credited: 20, following: false });
+    // Scrolling a little further at the end still does not count.
+    expect(trackReading(track, 100, 15)).toMatchObject({ credited: 20, following: false });
+  });
+
+  it('resumes once the reader scrolls back within reach', () => {
+    const track = run(start, 0, 10, 20, 95, 85, 70, 55, 40, 30);
+    expect(track).toMatchObject({ credited: 30, following: true });
+  });
+
+  it('accepts a jump back to stored progress, as the resume link makes', () => {
+    expect(run({ credited: 60, last: undefined, following: false }, 58, 64)).toMatchObject({
+      credited: 64,
+      following: true,
+    });
   });
 });

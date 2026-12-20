@@ -108,3 +108,25 @@ export function resumeTarget(record: LastVisited, validHrefs: ReadonlySet<string
     upNext: false,
   };
 }
+
+/** What the Act page knows about how the reader got to where they are. */
+export interface ReadingTrack {
+  /** The furthest point reached by reading, including progress stored by earlier visits. */
+  credited: number;
+  /** Progress at the previous update; `undefined` before the first. */
+  last: number | undefined;
+  /** Whether the reader got here by reading on from credited progress, so the position may be saved. */
+  following: boolean;
+}
+
+/**
+ * Advances the reading track to a new scroll position. `reach` is one screen in percentage points: a jump (a
+ * table-of-contents link, an `#anchor`, a dragged scrollbar) moves further than that in one update, and only counts
+ * when it lands within reach of credited progress, so peeking at the end of an Act does not mark it read. Scrolling
+ * back within reach resumes tracking.
+ */
+export function trackReading(track: ReadingTrack, progress: number, reach: number): ReadingTrack {
+  const jumped = track.last === undefined || Math.abs(progress - track.last) > reach;
+  const following = (!jumped && track.following) || progress <= track.credited + reach;
+  return { credited: following ? Math.max(track.credited, progress) : track.credited, last: progress, following };
+}

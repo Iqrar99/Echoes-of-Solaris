@@ -321,7 +321,14 @@ const relatedCharacters = sortByName(
 </script>
 
 <script>
-  import { LAST_VISITED_KEY, mergeProgress, parseLastVisited, type LastVisited } from '@/lib/progress/last-visited';
+  import {
+    LAST_VISITED_KEY,
+    mergeProgress,
+    parseLastVisited,
+    trackReading,
+    type LastVisited,
+    type ReadingTrack,
+  } from '@/lib/progress/last-visited';
 
   // Reading-progress bar, and this page remembered with its progress for Continue Reading (spec §21, §23).
   const bar = document.querySelector<HTMLElement>('[data-reading-bar]');
@@ -340,12 +347,28 @@ const relatedCharacters = sortByName(
 
   let queued = false;
   let saved = '';
+  // Only reading moves stored progress; a jump to a later section does not (see trackReading).
+  const stored = read();
+  let track: ReadingTrack = {
+    credited: stored && stored.href === record?.href ? (stored.progress ?? 0) : 0,
+    last: undefined,
+    following: false,
+  };
   const update = () => {
     queued = false;
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const progress = max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 100;
     if (bar) bar.style.width = `${progress}%`;
     if (!record) return;
+    // While an in-page link scrolls (smoothly, so in small steps), nothing counts; where it lands is judged after.
+    if (jumping) {
+      track = { ...track, last: undefined };
+      return;
+    }
+    // One screen, as a share of the page: more than that in one frame is a jump, not reading.
+    track = trackReading(track, progress, max > 0 ? Math.max(5, (window.innerHeight / max) * 100) : 100);
+    // A page that fits on one screen is read once it is open.
+    if (!track.following && max > 0) return;
     const next = mergeProgress(read(), { ...record, progress, anchor: currentAnchor() });
     const value = JSON.stringify(next);
     if (value === saved) return;
@@ -356,9 +379,27 @@ const relatedCharacters = sortByName(
       // Storage can be unavailable (private mode, blocked site data); the page works without it.
     }
   };
+  let jumping = false;
+  let settle: ReturnType<typeof setTimeout> | undefined;
+  const settleLater = () => {
+    clearTimeout(settle);
+    settle = setTimeout(() => {
+      jumping = false;
+      update();
+    }, 200);
+  };
+  const startJump = () => {
+    jumping = true;
+    settleLater();
+  };
+  document.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a[href^="#"]')) startJump();
+  });
+  window.addEventListener('hashchange', startJump);
   window.addEventListener(
     'scroll',
     () => {
+      if (jumping) settleLater();
       if (queued) return;
       queued = true;
       requestAnimationFrame(update);
