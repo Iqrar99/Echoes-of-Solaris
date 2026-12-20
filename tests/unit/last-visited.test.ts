@@ -17,4 +17,8 @@ describe('parseLastVisited', () => {
     expect(parseLastVisited(JSON.stringify({ ...valid, href: '//example.com' }))).toBeNull();
     expect(parseLastVisited(JSON.stringify({ ...valid, title: ' ' }))).toBeNull();
   });
+
+  it('only resumes story pages', () => {
+    expect(parseLastVisited(JSON.stringify({ ...valid, href: '/resonators/jiyan', section: 'Resonator' }))).toBeNull();
+  });
 });
