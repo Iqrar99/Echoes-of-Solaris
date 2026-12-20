@@ -41,13 +41,17 @@ const visible = <T extends { data: { status: 'draft' | 'published' } }>(entry: T
 
 const seconds = (value: string | undefined) => (value === undefined ? undefined : parseDuration(value));
 
+// Companion Quests have no pages yet, so listing one would link to a 404. They join every list (homepage, search,
+// "Muncul dalam cerita") on their own once a route exists under src/pages/companion-quests.
+const companionQuestPagesExist = Object.keys(import.meta.glob('/src/pages/companion-quests/**/*.astro')).length > 0;
+
 /** Every visible character, Act and Companion Quest, plus channel totals. */
 export async function getSchedule() {
   const [characters, chapters, acts, quests] = await Promise.all([
     getCollection('characters', visible),
     getCollection('mainStoryChapters', visible),
     getCollection('mainStoryActs', visible),
-    getCollection('companionQuests', visible),
+    companionQuestPagesExist ? getCollection('companionQuests', visible) : [],
   ]);
 
   const chapterNames = new Map(chapters.map((chapter) => [chapter.id, chapter.data.name]));
