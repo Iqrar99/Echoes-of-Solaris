@@ -88,8 +88,8 @@ Lore lives in `content/` and is validated at build time; invalid content fails t
   `order`. Ordering comes from `order`, not file names, and Next/Previous crosses chapter boundaries.
 - **Companion Quests:** `content/companion-quests/<slug>.mdx`, with `character` set to an existing character slug.
 - **Shared frontmatter:** `type`, `name`, `slug`, `status` (`draft` | `published`) and `lastUpdated` (`YYYY-MM-DD`,
-  bump it on meaningful edits). `relatedCharacters` and `character` must name existing character slugs; unknown slugs
-  fail `build:strict`.
+  bump it on meaningful edits). `character` must name an existing character slug, or `build:strict` fails.
+  `relatedCharacters` may name a Resonator without a page yet; `build:strict` only warns about those.
 - **Drafts:** keep `status: draft` while writing. Drafts render in `npm run dev` only and never reach production pages,
   navigation, the sitemap or search. Switch to `published` when the entry is ready.
 - **Assets:** root-relative paths (`/images/...`) or `https://` URLs (R2). Large media belongs on R2, not in the repo.

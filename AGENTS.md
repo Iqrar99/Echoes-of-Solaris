@@ -100,8 +100,10 @@ content:
   `segue-NN.mdx`) with `type: act` and `kind: segue`, placed by `order` and unnumbered like an interlude.
 - **Ordering comes from `order`, never from file names.** Chapters are ordered by `order` in `chapter.yaml`, Acts by
   `order` within their chapter. Next/Previous navigation crosses chapter boundaries automatically.
-- **References use slugs.** `relatedCharacters` and a Companion Quest's `character` must name existing character slugs;
-  unknown slugs fail `build:strict`. Link between content through validated slugs, not hand-written URLs.
+- **References use slugs.** A Companion Quest's `character` must name an existing character slug; an unknown one fails
+  `build:strict`. `relatedCharacters` may also name a Resonator whose page is not written yet: `build:strict` reports
+  it as a warning, and the link appears once the page exists. Never delete such placeholder slugs. Link between
+  content through validated slugs, not hand-written URLs.
 - **Status** is `draft` or `published`. Drafts render in `npm run dev` only and must never reach production pages,
   navigation, the sitemap or the search index. Use `isVisible` / `includeDrafts` from `src/lib/content/status.ts` when
   listing content.

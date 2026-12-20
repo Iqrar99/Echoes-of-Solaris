@@ -3,6 +3,9 @@
  * itself completes. Astro only logs broken content references (e.g. a
  * `relatedCharacters` slug that does not exist), so CI uses this wrapper to
  * make them fatal (spec §48, §58).
+ *
+ * One exception: a `relatedCharacters` slug may name a Resonator whose page is not written yet. Those slugs are
+ * deliberate placeholders that start linking once the page exists, so they are reported as warnings instead.
  */
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -14,19 +17,27 @@ const child = spawn(process.execPath, [astro, 'build'], {
   stdio: ['inherit', 'pipe', 'pipe'],
 });
 const errors = [];
+const placeholders = new Set();
+const isPlaceholderReference = (line) =>
+  line.includes('Invalid content reference') && line.includes('(field: relatedCharacters[');
 
 for (const stream of [child.stdout, child.stderr]) {
   stream.setEncoding('utf8');
   stream.on('data', (chunk) => {
     process.stdout.write(chunk);
     for (const line of chunk.split('\n')) {
-      if (line.includes('[ERROR]')) errors.push(line.trim());
+      if (!line.includes('[ERROR]')) continue;
+      if (isPlaceholderReference(line)) placeholders.add(line.trim());
+      else errors.push(line.trim());
     }
   });
 }
 
 child.on('close', (code) => {
   if (code !== 0) process.exit(code ?? 1);
+  if (placeholders.size > 0) {
+    console.warn(`\nWarning: ${placeholders.size} relatedCharacters reference(s) name Resonators without a page yet.`);
+  }
   if (errors.length > 0) {
     console.error(`\nBuild logged ${errors.length} error(s):\n${errors.join('\n')}`);
     process.exit(1);
