@@ -59,6 +59,9 @@ describe('JSON-LD', () => {
       contentUrl: 'https://r2.test/a.m4a',
       duration: 'PT1M5S',
     });
+
+    const sameOrigin = articleLd(site, { ...base, audio: [{ name: 'Rangkuman', url: '/audio/a.m4a' }] });
+    expect(sameOrigin['audio']).toMatchObject({ contentUrl: new URL('/audio/a.m4a', site.url).href });
   });
 
   it('escapes < so text cannot close the script element', () => {

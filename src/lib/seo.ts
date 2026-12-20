@@ -101,7 +101,8 @@ export function articleLd(site: SeoSite, input: ArticleInput): Json {
   const audio = (input.audio ?? []).map((item) => ({
     '@type': 'AudioObject',
     name: item.name,
-    contentUrl: item.url,
+    // Same-origin audio (`/audio/...`) is root-relative in the page; schema.org wants an absolute URL.
+    contentUrl: new URL(item.url, site.url).href,
     encodingFormat: 'audio/mp4',
     inLanguage: 'id',
     ...(item.seconds === undefined ? {} : { duration: isoDuration(item.seconds) }),

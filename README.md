@@ -114,8 +114,12 @@ Audio summaries are NotebookLM exports, served from R2 as `.m4a`. Compress them 
 5. Set the entry's `audio` (or `audioSummary` / `audioDetail`) to that object key only: `audioSummary: jiyan.m4a`.
    The site prefixes `PUBLIC_R2_URL`, so moving to a custom domain means changing one variable, not every entry.
 
-`PUBLIC_R2_URL` is the bucket's public URL (`https://pub-....r2.dev` now, a custom domain later; trailing slash
-optional). Put it in `.env` locally and in the Cloudflare Pages project's environment variables for production.
+`PUBLIC_R2_URL` is where audio is served from. Production uses `/audio`: the Pages Function in
+`functions/audio/[[path]].ts` reads the bucket through the `AUDIO_BUCKET` binding and streams it from the site's own
+origin, with range requests for seeking. The bucket's `r2.dev` URL is not used in production because some networks
+(several Indonesian ISPs among them) refuse `*.r2.dev`, and Cloudflare rate-limits that host. A custom domain on the
+bucket (`https://audio.example.com`) also works if one is added later. Locally, put the bucket's public URL in `.env`
+or leave it unset.
 When it is unset, audio is served from `public/audio/` (handy for local testing; those files stay untracked), and a
 Cloudflare Pages build fails so a deploy never ships broken audio links. Root-relative paths and full `https://` URLs
 in frontmatter still work and are used as is.
@@ -130,7 +134,9 @@ Pages project settings:
 - Production branch: `main`
 - Build command: `npm run build:strict`
 - Build output directory: `dist`
-- Environment variables (Production and Preview): `PUBLIC_R2_URL` (the R2 public bucket URL), `SITE_URL`
+- Environment variables (Production and Preview): `PUBLIC_R2_URL` (`/audio`), `SITE_URL`
   (`https://echoes-of-solaris.pages.dev`) and `NODE_VERSION` (`22.12.0`). The build fails if `PUBLIC_R2_URL` is unset.
+- Bindings (Production and Preview): R2 bucket `AUDIO_BUCKET` pointing at the audio bucket, used by
+  `functions/audio/[[path]].ts`.
 
 Larger batches of work collect on `dev` and merge into `main` when ready.

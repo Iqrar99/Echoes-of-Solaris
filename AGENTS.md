@@ -52,6 +52,7 @@ src/
   components/{audio,cards,navigation,progress,ui}/
   layouts/  pages/  styles/  data/
   lib/                                framework-free logic (unit-tested)
+functions/audio/                      Pages Function: same-origin audio from R2
 workers/api/                          Cloudflare Worker, wrangler.jsonc, D1 migrations
 tests/unit/                           Vitest
 scripts/                              build tooling (build-strict.mjs)
@@ -128,7 +129,9 @@ content:
   repo.
 - **Audio is `.m4a` only and named by its R2 object key** (`audioSummary: jiyan.m4a`), never the full bucket URL. The
   site prefixes `PUBLIC_R2_URL` (`audioUrl` in `src/lib/url.ts`); unset, it falls back to `public/audio/`. The key
-  matches the file's path under `audio-out/` from `npm run audio:compress`.
+  matches the file's path under `audio-out/` from `npm run audio:compress`. Production sets `PUBLIC_R2_URL=/audio`:
+  the Pages Function `functions/audio/[[path]].ts` streams the bucket (binding `AUDIO_BUCKET`) from the site's own
+  origin, because some Indonesian networks refuse `*.r2.dev`. Do not point audio back at r2.dev.
 - **Character stories share one body format.** Copy `templates/character.mdx` (outside `content/`, so it never
   reaches the site) to `content/characters/<slug>.mdx`. `tests/unit/character-format.test.ts` checks every character
   file against `src/lib/content/character-format.ts`: required sections in order, `##`/`###` only, fixed table
@@ -169,7 +172,8 @@ content:
 
 ## Worker and security
 
-- The Worker in `workers/api/` is typechecked by `npm run check` (`tsc -p workers/api`), separately from the site.
+- The Worker in `workers/api/` and the Pages Function in `functions/` are typechecked by `npm run check`
+  (`tsc -p workers/api`, `tsc -p functions`), separately from the site.
 - Secrets (`TURNSTILE_SECRET_KEY`, `DISCORD_WEBHOOK_URL`, `GITHUB_TOKEN`) stay server-side in Worker secrets. Never
   commit them, put them in client code, or add real values to `.env.example`.
 - Validate all API input, verify Turnstile tokens server-side, rate-limit public endpoints, and sanitize report text.

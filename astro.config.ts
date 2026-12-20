@@ -13,10 +13,12 @@ import { contentLastmod } from './src/lib/sitemap-lastmod';
 
 const site = process.env.SITE_URL ?? 'https://echoes-of-solaris.pages.dev';
 
-// Without the bucket URL, audio falls back to /audio/, which Pages does not serve: fail the Pages build loudly.
-// Local builds and CI keep the fallback (see `audioUrl`).
+// Pages must say where audio lives (`/audio` for the same-origin R2 route in functions/audio, or a bucket URL), so a
+// forgotten variable fails the build loudly. Local builds and CI keep the public/audio fallback (see `audioUrl`).
 if (process.env.CF_PAGES && !process.env.PUBLIC_R2_URL?.trim()) {
-  throw new Error('PUBLIC_R2_URL is not set: add the R2 public bucket URL to the Cloudflare Pages environment.');
+  throw new Error(
+    'PUBLIC_R2_URL is not set: set it to /audio (same-origin R2 route) in the Cloudflare Pages environment.',
+  );
 }
 
 const lastmods = contentLastmod(fileURLToPath(new URL('./content', import.meta.url)));
