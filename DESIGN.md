@@ -8,6 +8,7 @@ colors:
   malam-800: '#111319'
   malam-700: '#24262c'
   malam-600: '#3a3c42'
+  malam-500: '#606268'
   tulang-50: '#ece6d8'
   tulang-200: '#bdb7aa'
   tulang-400: '#8d897f'
@@ -135,7 +136,8 @@ pages are readable with JavaScript disabled.
 - **malam-900:** the page field.
 - **malam-800:** raised bands and panels (Act and Resonator hero bands, the on-air panel, Continue Reading strip).
 - **malam-700:** hairline rules and row dividers.
-- **malam-600:** strong rules, input and chip borders, the scrollbar thumb.
+- **malam-600:** strong rules, the scrollbar thumb.
+- **malam-500:** input and filter-chip borders (3:1 on night grounds, WCAG 1.4.11).
 
 ### Text (tulang)
 
@@ -216,7 +218,7 @@ Resonator portraits in the channel card and for the official attribute/weapon ic
 - **Audio player:** hero play button is a chamfered gold block with a malam-950 square holding the glyph; row play is a
   chamfered outlined 44px square. Waveform bars are square-ended; played bars are gold.
 - **Spoiler chip:** readout text in tacet with a 1px tacet border and a warning triangle, square corners.
-- **Filter chip (Resonator index):** square 44px chip, malam-600 border; checked turns the border gold on malam-800.
+- **Filter chip (Resonator index):** square 44px chip, malam-500 border; checked turns the border gold on malam-800.
 - **Footer:** readout column headings, then the static "akhir siaran" waveform (seeded, `aria-hidden`), then the
   unofficial attribution beside a "Dibangun dengan" row: monochrome Simple Icons logos (Astro, TypeScript, Tailwind
   CSS, MDX, Cloudflare) in tulang-400 that turn gold on hover, each a 44px link with its name as `title` and screen

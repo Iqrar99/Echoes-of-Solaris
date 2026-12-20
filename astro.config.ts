@@ -34,7 +34,11 @@ export default defineConfig({
       PUBLIC_R2_URL: envField.string({ context: 'server', access: 'public', optional: true }),
     },
   },
-  integrations: [mdx(), sitemap()],
+  integrations: [
+    mdx(),
+    // /main-story/<chapter> only redirects to its section of the Main Story index; keep it out of the sitemap.
+    sitemap({ filter: (page) => !/^\/main-story\/[^/]+\/?$/.test(new URL(page).pathname) }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

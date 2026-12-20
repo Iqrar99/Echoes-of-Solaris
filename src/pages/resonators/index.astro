@@ -71,7 +71,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                 spellcheck="false"
                 enterkeyhint="search"
                 placeholder="Contoh: Jinhsi"
-                class="chamfer min-h-11 w-full border border-malam-600 bg-malam-950 pr-3.5 pl-10 text-tulang-50 transition-colors duration-200 placeholder:text-tulang-400 hover:border-tulang-200 focus:border-surya-400"
+                class="chamfer min-h-11 w-full border border-malam-500 bg-malam-950 pr-3.5 pl-10 text-tulang-50 transition-colors duration-200 placeholder:text-tulang-400 hover:border-tulang-200 focus:border-surya-400"
               />
             </div>
           </div>
@@ -102,7 +102,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                   {group.options.map((option) => (
                     <label class="relative shrink-0 cursor-pointer">
                       <input type="checkbox" name={group.key} value={option.value} class="peer sr-only" />
-                      <span class="filter-chip flex min-h-11 items-center gap-1.5 border border-malam-600 px-3 text-sm font-semibold text-tulang-200 transition-colors duration-200 peer-checked:border-surya-400 peer-checked:bg-malam-800 peer-checked:text-tulang-50 sm:gap-2 sm:px-4 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-surya-400 hover:border-tulang-200 hover:text-tulang-50">
+                      <span class="filter-chip flex min-h-11 items-center gap-1.5 border border-malam-500 px-3 text-sm font-semibold text-tulang-200 transition-colors duration-200 peer-checked:border-surya-400 peer-checked:bg-malam-800 peer-checked:text-tulang-50 sm:gap-2 sm:px-4 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-surya-400 hover:border-tulang-200 hover:text-tulang-50">
                         {'icon' in option && resonatorIcon(option.icon) && (
                           <img src={resonatorIcon(option.icon)} alt="" width="20" height="20" class="size-5" />
                         )}
