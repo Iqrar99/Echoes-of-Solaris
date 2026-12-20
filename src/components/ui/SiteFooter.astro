@@ -53,6 +53,14 @@ const stack = [
   },
 ];
 
+// Line icons for the Jelajahi links, keyed by href, drawn like the Kontak/Dukung icons (20x20, 1.6 stroke).
+const exploreIcons: Record<string, string> = {
+  '/': 'M3 9.5 10 3.5l7 6M5 8v8.5h10V8M8.5 16.5V12h3v4.5',
+  '/resonators': 'M13 6.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M3.5 17.5a6.5 6.5 0 0 1 13 0',
+  '/main-story': 'M10 5.5C8.5 4.3 6 4 3 4.5v11c3-.5 5.5-.2 7 1 1.5-1.2 4-1.5 7-1v-11c-3-.5-5.5-.2-7 1zM10 5.5v11',
+  '/search': 'M14.5 9a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0M17 17l-4-4',
+};
+
 const linkClass = 'inline-flex min-h-11 items-center text-tulang-200 transition-colors hover:text-tulang-50';
 const headingClass = 'readout text-tulang-400';
 ---
@@ -96,7 +104,19 @@ const headingClass = 'readout text-tulang-400';
             { label: 'Pencarian', href: '/search' },
           ].map((item) => (
             <li>
-              <a href={item.href} class={linkClass}>
+              <a href={item.href} class:list={[linkClass, 'gap-2']}>
+                {exploreIcons[item.href] && (
+                  <svg
+                    viewBox="0 0 20 20"
+                    aria-hidden="true"
+                    class="size-5 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  >
+                    <path d={exploreIcons[item.href]} stroke-linejoin="round" />
+                  </svg>
+                )}
                 {item.label}
               </a>
             </li>
