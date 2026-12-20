@@ -87,8 +87,8 @@ const channelNumber = (href: string) =>
           ))}
         </h1>
         <p class="mt-6 max-w-[34rem] font-serif text-[1.0625rem] leading-relaxed text-tulang-200">
-          Latar Resonator, Main Story, dan Companion Quest, diterjemahkan ke bahasa Indonesia. Halaman lore juga
-          mendapat ringkasan audio untuk didengar sambil membaca, menyusul satu per satu.
+          Latar Resonator, Main Story, dan Quest, diterjemahkan ke bahasa Indonesia. Halaman lore juga mendapat
+          ringkasan audio untuk didengar sambil membaca, menyusul satu per satu.
         </p>
         <dl
           class="mt-8 grid max-w-[34rem] grid-cols-3 border-t border-malam-700"
@@ -96,7 +96,10 @@ const channelNumber = (href: string) =>
         >
           {channels.map((channel, i) => (
             <div class:list={['flex flex-col-reverse justify-end pt-3', i > 0 && 'border-l border-malam-700 pl-4']}>
-              <dt class="readout mt-1 text-tulang-400">{channel.name}</dt>
+              <dt class="readout mt-1 text-tulang-400">
+                {/* Quest counts every quest type, matching the header's 04 Quest menu. */}
+                {channel.channel === 'companion-quests' ? 'Quest' : channel.name}
+              </dt>
               <dd class="font-wide text-[1.625rem] leading-none font-bold text-tulang-50 tabular-nums sm:text-3xl">
                 <span class="sr-only">{channel.count}</span>
                 <span aria-hidden="true" data-count-to={channel.count}>
