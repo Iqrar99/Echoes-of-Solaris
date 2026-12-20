@@ -10,4 +10,5 @@ instructions.
 - Run `npm run validate` before committing; it mirrors CI. Fix failures instead of skipping steps.
 - Reply to the maintainer in the language they write in (usually Indonesian); keep code, comments and commit messages
   in English.
-- Do not deploy to production or add automatic deployment, even when a Cloudflare command or tool is available.
+- Pushing or merging to `main` deploys production through Cloudflare Pages. Do not push to `main` or merge into it
+  unless the maintainer asks, and do not deploy by other means (such as `wrangler pages deploy`).

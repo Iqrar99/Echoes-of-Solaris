@@ -13,7 +13,7 @@ ringkasan audio, progres membaca, dan pencarian.
 | Language       | TypeScript (strictest)                                         |
 | Styling        | Tailwind CSS v4 (+ typography plugin), tokens in `src/styles/` |
 | Content        | MDX in Git, validated with Astro content collections           |
-| Hosting        | Cloudflare Pages (manual production deploys)                   |
+| Hosting        | Cloudflare Pages (Git integration, deploys from `main`)        |
 | Media          | Cloudflare R2 (audio `.m4a`, large images)                     |
 | API            | Cloudflare Worker in `workers/api` (reactions, reports)        |
 | Database       | Cloudflare D1 (reaction counts only, never lore content)       |
@@ -74,7 +74,7 @@ templates/                 starting files for new content (never published)
 2. Make the change on a branch.
 3. Before committing, run `npm run validate` (lint, format check, `check`, tests, `build:strict`). It is exactly what CI
    runs. Use `npm run format` to fix formatting and `npm run lint:fix` for auto-fixable lint errors.
-4. Open a pull request against `main`. CI only validates; production deploys stay manual.
+4. Open a pull request against `main` (or `dev` for larger batches of work). Merging into `main` deploys production.
 
 ## Adding content
 
@@ -122,5 +122,15 @@ in frontmatter still work and are used as is.
 
 ## Deployment
 
-CI validates every push and pull request. Production deployment to Cloudflare Pages is **manual**; nothing deploys
-automatically on push.
+The Cloudflare Pages project is connected to the GitHub repository. Every push to `main` builds and deploys production;
+other branches (such as `dev`) get preview deployments. CI in GitHub Actions only validates.
+
+Pages project settings:
+
+- Production branch: `main`
+- Build command: `npm run build:strict`
+- Build output directory: `dist`
+- Environment variables (Production and Preview): `PUBLIC_R2_URL` (the R2 public bucket URL), `SITE_URL`
+  (`https://echoes-of-solaris.pages.dev`) and `NODE_VERSION` (`22.12.0`). The build fails if `PUBLIC_R2_URL` is unset.
+
+Larger batches of work collect on `dev` and merge into `main` when ready.
