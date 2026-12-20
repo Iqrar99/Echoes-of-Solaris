@@ -170,9 +170,14 @@ const channelNumber = (href: string) =>
     </div>
   )}
 
-  <section aria-labelledby="lanjutkan" data-continue hidden class="border-b border-malam-700 bg-malam-800">
+  <section
+    aria-labelledby="lanjutkan"
+    data-continue={JSON.stringify(entries.filter((entry) => entry.channel === 'main-story').map((entry) => entry.href))}
+    hidden
+    class="border-b border-malam-700 bg-malam-800"
+  >
     <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-5">
-      <h2 id="lanjutkan" class="readout text-surya-400">
+      <h2 id="lanjutkan" class="readout w-full text-surya-400 sm:w-auto">
         Lanjutkan membaca
       </h2>
       <div class="min-w-0 flex-1">
@@ -750,9 +755,9 @@ const channelNumber = (href: string) =>
 </style>
 
 <script>
-  import { LAST_VISITED_KEY, parseLastVisited } from '@/lib/progress/last-visited';
+  import { LAST_VISITED_KEY, parseLastVisited, resumeTarget } from '@/lib/progress/last-visited';
 
-  // Continue Reading appears only when this browser has saved progress (spec §23).
+  // Continue Reading appears only when this browser has saved progress in an Act that still exists (spec §23).
   const section = document.querySelector<HTMLElement>('[data-continue]');
   let stored: string | null = null;
   try {
@@ -761,23 +766,25 @@ const channelNumber = (href: string) =>
     // Storage can be blocked; the section simply stays hidden.
   }
   const lastVisited = parseLastVisited(stored);
+  const acts = new Set(JSON.parse(section?.dataset['continue'] ?? '[]') as string[]);
+  const target = lastVisited && resumeTarget(lastVisited, acts);
 
-  if (section && lastVisited) {
+  if (section && target) {
     const set = (selector: string, text: string) => {
       const element = section.querySelector<HTMLElement>(selector);
       if (element) element.textContent = text;
     };
-    set('[data-continue-section]', lastVisited.section);
-    set('[data-continue-title]', lastVisited.title);
-    section.querySelector<HTMLAnchorElement>('[data-continue-link]')?.setAttribute('href', lastVisited.href);
-    if (lastVisited.progress !== undefined) {
+    set('[data-continue-section]', target.upNext ? `Berikutnya · ${target.section}` : target.section);
+    set('[data-continue-title]', target.title);
+    section.querySelector<HTMLAnchorElement>('[data-continue-link]')?.setAttribute('href', target.href);
+    if (target.progress !== undefined) {
       const bar = section.querySelector<HTMLElement>('[data-continue-bar]');
       const label = section.querySelector<HTMLElement>('[data-continue-progress]');
-      bar?.style.setProperty('--value', `${lastVisited.progress}%`);
+      bar?.style.setProperty('--value', `${target.progress}%`);
       if (bar) bar.hidden = false;
       if (label) {
         label.hidden = false;
-        label.textContent = ` · ${lastVisited.progress}% selesai`;
+        label.textContent = ` · ${target.progress}% selesai`;
       }
     }
     section.hidden = false;

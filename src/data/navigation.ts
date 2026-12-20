@@ -1,7 +1,7 @@
 export interface NavLink {
   label: string;
   href: string;
-  /** Planned but not published: shown with a "Coming Soon" label and never linked. */
+  /** Planned but not published: shown with a "Segera hadir" label and never linked. */
   soon?: boolean;
 }
 

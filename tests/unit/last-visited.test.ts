@@ -1,13 +1,24 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseLastVisited } from '@/lib/progress/last-visited';
+import { mergeProgress, parseLastVisited, resumeTarget, type LastVisited } from '@/lib/progress/last-visited';
+
+const valid = { href: '/main-story/chapter-01/act-01', title: 'Act 1', section: 'Main Story · Chapter 1' };
+const next = { href: '/main-story/chapter-01/act-02', title: 'Act 2', section: 'Main Story · Chapter 1' };
 
 describe('parseLastVisited', () => {
-  const valid = { href: '/main-story/chapter-01/act-01', title: 'Act 1', section: 'Main Story · Chapter 1' };
-
   it('accepts a well-formed record and clamps progress', () => {
-    expect(parseLastVisited(JSON.stringify({ ...valid, progress: 140.4 }))).toEqual({ ...valid, progress: 100 });
-    expect(parseLastVisited(JSON.stringify(valid))).toEqual({ ...valid, progress: undefined });
+    expect(parseLastVisited(JSON.stringify({ ...valid, progress: 140.4 }))).toEqual({
+      ...valid,
+      progress: 100,
+      anchor: undefined,
+      next: undefined,
+    });
+    expect(parseLastVisited(JSON.stringify({ ...valid, anchor: 'mencari-echo', next }))).toEqual({
+      ...valid,
+      progress: undefined,
+      anchor: 'mencari-echo',
+      next,
+    });
   });
 
   it('rejects missing, malformed or off-site records', () => {
@@ -20,5 +31,57 @@ describe('parseLastVisited', () => {
 
   it('only resumes story pages', () => {
     expect(parseLastVisited(JSON.stringify({ ...valid, href: '/resonators/jiyan', section: 'Resonator' }))).toBeNull();
+  });
+
+  it('drops an unsafe anchor or next Act but keeps the record', () => {
+    const record = parseLastVisited(
+      JSON.stringify({ ...valid, anchor: '"><script>', next: { ...next, href: 'https://example.com' } }),
+    );
+    expect(record).toMatchObject({ ...valid, anchor: undefined, next: undefined });
+  });
+});
+
+describe('mergeProgress', () => {
+  const stored: LastVisited = { ...valid, progress: 60, anchor: 'tengah' };
+
+  it('keeps the furthest point reached in the same Act', () => {
+    expect(mergeProgress(stored, { ...valid, progress: 10, anchor: 'awal' })).toMatchObject({
+      progress: 60,
+      anchor: 'tengah',
+    });
+    expect(mergeProgress(stored, { ...valid, progress: 80, anchor: 'akhir' })).toMatchObject({
+      progress: 80,
+      anchor: 'akhir',
+    });
+  });
+
+  it('starts over in a different Act', () => {
+    expect(mergeProgress(stored, { ...next, progress: 0 })).toEqual({ ...next, progress: 0 });
+  });
+});
+
+describe('resumeTarget', () => {
+  const acts = new Set([valid.href, next.href]);
+
+  it('resumes an unfinished Act at the last heading passed', () => {
+    expect(resumeTarget({ ...valid, progress: 40, anchor: 'tengah', next }, acts)).toEqual({
+      ...valid,
+      href: `${valid.href}#tengah`,
+      progress: 40,
+      upNext: false,
+    });
+  });
+
+  it('hands a finished Act on to the next one', () => {
+    expect(resumeTarget({ ...valid, progress: 100, anchor: 'akhir', next }, acts)).toEqual({ ...next, upNext: true });
+  });
+
+  it('stays on the last Act when nothing follows it', () => {
+    expect(resumeTarget({ ...valid, progress: 100 }, acts)).toMatchObject({ href: valid.href, upNext: false });
+  });
+
+  it('hides Acts that no longer exist', () => {
+    expect(resumeTarget({ ...valid, progress: 40 }, new Set([next.href]))).toBeNull();
+    expect(resumeTarget({ ...valid, progress: 100, next }, new Set([valid.href]))).toBeNull();
   });
 });

@@ -19,7 +19,6 @@ import { parseDuration, readingMinutes } from '@/lib/content/feed';
 import { buildReadingOrder, chapterIdOf, getAdjacentActs, labelActs } from '@/lib/content/main-story';
 import { includeDrafts, isVisible } from '@/lib/content/status';
 import { formatShortDate, formatWeekday } from '@/lib/format';
-import { LAST_VISITED_KEY } from '@/lib/progress/last-visited';
 
 export const getStaticPaths = (async () => {
   const visible = <T extends { data: { status: 'draft' | 'published' } }>(entry: T) =>
@@ -54,6 +53,7 @@ export const getStaticPaths = (async () => {
       href: `/main-story/${entry.actId}`,
       title: plainText(actsById.get(entry.actId)?.data.title ?? entry.actId),
       label: `${chaptersById.get(entry.chapterId)?.data.name ?? ''} · ${actLabel(entry.actId)}`,
+      section: `Main Story · ${chaptersById.get(entry.chapterId)?.data.name ?? ''}`,
     };
 
   return readingOrder.map(({ actId, chapterId }) => {
@@ -93,7 +93,16 @@ const title = plainText(data.title);
   image={data.cover ?? chapter.data.cover}
 >
   <div aria-hidden="true" class="fixed inset-x-0 top-0 z-40 h-0.75">
-    <div data-reading-bar class="h-full w-0 bg-surya-200"></div>
+    <div
+      data-reading-bar
+      data-record={JSON.stringify({
+        href,
+        title,
+        section,
+        next: next && { href: next.href, title: next.title, section: next.section },
+      })}
+      class="h-full w-0 bg-surya-200"
+    ></div>
   </div>
 
   <article aria-labelledby="judul">
@@ -157,7 +166,7 @@ const title = plainText(data.title);
               variant="hero"
             />
           ) : (
-            <p class="text-sm text-tulang-400">Ringkasan audio untuk Act ini menyusul.</p>
+            <p class="text-sm text-tulang-400">Ringkasan audio untuk bagian ini menyusul.</p>
           )}
         </div>
       </div>
@@ -287,20 +296,38 @@ const title = plainText(data.title);
   import '@/components/navigation/toc-highlight';
 </script>
 
-<script is:inline define:vars={{ record: { href, title, section }, key: LAST_VISITED_KEY }}>
+<script>
+  import { LAST_VISITED_KEY, mergeProgress, parseLastVisited, type LastVisited } from '@/lib/progress/last-visited';
+
   // Reading-progress bar, and this page remembered with its progress for Continue Reading (spec §21, §23).
-  const bar = document.querySelector('[data-reading-bar]');
+  const bar = document.querySelector<HTMLElement>('[data-reading-bar]');
+  const record = JSON.parse(bar?.dataset['record'] ?? 'null') as Omit<LastVisited, 'progress' | 'anchor'> | null;
+  const headings = [...document.querySelectorAll<HTMLElement>('.act-prose h2[id], .act-prose h3[id]')];
+  const read = () => {
+    try {
+      return parseLastVisited(localStorage.getItem(LAST_VISITED_KEY));
+    } catch {
+      return null;
+    }
+  };
+  // The heading the reader is under: the last one whose top has scrolled into the upper quarter of the screen.
+  const currentAnchor = () =>
+    headings.filter((heading) => heading.getBoundingClientRect().top <= innerHeight / 4).at(-1)?.id;
+
   let queued = false;
-  let saved = -1;
+  let saved = '';
   const update = () => {
     queued = false;
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const progress = max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 100;
     if (bar) bar.style.width = `${progress}%`;
-    if (progress === saved) return;
-    saved = progress;
+    if (!record) return;
+    const next = mergeProgress(read(), { ...record, progress, anchor: currentAnchor() });
+    const value = JSON.stringify(next);
+    if (value === saved) return;
+    saved = value;
     try {
-      localStorage.setItem(key, JSON.stringify({ ...record, progress }));
+      localStorage.setItem(LAST_VISITED_KEY, value);
     } catch {
       // Storage can be unavailable (private mode, blocked site data); the page works without it.
     }
