@@ -8,6 +8,9 @@ LICENSE
 .claude/skills/impeccable/
 .claude/agents/impeccable-*.md
 
+# vendored graphify skill (installed by `graphify install`)
+.claude/skills/graphify/
+
 # local-only folders (agent worktrees, Impeccable live state)
 .claude/worktrees/
 .impeccable/
