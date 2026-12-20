@@ -21,12 +21,14 @@
   --font-serif: 'Literata Variable', ui-serif, Georgia, Cambria, 'Times New Roman', serif;
   --font-mono: 'Martian Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  /* Night: grounds (950 to 800) and rules (700 hairline, 600 strong). */
+  /* Night: grounds (950 to 800), rules (700 hairline, 600 strong) and control edges (500). */
   --color-malam-950: #050608;
   --color-malam-900: #08090c;
   --color-malam-800: #111319;
   --color-malam-700: #24262c;
   --color-malam-600: #3a3c42;
+  /* Input and filter-chip borders: at least 3:1 on the night grounds, as a control's boundary needs (WCAG 1.4.11). */
+  --color-malam-500: #606268;
 
   /* Bone: text, warm instead of grey. */
   --color-tulang-50: #ece6d8;

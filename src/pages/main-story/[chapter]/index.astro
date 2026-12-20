@@ -1,0 +1,17 @@
+---
+/**
+ * /main-story/<chapter> has no page of its own: chapters are sections of the Main Story index. A static redirect
+ * (meta refresh, works without JavaScript) sends a guessed or trimmed URL to that chapter's section.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+
+import { includeDrafts, isVisible } from '@/lib/content/status';
+
+export const getStaticPaths = (async () => {
+  const chapters = await getCollection('mainStoryChapters', (entry) => isVisible(entry.data.status, includeDrafts));
+  return chapters.map((chapter) => ({ params: { chapter: chapter.id } }));
+}) satisfies GetStaticPaths;
+
+return Astro.redirect(`/main-story#${Astro.params.chapter}`, 301);
+---
