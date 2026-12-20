@@ -1,7 +1,7 @@
 ---
 /**
  * A header channel that opens a dropdown instead of navigating (disclosure pattern: a button with aria-expanded that
- * shows a list). Entries marked `soon` are plain text with a "Coming Soon" label: no link, nothing to focus (no
+ * shows a list). Entries marked `soon` are plain text with a "Segera hadir" label: no link, nothing to focus (no
  * aria-disabled either, which a list item does not support; the label says it). The
  * script in SiteHeader opens and closes every `[data-nav-menu]`.
  */
@@ -72,7 +72,7 @@ const bar = variant === 'bar';
       item.soon ? (
         <li class="flex min-h-11 items-center justify-between gap-3 border-t border-malam-700 px-3 py-2 text-tulang-400 first:border-t-0">
           {item.label}
-          <span class="readout border border-malam-600 px-1.5 text-[0.625rem] text-tulang-400">Coming Soon</span>
+          <span class="readout border border-malam-600 px-1.5 text-[0.625rem] text-tulang-400">Segera hadir</span>
         </li>
       ) : (
         <li class="border-t border-malam-700 first:border-t-0">
