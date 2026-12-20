@@ -1,9 +1,9 @@
-# Automated validation only. Production deployment is manual (spec §54–55).
+# Automated validation only. Cloudflare Pages builds and deploys from its own Git integration.
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
 
 concurrency:

@@ -178,7 +178,10 @@ content:
 
 ## Git and deployment
 
-- **Production deployment is manual.** Never add a workflow, hook or config that deploys to production automatically
-  on push or merge. CI only validates.
-- Work on a branch and open a pull request against `main`; keep each PR focused on one change.
+- **Cloudflare Pages deploys from Git.** The Pages project is connected to GitHub: every push to `main` builds and
+  deploys production (`npm run build:strict`, output `dist`), and other branches get preview deployments. A merge to
+  `main` is a release, so only merge work that passes `npm run validate`.
+- **Branches:** small changes go on a branch with a pull request against `main`. Larger batches of work collect on
+  `dev` first, then merge from `dev` into `main` when ready. Keep each PR focused on one change.
+- GitHub Actions CI only validates; do not add a deploy workflow (Pages builds the site itself).
 - Do not commit `dist/`, `.astro/`, `node_modules/`, `.env` or media that belongs on R2.
