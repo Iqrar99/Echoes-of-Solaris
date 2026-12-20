@@ -1,0 +1,53 @@
+---
+/**
+ * A titled grid of linked Resonator portraits, shared by the Resonator page ("Resonator terkait") and the Act page.
+ * Callers pass only Resonators that have a page (see `linkableCharacters`), so every tile links somewhere real.
+ */
+interface Props {
+  id: string;
+  title: string;
+  items: readonly { slug: string; name: string; portrait?: string | undefined }[];
+  class?: string | undefined;
+  /** Grid columns per breakpoint. */
+  columns?: string | undefined;
+}
+
+const { id, title, items, class: className, columns = 'grid-cols-4 sm:grid-cols-6 lg:grid-cols-4' } = Astro.props;
+---
+
+<section aria-labelledby={id} class={className}>
+  <h2 id={id} class="font-wide scroll-mt-6 text-2xl font-bold tracking-[-0.01em] text-balance text-tulang-50">
+    {title}
+  </h2>
+  <ul class:list={['mt-4 grid gap-x-3 gap-y-4', columns]}>
+    {items.map((related) => (
+      <li>
+        <a href={`/resonators/${related.slug}`} class="group block">
+          <span class="relative block aspect-square overflow-hidden border border-malam-700 bg-malam-800 transition-colors duration-200 group-hover:border-tulang-200">
+            {related.portrait ? (
+              <img
+                src={related.portrait}
+                alt=""
+                width="128"
+                height="128"
+                loading="lazy"
+                decoding="async"
+                class="size-full object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                class="font-wide absolute inset-0 grid place-items-center text-lg font-bold text-malam-600"
+              >
+                {related.name.charAt(0)}
+              </span>
+            )}
+          </span>
+          <span class="mt-1.5 block text-sm leading-snug font-semibold break-words text-tulang-50 decoration-1 underline-offset-4 group-hover:underline">
+            {related.name}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
