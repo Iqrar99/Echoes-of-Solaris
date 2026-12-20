@@ -1,0 +1,20 @@
+---
+/** Audio label on Resonator index tiles and in that page's badge legend. */
+interface Props {
+  /** Visible text: the track length (`m:ss`), or "Audio" when it is unknown. */
+  label?: string | undefined;
+}
+
+const { label = 'Audio' } = Astro.props;
+---
+
+<span class="inline-flex items-center gap-1 border border-malam-600 px-1.5 py-px text-[0.6875rem] text-tulang-200 tabular-nums">
+  <svg viewBox="0 0 12 12" aria-hidden="true" class="size-2.5 fill-current">
+    <rect x="0.5" y="4" width="1.6" height="4" rx="0.8"></rect>
+    <rect x="3.5" y="2" width="1.6" height="8" rx="0.8"></rect>
+    <rect x="6.5" y="0.5" width="1.6" height="11" rx="0.8"></rect>
+    <rect x="9.5" y="3" width="1.6" height="6" rx="0.8"></rect>
+  </svg>
+  <slot />
+  {label}
+</span>

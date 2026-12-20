@@ -7,6 +7,7 @@
  */
 import { getCollection } from 'astro:content';
 
+import AudioBadge from '@/components/ui/AudioBadge.astro';
 import Kicker from '@/components/ui/Kicker.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -22,6 +23,8 @@ const optionOf = (group: typeof attributeGroup | typeof weaponGroup, value: stri
   group.options.find((option) => option.value === value);
 
 const total = resonators.length;
+const hasAudio = resonators.some((entry) => entry.data.audioSummary ?? entry.data.audioDetail);
+const hasSpoiler = resonators.some((entry) => entry.data.spoiler);
 const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : `${shown} dari ${total} Resonator`);
 ---
 
@@ -145,10 +148,31 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
           </div>
         </form>
 
-        <div class="mt-8 flex min-h-11 items-center border-t border-malam-700 pt-4">
+        <div class="mt-8 flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-malam-700 pt-4">
           <p id="resonator-count" class="text-sm text-tulang-400 tabular-nums" aria-live="polite">
             {countLabel(total)}
           </p>
+          {/* Key for the tile badges, drawn with the same badges so first-time visitors can read them. */}
+          {(hasAudio || hasSpoiler) && (
+            <dl class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-tulang-400">
+              {hasSpoiler && (
+                <div class="flex items-center gap-1.5">
+                  <dt>
+                    <SpoilerBadge short />
+                  </dt>
+                  <dd>Kisah terkait Main Story</dd>
+                </div>
+              )}
+              {hasAudio && (
+                <div class="flex items-center gap-1.5">
+                  <dt>
+                    <AudioBadge />
+                  </dt>
+                  <dd>Ada ringkasan audio, beserta durasinya</dd>
+                </div>
+              )}
+            </dl>
+          )}
         </div>
 
         <ul
@@ -250,18 +274,15 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                   {(audio || spoiler || status === 'draft') && (
                     <p class="mt-1.5 flex flex-wrap gap-1">
                       {audio && (
-                        <span class="inline-flex items-center gap-1 border border-malam-600 px-1.5 py-px text-[0.6875rem] text-tulang-200 tabular-nums">
-                          <svg viewBox="0 0 12 12" aria-hidden="true" class="size-2.5 fill-current">
-                            <rect x="0.5" y="4" width="1.6" height="4" rx="0.8" />
-                            <rect x="3.5" y="2" width="1.6" height="8" rx="0.8" />
-                            <rect x="6.5" y="0.5" width="1.6" height="11" rx="0.8" />
-                            <rect x="9.5" y="3" width="1.6" height="6" rx="0.8" />
-                          </svg>
-                          <span class="sr-only">Ringkasan audio</span>
-                          {audioDuration ?? 'Audio'}
-                        </span>
+                        <AudioBadge label={audioDuration}>
+                          <span class="sr-only">{audioDuration ? 'Ada ringkasan audio, durasi' : 'Ada ringkasan'}</span>
+                        </AudioBadge>
                       )}
-                      {spoiler && <SpoilerBadge short />}
+                      {spoiler && (
+                        <SpoilerBadge short>
+                          <span class="sr-only">: kisah terkait Main Story</span>
+                        </SpoilerBadge>
+                      )}
                       {status === 'draft' && (
                         <span class="border border-malam-600 px-1.5 py-px text-[0.6875rem] text-tulang-400">Draf</span>
                       )}
