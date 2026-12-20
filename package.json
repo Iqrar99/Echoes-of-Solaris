@@ -13,7 +13,7 @@
     "build:strict": "node scripts/build-strict.mjs",
     "preview": "astro preview",
     "audio:compress": "node scripts/compress-audio.mjs",
-    "check": "astro check && tsc -p workers/api",
+    "check": "astro check && tsc -p workers/api && tsc -p functions",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
