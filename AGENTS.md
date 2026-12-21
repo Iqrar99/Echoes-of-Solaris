@@ -200,7 +200,8 @@ content:
 - **Cloudflare Pages deploys from Git.** The Pages project is connected to GitHub: every push to `main` builds and
   deploys production (`npm run build:strict`, output `dist`), and other branches get preview deployments. A merge to
   `main` is a release, so only merge work that passes `npm run validate`.
-- **Branches:** small changes go on a branch with a pull request against `main`. Larger batches of work collect on
-  `dev` first, then merge from `dev` into `main` when ready. Keep each PR focused on one change.
+- **Branches:** all work goes through `dev`: branch from `dev` and open the pull request against `dev`; the owner merges
+  `dev` into `main` when ready. Only the repository owner may send a small change straight to `main` (on a branch with a
+  pull request against `main`). Keep each PR focused on one change.
 - GitHub Actions CI only validates; do not add a deploy workflow (Pages builds the site itself).
 - Do not commit `dist/`, `.astro/`, `node_modules/`, `.env` or media that belongs on R2.

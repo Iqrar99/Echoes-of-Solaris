@@ -153,7 +153,7 @@ Untuk masalah kode atau saran fitur, buka issue di GitHub.
 - `main` adalah production. Setiap push ke `main` otomatis membangun dan men-deploy situs melalui Cloudflare Pages.
   Jangan pernah membuka pull request langsung ke `main`.
 - `dev` adalah cabang kerja. Buat cabang dari `dev` dan arahkan pull request ke `dev`. Maintainer menggabungkan `dev`
-  ke `main` saat siap rilis.
+  ke `main` saat siap rilis. Hanya pemilik repositori yang boleh mengirim perubahan kecil langsung ke `main`.
 - Cabang selain `main` mendapat preview deployment.
 - Satu pull request untuk satu perubahan yang terfokus.
 

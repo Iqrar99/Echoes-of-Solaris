@@ -155,7 +155,7 @@ For code issues or feature suggestions, open a GitHub issue.
 - `main` is production. Every push to `main` builds and deploys the site through Cloudflare Pages. Never open a pull
   request straight to `main`.
 - `dev` is the working branch. Branch from `dev` and target your pull request at `dev`. The maintainer merges `dev`
-  into `main` when a release is ready.
+  into `main` when a release is ready. Only the repository owner may send small changes straight to `main`.
 - Branches other than `main` get preview deployments.
 - Keep each pull request focused on one change.
 
