@@ -2,7 +2,7 @@
 /**
  * Resonator index (spec §10, §24): every visible Resonator as a portrait tile,
  * alphabetically, filterable by attribute, weapon and rarity and sortable by
- * name, rarity or (once versions differ) release. Audio stays on each
+ * name or (once versions differ) release. Audio stays on each
  * Resonator's own page. Without JavaScript every tile shows A-Z and the
  * controls stay hidden (CSS `scripting: none`, so with JavaScript the form holds
  * its space from first paint instead of shifting the grid down). The filter
@@ -26,7 +26,6 @@ const resonators = (await getCollection('characters', (entry) => isVisible(entry
 const sortOptions = [
   { value: 'name-asc', label: 'Nama A–Z' },
   { value: 'name-desc', label: 'Nama Z–A' },
-  { value: 'rarity', label: 'Bintang tertinggi' },
   ...(hasReleaseOrder(resonators.map((entry) => entry.data)) ? [{ value: 'release', label: 'Rilis terbaru' }] : []),
 ];
 
@@ -388,6 +387,27 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
   .filter-panel:not([data-open]) {
     display: none;
   }
+  /* Opening drops each filter group in from above, one after another; closing is instant so nothing lingers. */
+  @media (prefers-reduced-motion: no-preference) {
+    .filter-panel[data-open] > * {
+      animation: filter-reveal 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    .filter-panel[data-open] > :nth-child(2) {
+      animation-delay: 50ms;
+    }
+    .filter-panel[data-open] > :nth-child(3) {
+      animation-delay: 100ms;
+    }
+    .filter-panel[data-open] > :nth-child(4) {
+      animation-delay: 150ms;
+    }
+  }
+  @keyframes filter-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
   /* Hover on a Resonator tile: the portrait pushes in slowly, like a camera settling on a face. */
   .tile-portrait {
     transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -414,7 +434,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
     sortFromParams,
   } from '@/lib/resonator-filter';
 
-  // Filters are an enhancement: the selection mirrors the URL (?q=jin&attribute=aero&weapon=sword&rarity=5&sort=rarity).
+  // Filters are an enhancement: the selection mirrors the URL (?q=jin&attribute=aero&weapon=sword&rarity=5&sort=name-desc).
   // The name search narrows whatever the filters leave; the sort reorders what remains.
   const form = document.querySelector<HTMLFormElement>('#resonator-filter');
   const items = [...document.querySelectorAll<HTMLLIElement>('[data-resonators] > li')];
@@ -442,7 +462,6 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
       const compare = compareResonators(sort);
       const fields = (item: HTMLLIElement) => ({
         name: item.dataset['name'] ?? '',
-        rarity: Number(item.dataset['rarity'] ?? 0),
         releaseVersion: item.dataset['release'],
       });
       list.append(...[...items].sort((a, b) => compare(fields(a), fields(b))));

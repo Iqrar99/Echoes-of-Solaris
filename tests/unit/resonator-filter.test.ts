@@ -54,9 +54,9 @@ describe('matchesName', () => {
 });
 
 describe('sortFromParams', () => {
-  const available = ['name-asc', 'name-desc', 'rarity'];
+  const available = ['name-asc', 'name-desc'];
   it('reads a known, available sort', () => {
-    expect(sortFromParams(new URLSearchParams('sort=rarity'), available)).toBe('rarity');
+    expect(sortFromParams(new URLSearchParams('sort=name-desc'), available)).toBe('name-desc');
   });
   it('falls back to A-Z for missing, unknown or unavailable values', () => {
     expect(sortFromParams(new URLSearchParams(''), available)).toBe('name-asc');
@@ -79,9 +79,6 @@ describe('compareResonators', () => {
   it('sorts by name both ways', () => {
     expect(names('name-asc')).toEqual(['Aalto', 'Augusta', 'Chixia', 'Jiyan', 'Lynae']);
     expect(names('name-desc')).toEqual(['Lynae', 'Jiyan', 'Chixia', 'Augusta', 'Aalto']);
-  });
-  it('puts the highest rarity first, then A-Z', () => {
-    expect(names('rarity')).toEqual(['Augusta', 'Jiyan', 'Lynae', 'Aalto', 'Chixia']);
   });
   it('puts the newest version first, compares versions as numbers, then A-Z, unknown last', () => {
     expect(names('release')).toEqual(['Lynae', 'Augusta', 'Chixia', 'Jiyan', 'Aalto']);

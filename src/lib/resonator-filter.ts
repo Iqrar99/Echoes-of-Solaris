@@ -43,12 +43,11 @@ export function matchesName(name: string, query: string): boolean {
 }
 
 /** Sort orders for the index; the values are the English `?sort=` query values. `name-asc` is the default. */
-export const resonatorSorts = ['name-asc', 'name-desc', 'rarity', 'release'] as const;
+export const resonatorSorts = ['name-asc', 'name-desc', 'release'] as const;
 export type ResonatorSort = (typeof resonatorSorts)[number];
 
 export interface SortableResonator {
   name: string;
-  rarity?: number | undefined;
   releaseVersion?: string | undefined;
 }
 
@@ -83,8 +82,6 @@ export function compareResonators(sort: ResonatorSort): (a: SortableResonator, b
   switch (sort) {
     case 'name-desc':
       return (a, b) => byName(b, a);
-    case 'rarity':
-      return (a, b) => (b.rarity ?? 0) - (a.rarity ?? 0) || byName(a, b);
     case 'release':
       return (a, b) => compareRelease(a.releaseVersion, b.releaseVersion) || byName(a, b);
     default:
