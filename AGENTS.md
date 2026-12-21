@@ -128,6 +128,9 @@ content:
 - **`lastUpdated`** is a `YYYY-MM-DD` date. Update it whenever the content of an entry meaningfully changes.
 - **Assets** are root-relative paths (`/images/...`) or `https://` URLs (R2). Large media belongs on R2, not in the
   repo.
+- **Resonator covers** are the exception: the files live in `src/assets/images/resonators/<slug>-cover.webp` (not
+  `public/`) so astro:assets builds a srcset, but frontmatter still writes `cover: /images/resonators/<slug>-cover.webp`.
+  `coverAsset` in `src/data/covers.ts` maps the path to the file; the OG card reads it from `src/assets` too.
 - **Audio is `.m4a` only and named by its R2 object key** (`audioSummary: jiyan.m4a`), never the full bucket URL. The
   site prefixes `PUBLIC_R2_URL` (`audioUrl` in `src/lib/url.ts`); unset, it falls back to `public/audio/`. The key
   matches the file's path under `audio-out/` from `npm run audio:compress`. Production sets `PUBLIC_R2_URL=/audio`:

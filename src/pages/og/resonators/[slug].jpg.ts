@@ -24,8 +24,10 @@ export const getStaticPaths = (async () => {
   }));
 }) satisfies GetStaticPaths;
 
-// Builds run from the project root (npm scripts, Cloudflare Pages).
-const publicFile = (path: string) => readFile(join(process.cwd(), 'public', path));
+// Builds run from the project root (npm scripts, Cloudflare Pages). Covers moved to `src/assets` for srcset
+// (`@/data/covers`) keep their `/images/...` frontmatter path, so look there when `public` has no such file.
+const localFile = (path: string) =>
+  readFile(join(process.cwd(), 'public', path)).catch(() => readFile(join(process.cwd(), 'src/assets', path)));
 
 async function loadArt(src: string): Promise<Buffer> {
   if (src.startsWith('https://')) {
@@ -33,7 +35,7 @@ async function loadArt(src: string): Promise<Buffer> {
     if (!response.ok) throw new Error(`Gagal mengambil gambar ${src}: ${response.status}`);
     return Buffer.from(await response.arrayBuffer());
   }
-  return publicFile(src);
+  return localFile(src);
 }
 
 // Alpha mask that fades the art's left edge out, so it melts into the card instead of cutting a hard line.

@@ -8,6 +8,7 @@
  */
 import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri';
 import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 
 import AudioSummary from '@/components/audio/AudioSummary.astro';
@@ -20,6 +21,7 @@ import TocFab from '@/components/navigation/TocFab.astro';
 import GhostText from '@/components/ui/GhostText.astro';
 import InlineText from '@/components/ui/InlineText.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
+import { coverAsset } from '@/data/covers';
 import { resonatorIcon, resonatorOption } from '@/data/resonators';
 import { getSchedule } from '@/data/schedule';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -137,6 +139,8 @@ if (note) toc.push({ slug: 'catatan', text: 'Catatan Penerjemah', depth: 2 });
 
 // The page shows half-body art (`cover`); the square head icon (`portrait`) is only for tiles and link previews.
 const image = data.cover;
+// Local covers get a srcset from astro:assets; an https URL (or a missing file) falls back to a plain img.
+const coverImage = coverAsset(image);
 const seconds = (value: string | undefined) => (value === undefined ? undefined : parseDuration(value));
 // Summary first: it is the default mode; the deep dive follows (spec: two audio modes per Resonator).
 const audioModes = [
@@ -231,16 +235,28 @@ const updated = data.lastUpdated.toISOString().slice(0, 10);
 
         {image && (
           <figure class="cover-art mt-8 aspect-[6/5] max-w-md overflow-hidden md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:aspect-[4/5] md:max-w-none md:self-end lg:-mb-28">
-            <img
-              src={image}
-              alt={`Potret ${data.name}`}
-              width="704"
-              height="880"
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-              class="h-full w-full object-cover object-top"
-            />
+            {coverImage ? (
+              <Image
+                src={coverImage}
+                alt={`Potret ${data.name}`}
+                widths={[320, 448, 576, coverImage.width]}
+                sizes="(min-width: 64rem) 24rem, (min-width: 48rem) 16rem, min(28rem, calc(100vw - 2rem))"
+                loading="eager"
+                fetchpriority="high"
+                class="h-full w-full object-cover object-top"
+              />
+            ) : (
+              <img
+                src={image}
+                alt={`Potret ${data.name}`}
+                width="704"
+                height="880"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                class="h-full w-full object-cover object-top"
+              />
+            )}
           </figure>
         )}
 
