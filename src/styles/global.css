@@ -104,6 +104,29 @@
     text-wrap: balance;
   }
 
+  /*
+   * The mobile table of contents (a native <details>) slides open and shut. Browsers without
+   * ::details-content or interpolate-size simply open it instantly, as before.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .toc-mobile {
+      interpolate-size: allow-keywords;
+    }
+    .toc-mobile::details-content {
+      block-size: 0;
+      opacity: 0;
+      overflow-y: clip;
+      transition:
+        block-size 300ms var(--ease-out-expo),
+        opacity 200ms ease-out,
+        content-visibility 300ms allow-discrete;
+    }
+    .toc-mobile[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

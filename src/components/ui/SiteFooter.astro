@@ -126,33 +126,40 @@ const headingClass = 'readout text-tulang-400';
 
       <div>
         <h2 class={headingClass}>Kontak</h2>
-        <a href={`mailto:${site.email}`} class:list={[linkClass, 'mt-2 gap-2 text-sm break-all']}>
-          <svg
-            viewBox="0 0 20 20"
-            aria-hidden="true"
-            class="size-5 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-          >
-            <rect x="2.5" y="4.5" width="15" height="11"></rect>
-            <path d="m3 5.5 7 5.5 7-5.5" stroke-linejoin="round"></path>
-          </svg>
-          {site.email}
-        </a>
-        <a href={reportFallback} data-report-open class:list={[linkClass, 'gap-2 text-sm']}>
-          <svg
-            viewBox="0 0 20 20"
-            aria-hidden="true"
-            class="size-5 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-          >
-            <path d="M4.5 17.5v-14h10l-2 3.5 2 3.5h-10" stroke-linejoin="round"></path>
-          </svg>
-          Lapor kesalahan
-        </a>
+        {/* One row per contact link, like the Jelajahi list: inline links would sit side by side on phones. */}
+        <ul class="mt-2 text-sm">
+          <li>
+            <a href={`mailto:${site.email}`} class:list={[linkClass, 'gap-2 break-all']}>
+              <svg
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+                class="size-5 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              >
+                <rect x="2.5" y="4.5" width="15" height="11"></rect>
+                <path d="m3 5.5 7 5.5 7-5.5" stroke-linejoin="round"></path>
+              </svg>
+              {site.email}
+            </a>
+          </li>
+          <li>
+            <a href={reportFallback} data-report-open class:list={[linkClass, 'gap-2']}>
+              <svg
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+                class="size-5 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              >
+                <path d="M4.5 17.5v-14h10l-2 3.5 2 3.5h-10" stroke-linejoin="round"></path>
+              </svg>
+              Lapor kesalahan
+            </a>
+          </li>
+        </ul>
         <h2 class:list={[headingClass, 'mt-6']}>Dukung</h2>
         <a
           href={site.support}

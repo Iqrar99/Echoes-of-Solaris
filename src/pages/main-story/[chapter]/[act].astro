@@ -14,6 +14,7 @@ import ReportPrompt from '@/components/ui/ReportPrompt.astro';
 import SupportCard from '@/components/ui/SupportCard.astro';
 import Kicker from '@/components/ui/Kicker.astro';
 import BackToTop from '@/components/ui/BackToTop.astro';
+import TocFab from '@/components/navigation/TocFab.astro';
 import InlineText from '@/components/ui/InlineText.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -195,9 +196,9 @@ const relatedCharacters = sortByName(
       </div>
     </header>
 
-    <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_14rem]">
+    <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,max-content)_14rem] lg:gap-x-40">
       {toc.length > 1 && (
-        <details class="group mb-10 border-y border-malam-700 lg:hidden">
+        <details class="toc-mobile group mb-10 border-y border-malam-700 lg:hidden">
           <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold text-tulang-50 [&::-webkit-details-marker]:hidden">
             Daftar isi
             <svg
@@ -318,6 +319,7 @@ const relatedCharacters = sortByName(
     <ReportPrompt class="mx-auto mt-16 max-w-6xl px-4" />
     <SupportCard class="mx-auto mt-6 max-w-6xl px-4" />
   </article>
+  {toc.length > 1 && <TocFab items={toc} />}
   <BackToTop />
 </BaseLayout>
 

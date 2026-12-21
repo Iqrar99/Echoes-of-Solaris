@@ -1,11 +1,13 @@
 /**
- * Marks the section being read in a desktop table of contents (`[data-toc]` links) and keeps that link visible
- * inside the list, which scrolls on its own (`[data-toc-scroll]`) when it is taller than the viewport.
- * Without JavaScript the links still jump.
+ * Marks the section being read in every table of contents on the page (`[data-toc]` links: the desktop sidebar and
+ * the mobile floating panel) and keeps the sidebar link visible inside its list, which scrolls on its own
+ * (`[data-toc-scroll]`) when it is taller than the viewport. Without JavaScript the links still jump.
  */
-const links = new Map(
-  [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')].map((link) => [link.dataset['toc'], link]),
-);
+const links = new Map<string | undefined, HTMLAnchorElement[]>();
+for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-toc]')) {
+  const id = link.dataset['toc'];
+  links.set(id, [...(links.get(id) ?? []), link]);
+}
 const targets = [...links.keys()]
   .map((id) => (id ? document.getElementById(id) : null))
   .filter((target) => target !== null);
@@ -16,10 +18,11 @@ if (targets.length > 0) {
     const line = window.innerHeight / 3;
     let current = targets[0];
     for (const target of targets) if (target.getBoundingClientRect().top <= line) current = target;
-    for (const [id, link] of links) link.setAttribute('aria-current', String(id === current?.id));
+    for (const [id, group] of links)
+      for (const link of group) link.setAttribute('aria-current', String(id === current?.id));
     if (current?.id !== shown) {
       shown = current?.id;
-      reveal(links.get(shown ?? ''));
+      for (const link of links.get(shown) ?? []) reveal(link);
     }
   };
   // Scrolls only the list, never the page, and only when the active link is hidden or under a fade.

@@ -1,0 +1,156 @@
+---
+/**
+ * Mobile table of contents that floats above the back-to-top button, so a reader deep in a story can jump between
+ * scenes without scrolling back to the inline "Daftar isi". It is a native popover: outside taps and Esc close it,
+ * and the button opens it even without JavaScript. The script only shows the button once the reader is a screen
+ * down (matching BackToTop) and the inline list is off screen, keeps aria-expanded in step, and closes the panel after a jump. Hidden from `lg`, where
+ * the sticky sidebar table of contents takes over.
+ */
+interface Props {
+  items: { slug: string; text: string; depth: number }[];
+}
+
+const { items } = Astro.props;
+---
+
+<button
+  type="button"
+  id="toc-fab"
+  popovertarget="toc-fab-panel"
+  aria-controls="toc-fab-panel"
+  aria-expanded="false"
+  aria-label="Daftar isi"
+  class="fixed right-4 bottom-[4.25rem] z-40 grid size-11 translate-y-2 place-items-center chamfer bg-tulang-50 text-malam-950 opacity-0 transition-[opacity,translate,scale,background-color] duration-300 ease-(--ease-out-expo) hover:bg-tulang-200 active:scale-90 aria-expanded:bg-surya-400 data-[shown]:translate-y-0 data-[shown]:opacity-100 sm:right-6 sm:bottom-[4.75rem] lg:hidden"
+  hidden
+>
+  <svg
+    viewBox="0 0 20 20"
+    aria-hidden="true"
+    class="col-start-1 row-start-1 size-5 transition-[opacity,rotate] duration-300 ease-(--ease-out-expo) in-aria-expanded:rotate-90 in-aria-expanded:opacity-0"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+  >
+    <path d="M4 5h12M4 10h12M8 15h8" stroke-linecap="round"></path>
+  </svg>
+  <svg
+    viewBox="0 0 20 20"
+    aria-hidden="true"
+    class="col-start-1 row-start-1 size-5 -rotate-90 opacity-0 transition-[opacity,rotate] duration-300 ease-(--ease-out-expo) in-aria-expanded:rotate-0 in-aria-expanded:opacity-100"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+  >
+    <path d="m5 5 10 10M15 5 5 15" stroke-linecap="round"></path>
+  </svg>
+</button>
+
+<nav
+  id="toc-fab-panel"
+  popover
+  aria-label="Daftar isi"
+  class="toc-fab-panel fixed inset-auto right-4 bottom-[7.5rem] m-0 flex max-h-[min(28rem,calc(100dvh-10rem))] w-[min(20rem,calc(100vw-2rem))] flex-col chamfer border-t-2 border-surya-400 bg-malam-800 p-0 text-tulang-200 sm:right-6 sm:bottom-[8rem] lg:hidden"
+>
+  <p class="readout px-4 pt-3 pb-2 text-tulang-400">Daftar isi</p>
+  <div class="overflow-y-auto overscroll-contain px-4 pb-3" data-toc-fab-scroll>
+    <ol class="border-l border-malam-600">
+      {items.map((item) => (
+        <li>
+          <a
+            href={`#${item.slug}`}
+            data-toc={item.slug}
+            class:list={[
+              '-ml-px flex min-h-11 items-center border-l-2 border-transparent py-1 text-sm leading-snug hover:text-tulang-50 aria-[current=true]:border-surya-400 aria-[current=true]:text-tulang-50',
+              item.depth === 3 ? 'pl-7 text-tulang-400' : 'pl-4',
+            ]}
+          >
+            {item.text}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</nav>
+
+<style>
+  /* The panel grows out of the button's corner; closing plays it in reverse before the popover leaves the top layer. */
+  @media (prefers-reduced-motion: no-preference) {
+    .toc-fab-panel {
+      transform-origin: bottom right;
+      transition:
+        opacity 200ms ease-out,
+        translate 300ms var(--ease-out-expo),
+        scale 300ms var(--ease-out-expo),
+        overlay 300ms allow-discrete,
+        display 300ms allow-discrete;
+      opacity: 0;
+      translate: 0 0.75rem;
+      scale: 0.92;
+    }
+    .toc-fab-panel:popover-open {
+      opacity: 1;
+      translate: 0;
+      scale: 1;
+    }
+    @starting-style {
+      .toc-fab-panel:popover-open {
+        opacity: 0;
+        translate: 0 0.75rem;
+        scale: 0.92;
+      }
+    }
+  }
+
+  /* A light dismiss target, so tapping the page behind closes the panel instead of following a link. */
+  .toc-fab-panel::backdrop {
+    background: transparent;
+  }
+</style>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('#toc-fab');
+  const panel = document.querySelector<HTMLElement>('#toc-fab-panel');
+  if (button && panel) {
+    button.hidden = false;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      // Waits while the page's own open list is on screen: a long one would otherwise get a second list on top.
+      const inline = document.querySelector('.toc-mobile')?.getBoundingClientRect();
+      const inlineInView = inline !== undefined && inline.bottom > 0 && inline.top < window.innerHeight;
+      const shown = window.scrollY > window.innerHeight && !inlineInView;
+      button.toggleAttribute('data-shown', shown);
+      // Out of reach while invisible, so keyboard users never tab onto a hidden control.
+      button.inert = !shown;
+      if (!shown && panel.matches(':popover-open')) panel.hidePopover();
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    update();
+
+    panel.addEventListener('toggle', (event) => {
+      const open = (event as ToggleEvent).newState === 'open';
+      button.setAttribute('aria-expanded', String(open));
+      if (!open) return;
+      // Start at the section being read (marked by toc-highlight.ts): centre it in the list and focus it.
+      const box = panel.querySelector<HTMLElement>('[data-toc-fab-scroll]');
+      const current =
+        panel.querySelector<HTMLAnchorElement>('[aria-current="true"]') ?? panel.querySelector<HTMLAnchorElement>('a');
+      if (box && current)
+        box.scrollTop = current.offsetTop - box.offsetTop - (box.clientHeight - current.offsetHeight) / 2;
+      current?.focus({ preventScroll: true });
+    });
+
+    // The link's own jump scrolls the page; the panel just gets out of the way.
+    panel.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) panel.hidePopover();
+    });
+  }
+</script>
