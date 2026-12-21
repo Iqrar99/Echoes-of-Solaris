@@ -4,39 +4,42 @@
  * switch (`role="switch"`, on = light paper): a gold chamfered thumb slides between the sun and the moon, and a
  * readout beside it names the current theme, so readers see which theme is on instead of guessing what a press
  * does. Its look follows `<html data-reading-theme>` in CSS, which the init script sets before paint, so it never
- * flips after load; the script keeps `aria-checked` in step. On phones it takes its own centred row under the bar's
- * links (so those keep the full width); from `sm` it closes the bar after a hairline. It needs JavaScript, so it is hidden when scripting is
- * off and the page stays in the dark default.
+ * flips after load; the script keeps `aria-checked` in step. Only the switch itself is the button: the readout
+ * and the rest of the row ignore taps. On phones it takes its own right-aligned row under the bar's links (so those
+ * keep the full width); from `sm` it closes the bar after a hairline. It needs JavaScript, so it is hidden when
+ * scripting is off and the page stays in the dark default.
  */
 ---
 
-<button
-  type="button"
-  role="switch"
-  aria-checked="false"
-  aria-label="Mode baca terang"
-  data-reading-theme-toggle
-  class="reading-theme-switch group -mx-4 inline-flex min-h-12 flex-none items-center justify-center gap-2.5 self-stretch border-t border-malam-700 text-tulang-400 sm:mx-0 sm:border-t-0 sm:border-l sm:pl-4"
->
-  <span class="readout state-label transition-colors duration-200 group-hover:text-tulang-50" aria-hidden="true">
+<div class="reading-theme-switch -mx-4 flex min-h-12 flex-none items-center justify-end gap-2.5 self-stretch border-t border-malam-700 px-4 sm:mx-0 sm:border-t-0 sm:border-l sm:pr-0 sm:pl-4">
+  <span class="readout state-label text-tulang-400" aria-hidden="true">
     <span class="label-dark">Gelap</span>
     <span class="label-light">Terang</span>
   </span>
-  <span class="track chamfer relative grid h-9 w-19 grid-cols-2 place-items-center border border-malam-500 bg-malam-950 transition-colors duration-200 group-hover:border-tulang-400">
-    <span class="thumb absolute top-0.75 left-0.75 h-[calc(100%-0.375rem)] w-[calc(50%-0.375rem)] bg-surya-400"></span>
-    <svg viewBox="0 0 20 20" aria-hidden="true" class="icon-sun relative size-4" fill="none" stroke="currentColor">
-      <circle cx="10" cy="10" r="3.4" stroke-width="1.6"></circle>
-      <path
-        d="M10 1.75v2M10 16.25v2M1.75 10h2M16.25 10h2M4.17 4.17l1.41 1.41M14.42 14.42l1.41 1.41M4.17 15.83l1.41-1.41M14.42 5.58l1.41-1.41"
-        stroke-width="1.6"
-        stroke-linecap="round"
-      ></path>
-    </svg>
-    <svg viewBox="0 0 20 20" aria-hidden="true" class="icon-moon relative size-4" stroke="currentColor">
-      <path d="M16.5 12.6A7 7 0 0 1 7.4 3.5a7 7 0 1 0 9.1 9.1Z" stroke-width="1.6" stroke-linejoin="round"></path>
-    </svg>
-  </span>
-</button>
+  <button
+    type="button"
+    role="switch"
+    aria-checked="false"
+    aria-label="Mode baca terang"
+    data-reading-theme-toggle
+    class="group grid min-h-11 flex-none place-items-center [-webkit-tap-highlight-color:transparent]"
+  >
+    <span class="track chamfer relative grid h-9 w-19 grid-cols-2 place-items-center border border-malam-500 bg-malam-950 transition-colors duration-200 group-hover:border-tulang-400">
+      <span class="thumb absolute top-0.75 left-0.75 h-[calc(100%-0.375rem)] w-[calc(50%-0.375rem)] bg-surya-400"></span>
+      <svg viewBox="0 0 20 20" aria-hidden="true" class="icon-sun relative size-4" fill="none" stroke="currentColor">
+        <circle cx="10" cy="10" r="3.4" stroke-width="1.6"></circle>
+        <path
+          d="M10 1.75v2M10 16.25v2M1.75 10h2M16.25 10h2M4.17 4.17l1.41 1.41M14.42 14.42l1.41 1.41M4.17 15.83l1.41-1.41M14.42 5.58l1.41-1.41"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        ></path>
+      </svg>
+      <svg viewBox="0 0 20 20" aria-hidden="true" class="icon-moon relative size-4" stroke="currentColor">
+        <path d="M16.5 12.6A7 7 0 0 1 7.4 3.5a7 7 0 1 0 9.1 9.1Z" stroke-width="1.6" stroke-linejoin="round"></path>
+      </svg>
+    </span>
+  </button>
+</div>
 
 <style>
   @media (scripting: none) {
