@@ -11,8 +11,7 @@
 <h1 align="center">Echoes of Solaris</h1>
 
 <p align="center">
-  An Indonesian-language <strong>Wuthering Waves</strong> lore site: Resonator backstories, the Main Story and Companion
-  Quests, with audio summaries, reading progress and search.
+  An Indonesian-language <strong>Wuthering Waves</strong> lore site: Resonator backstories, the Main Story and Quests, with audio summaries, reading progress and search.
 </p>
 
 <p align="center">
@@ -47,7 +46,7 @@
 ## About
 
 Echoes of Solaris tells the story of Wuthering Waves in formal Indonesian: every Resonator's backstory, every Main Story
-Act and the Companion Quests. Text is translated from the official English game text, and every lore page carries a
+Act and the Quests. Text is translated from the official English game text, and every lore page carries a
 spoiler warning. Readers can listen to audio summaries, pick up where they left off and search the whole site.
 
 The site is static. Lore lives as MDX and YAML in Git and is validated at build time, so invalid content fails the

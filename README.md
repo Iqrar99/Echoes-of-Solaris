@@ -11,8 +11,7 @@
 <h1 align="center">Echoes of Solaris</h1>
 
 <p align="center">
-  Situs lore <strong>Wuthering Waves</strong> berbahasa Indonesia: latar belakang Resonator, Main Story, dan Companion
-  Quest, dengan ringkasan audio, progres membaca, dan pencarian.
+  Situs lore <strong>Wuthering Waves</strong> berbahasa Indonesia: latar belakang Resonator, Main Story, dan Quest, dengan ringkasan audio, progres membaca, dan pencarian.
 </p>
 
 <p align="center">
@@ -47,7 +46,7 @@
 ## Tentang
 
 Echoes of Solaris menyajikan kisah Wuthering Waves dalam bahasa Indonesia baku: latar belakang setiap Resonator, setiap
-Act Main Story, dan Companion Quest. Teks diterjemahkan dari teks resmi gim berbahasa Inggris, dan setiap halaman lore
+Act Main Story, dan Quest. Teks diterjemahkan dari teks resmi gim berbahasa Inggris, dan setiap halaman lore
 diberi tanda spoiler. Pembaca dapat mendengarkan ringkasan audio, melanjutkan bacaan dari posisi terakhir, dan mencari
 seluruh isi situs.
 
