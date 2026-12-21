@@ -74,6 +74,19 @@
   color: var(--color-tulang-200);
 }
 
+/* The light theme's ink, shared by the reading area and the floating buttons outside it. */
+:root[data-reading-theme='light'] {
+  --reading-light-ink: #1b1915;
+}
+
+/*
+ * The floating buttons (table of contents, back to top) stay dark-theme bone tiles, which vanish over paper. In the
+ * light theme an inset ink ring outlines them, so they read over both the paper story and the dark parts below it.
+ */
+:root[data-reading-theme='light'] :is(#toc-fab:not([aria-expanded='true']), #back-to-top) {
+  box-shadow: inset 0 0 0 1.5px var(--reading-light-ink);
+}
+
 :root[data-reading-theme='light'] [data-reading] {
   color-scheme: light;
   /* Paper grounds: the inset (950) is the palest, the header band (800) the deepest, as in the night order. */
@@ -84,7 +97,7 @@
   --color-malam-600: #b3ab97;
   --color-malam-500: #7a7363;
   /* Ink. */
-  --color-tulang-50: #1b1915;
+  --color-tulang-50: var(--reading-light-ink);
   --color-tulang-200: #38342c;
   --color-tulang-400: #5a554b;
   /* Golds darkened for paper; 300 stays the hover step, so it gets deeper instead of brighter. */
