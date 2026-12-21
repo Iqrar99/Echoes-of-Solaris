@@ -299,9 +299,9 @@ const updated = data.lastUpdated.toISOString().slice(0, 10);
 
     {/* The reading area: the bar and the story with its contents. Only this part follows the reading theme. */}
     <div data-reading class="pb-12 sm:pb-16">
-      {/* Reading bar, as on Act pages: back to the index, then the reading-theme switch. */}
+      {/* Reading bar, as on Act pages: back to the index, then the reading-theme switch (its own row on phones). */}
       <div class="border-b border-malam-700">
-        <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 text-sm">
+        <div class="mx-auto flex max-w-6xl flex-col px-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <a href="/resonators" class="group flex min-h-12 items-center gap-2 text-tulang-400 hover:text-tulang-50">
             <span aria-hidden="true">←</span>
             <span class="font-semibold text-tulang-50 group-hover:underline">Daftar Resonator</span>

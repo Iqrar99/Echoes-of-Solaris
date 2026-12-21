@@ -4,7 +4,8 @@
  * switch (`role="switch"`, on = light paper): a gold chamfered thumb slides between the sun and the moon, and a
  * readout beside it names the current theme, so readers see which theme is on instead of guessing what a press
  * does. Its look follows `<html data-reading-theme>` in CSS, which the init script sets before paint, so it never
- * flips after load; the script keeps `aria-checked` in step. It needs JavaScript, so it is hidden when scripting is
+ * flips after load; the script keeps `aria-checked` in step. On phones it takes its own centred row under the bar's
+ * links (so those keep the full width); from `sm` it closes the bar after a hairline. It needs JavaScript, so it is hidden when scripting is
  * off and the page stays in the dark default.
  */
 ---
@@ -15,7 +16,7 @@
   aria-checked="false"
   aria-label="Mode baca terang"
   data-reading-theme-toggle
-  class="reading-theme-switch group inline-flex min-h-12 flex-none items-center gap-2.5 self-stretch border-l border-malam-700 pl-3 text-tulang-400 sm:pl-4"
+  class="reading-theme-switch group -mx-4 inline-flex min-h-12 flex-none items-center justify-center gap-2.5 self-stretch border-t border-malam-700 text-tulang-400 sm:mx-0 sm:border-t-0 sm:border-l sm:pl-4"
 >
   <span class="readout state-label transition-colors duration-200 group-hover:text-tulang-50" aria-hidden="true">
     <span class="label-dark">Gelap</span>

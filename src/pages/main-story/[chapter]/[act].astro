@@ -211,11 +211,11 @@ const relatedCharacters = sortByName(
       </div>
       {/*
         A compact Previous/Next bar above the story, so readers can skip ahead without scrolling to the end. The
-        reading-theme switch closes the bar, outside the navigation list.
+        reading-theme switch closes the bar, outside the navigation list; on phones it drops to a second row.
       */}
       <div class="border-b border-malam-700">
-        <div class="mx-auto flex max-w-6xl items-stretch gap-3 px-4 sm:gap-4">
-          <nav aria-label="Navigasi Act" class="min-w-0 flex-1">
+        <div class="mx-auto flex max-w-6xl flex-col px-4 sm:flex-row sm:items-stretch sm:gap-4">
+          <nav aria-label="Navigasi Act" class="min-w-0 sm:flex-1">
             <ul class="flex items-stretch justify-between gap-4 text-sm">
               <li class="min-w-0">
                 <a
