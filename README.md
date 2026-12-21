@@ -1,7 +1,30 @@
-# Echoes of Solaris
+<p align="center">
+  <a href="https://echoes-of-solaris.pages.dev">
+    <img src="public/favicon.svg" alt="Logo Echoes of Solaris" width="96" height="96" />
+  </a>
+</p>
 
-Situs lore **Wuthering Waves** berbahasa Indonesia: latar belakang Resonator, Main Story, dan Companion Quest, dengan
-ringkasan audio, progres membaca, dan pencarian.
+<h1 align="center">Echoes of Solaris</h1>
+
+<p align="center">
+  Situs lore <strong>Wuthering Waves</strong> berbahasa Indonesia: latar belakang Resonator, Main Story, dan Companion
+  Quest, dengan ringkasan audio, progres membaca, dan pencarian.
+</p>
+
+<p align="center">
+  <a href="https://echoes-of-solaris.pages.dev"><img alt="Situs" src="https://img.shields.io/badge/situs-echoes--of--solaris.pages.dev-f5c542?style=flat-square&labelColor=111319" /></a>
+  <a href="https://github.com/Iqrar99/Echoes-of-Solaris/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Iqrar99/Echoes-of-Solaris/ci.yml?branch=main&style=flat-square&label=CI&labelColor=111319" /></a>
+  <a href="LICENSE"><img alt="Lisensi Apache 2.0" src="https://img.shields.io/github/license/Iqrar99/Echoes-of-Solaris?style=flat-square&labelColor=111319&color=b48cf2" /></a>
+  <a href="https://discord.gg/wwi"><img alt="Discord WWI" src="https://img.shields.io/badge/Discord-WWI-5865F2?style=flat-square&logo=discord&logoColor=white&labelColor=111319" /></a>
+</p>
+
+<p align="center">
+  <img alt="Astro" src="https://img.shields.io/badge/Astro-BC52EE?style=flat-square&logo=astro&logoColor=white" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" />
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
+  <img alt="MDX" src="https://img.shields.io/badge/MDX-1B1F24?style=flat-square&logo=mdx&logoColor=white" />
+  <img alt="Cloudflare Pages" src="https://img.shields.io/badge/Cloudflare_Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white" />
+</p>
 
 > Situs penggemar tidak resmi. Wuthering Waves dan seluruh kekayaan intelektual terkait adalah milik pemegang haknya.
 
@@ -153,7 +176,9 @@ personal data is sent. Without JavaScript the link opens an email to the site ad
 Setup, once:
 
 1. Discord: Server Settings → Integrations → Webhooks → New Webhook, pick the channel, copy the URL. Never commit it or
-   paste it anywhere public; treat it as a password.
+   paste it anywhere public; treat it as a password. For a **forum channel**, create the webhook on the forum itself
+   and append `?thread_id=<post id>` (right-click the post → Copy Thread ID, with Developer Mode on) so every report
+   lands in that post; without it Discord rejects the message.
 2. Cloudflare dashboard → Turnstile → Add widget for the site's hostnames (the `pages.dev` domain and any custom
    domain). Note the site key and secret key.
 3. Pages project → Settings → Variables and Secrets, for Production and Preview:
