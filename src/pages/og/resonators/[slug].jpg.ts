@@ -1,5 +1,5 @@
 /**
- * Link-preview card for each Resonator (Discord, WhatsApp, X, Facebook): the default 1200×630 card with the
+ * Link-preview card for each Resonator (Discord, WhatsApp, X, Facebook): the 1200×630 card base with the
  * Resonator's art set into its right side. Built once at build time; the text stays in the page title, so the image
  * needs no fonts on the build machine.
  */
@@ -45,7 +45,8 @@ const fade = Buffer.from(
 );
 
 export const GET: APIRoute = async ({ props }) => {
-  const base = await publicFile('/og/default.png');
+  // The text-only base, not `/og/default.png`: that card's Abby would show through the art's faded edge.
+  const base = await readFile(join(process.cwd(), 'src/assets/og/base.png'));
   const layers: OverlayOptions[] = [];
   if (typeof props['art'] === 'string') {
     const art = await sharp(await loadArt(props['art']))

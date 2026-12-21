@@ -189,8 +189,9 @@ content:
 
 - `Seo.astro` sets title, description, canonical, Open Graph/Twitter cards and JSON-LD for every page. Story pages
   pass `breadcrumbs` and `article`; audio becomes an `AudioObject` only when the entry has a file.
-- Link-preview images are always 1200×630: `public/og/default.png`, or a per-Resonator card generated at build by
-  `src/pages/og/resonators/[slug].jpg.ts` (the cover set into the default card).
+- Link-preview images are always 1200×630, generated at build from the text-only base `src/assets/og/base.png`:
+  `/og/default.png` (`src/pages/og/default.png.ts`, Abby set on the right) or a per-Resonator card
+  (`src/pages/og/resonators/[slug].jpg.ts`, the cover set on the right).
 - `build:strict` runs `scripts/check-seo.mjs` after the build: missing titles or descriptions, relative canonical or
   og:image, invalid JSON-LD, and duplicate titles or canonicals among indexable pages fail it.
 
