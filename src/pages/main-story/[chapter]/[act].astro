@@ -16,6 +16,7 @@ import Kicker from '@/components/ui/Kicker.astro';
 import BackToTop from '@/components/ui/BackToTop.astro';
 import TocFab from '@/components/navigation/TocFab.astro';
 import InlineText from '@/components/ui/InlineText.astro';
+import ReadingThemeToggle from '@/components/ui/ReadingThemeToggle.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { withBaseText } from '@/lib/content/annotations';
@@ -112,6 +113,7 @@ const relatedCharacters = sortByName(
 ---
 
 <BaseLayout
+  readingTheme
   title={`${title} · ${chapter.data.name} ${label}`}
   description={data.introduction ? plainText(data.introduction) : chapter.data.description}
   breadcrumbs={[
@@ -130,10 +132,6 @@ const relatedCharacters = sortByName(
         : [{ name: `Rangkuman audio: ${title}`, url: audioUrl(data.audio, PUBLIC_R2_URL), seconds: audioSeconds }],
   }}
 >
-  <div aria-hidden="true" class="fixed inset-x-0 top-0 z-40 h-0.75">
-    <div data-reading-bar data-record={JSON.stringify({ href, title, section })} class="h-full w-0 bg-surya-200"></div>
-  </div>
-
   <article aria-labelledby="judul">
     <header class="border-b border-malam-700 bg-malam-800">
       <div class="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:pt-16 sm:pb-16">
@@ -201,104 +199,89 @@ const relatedCharacters = sortByName(
       </div>
     </header>
 
-    {/* A compact Previous/Next bar above the story, so readers can skip ahead without scrolling to the end. */}
-    <nav aria-label="Navigasi Act" class="border-b border-malam-700">
-      <ul class="mx-auto flex max-w-6xl items-stretch justify-between gap-4 px-4 text-sm">
-        <li class="min-w-0">
-          <a
-            href={previous?.href ?? '/main-story'}
-            rel={previous ? 'prev' : undefined}
-            class="group flex min-h-12 items-center gap-2 text-tulang-400 hover:text-tulang-50"
-          >
-            <span aria-hidden="true">←</span>
-            <span class="min-w-0 truncate">
-              {previous ? (
-                <>
-                  <span class="sr-only sm:not-sr-only">Sebelumnya · </span>
-                  <span class="font-semibold text-tulang-50 group-hover:underline">{previous.short}</span>
-                </>
-              ) : (
-                <span class="font-semibold text-tulang-50 group-hover:underline">Daftar Main Story</span>
-              )}
-            </span>
-          </a>
-        </li>
-        {next && (
-          <li class="min-w-0">
-            <a
-              href={next.href}
-              rel="next"
-              class="group flex min-h-12 items-center justify-end gap-2 text-right text-tulang-400 hover:text-tulang-50"
-            >
-              <span class="min-w-0 truncate">
-                <span class="sr-only sm:not-sr-only">Selanjutnya · </span>
-                <span class="font-semibold text-tulang-50 group-hover:underline">{next.short}</span>
-              </span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </li>
-        )}
-      </ul>
-    </nav>
-
-    <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,max-content)_14rem] lg:gap-x-40">
-      {toc.length > 1 && (
-        <details class="toc-mobile group mb-10 border-y border-malam-700 lg:hidden">
-          <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold text-tulang-50 [&::-webkit-details-marker]:hidden">
-            Daftar isi
-            <svg
-              viewBox="0 0 20 20"
-              aria-hidden="true"
-              class="size-4 text-tulang-400 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-            >
-              <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </summary>
-          <nav aria-label="Daftar isi" class="pb-3">
-            <ol>
-              {toc.map((item) => (
-                <li>
+    {/* The reading area: the bar and the story with its contents. Only this part follows the reading theme. */}
+    <div data-reading class="pb-12 sm:pb-16">
+      {/* The progress bar is fixed to the viewport, but it lives here so it takes the reading theme's gold. */}
+      <div aria-hidden="true" class="fixed inset-x-0 top-0 z-40 h-0.75">
+        <div
+          data-reading-bar
+          data-record={JSON.stringify({ href, title, section })}
+          class="h-full w-0 bg-surya-200"
+        ></div>
+      </div>
+      {/*
+        A compact Previous/Next bar above the story, so readers can skip ahead without scrolling to the end. The
+        reading-theme switch closes the bar, outside the navigation list; on phones it drops to a second row.
+      */}
+      <div class="border-b border-malam-700">
+        <div class="mx-auto flex max-w-6xl flex-col px-4 sm:flex-row sm:items-stretch sm:gap-4">
+          <nav aria-label="Navigasi Act" class="min-w-0 sm:flex-1">
+            <ul class="flex items-stretch justify-between gap-4 text-sm">
+              <li class="min-w-0">
+                <a
+                  href={previous?.href ?? '/main-story'}
+                  rel={previous ? 'prev' : undefined}
+                  class="group flex min-h-12 items-center gap-2 text-tulang-400 hover:text-tulang-50"
+                >
+                  <span aria-hidden="true">←</span>
+                  <span class="min-w-0 truncate">
+                    {previous ? (
+                      <>
+                        <span class="sr-only sm:not-sr-only">Sebelumnya · </span>
+                        <span class="font-semibold text-tulang-50 group-hover:underline">{previous.short}</span>
+                      </>
+                    ) : (
+                      <span class="font-semibold text-tulang-50 group-hover:underline">Daftar Main Story</span>
+                    )}
+                  </span>
+                </a>
+              </li>
+              {next && (
+                <li class="min-w-0">
                   <a
-                    href={`#${item.slug}`}
-                    class:list={[
-                      'flex min-h-11 items-center text-sm hover:text-tulang-50 hover:underline',
-                      item.depth === 3 ? 'pl-4 text-tulang-400' : 'text-tulang-200',
-                    ]}
+                    href={next.href}
+                    rel="next"
+                    class="group flex min-h-12 items-center justify-end gap-2 text-right text-tulang-400 hover:text-tulang-50"
                   >
-                    {item.text}
+                    <span class="min-w-0 truncate">
+                      <span class="sr-only sm:not-sr-only">Selanjutnya · </span>
+                      <span class="font-semibold text-tulang-50 group-hover:underline">{next.short}</span>
+                    </span>
+                    <span aria-hidden="true">→</span>
                   </a>
                 </li>
-              ))}
-            </ol>
+              )}
+            </ul>
           </nav>
-        </details>
-      )}
-
-      <div class="act-prose story-prose prose max-w-prose min-w-0 font-serif prose-invert prose-headings:scroll-mt-6 prose-headings:font-sans prose-h2:text-surya-200 prose-h3:text-tulang-50 prose-a:text-tulang-50 prose-strong:text-tulang-50 prose-em:text-tulang-50 [--tw-prose-invert-body:var(--color-tulang-200)] prose-h2:first:mt-0">
-        <Content />
+          <ReadingThemeToggle />
+        </div>
       </div>
 
-      {toc.length > 1 && (
-        <nav aria-label="Daftar isi" class="hidden lg:block">
-          <div class="sticky top-8">
-            <h2 class="readout text-tulang-200">Daftar isi</h2>
-            {/* pl-px keeps the active link's -1px marker inside the scroll box, which clips its overflow. */}
-            <div
-              class="toc-scroll mt-3 max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain pl-px"
-              data-toc-scroll
-            >
-              <ol class="border-l border-malam-700">
+      <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,max-content)_14rem] lg:gap-x-40">
+        {toc.length > 1 && (
+          <details class="toc-mobile group mb-10 border-y border-malam-700 lg:hidden">
+            <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold text-tulang-50 [&::-webkit-details-marker]:hidden">
+              Daftar isi
+              <svg
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+                class="size-4 text-tulang-400 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </summary>
+            <nav aria-label="Daftar isi" class="pb-3">
+              <ol>
                 {toc.map((item) => (
                   <li>
                     <a
                       href={`#${item.slug}`}
-                      data-toc={item.slug}
                       class:list={[
-                        '-ml-px flex min-h-9 items-center border-l border-transparent py-1 text-sm leading-snug transition-colors duration-200 hover:text-tulang-50 aria-[current=true]:border-tulang-50 aria-[current=true]:text-tulang-50',
-                        item.depth === 3 ? 'pl-7 text-tulang-400' : 'pl-4 text-tulang-200',
+                        'flex min-h-11 items-center text-sm hover:text-tulang-50 hover:underline',
+                        item.depth === 3 ? 'pl-4 text-tulang-400' : 'text-tulang-200',
                       ]}
                     >
                       {item.text}
@@ -306,10 +289,44 @@ const relatedCharacters = sortByName(
                   </li>
                 ))}
               </ol>
+            </nav>
+          </details>
+        )}
+
+        <div class="act-prose story-prose prose max-w-prose min-w-0 font-serif prose-invert prose-headings:scroll-mt-6 prose-headings:font-sans prose-h2:text-surya-200 prose-h3:text-tulang-50 prose-a:text-tulang-50 prose-strong:text-tulang-50 prose-em:text-tulang-50 [--tw-prose-invert-body:var(--color-tulang-200)] prose-h2:first:mt-0">
+          <Content />
+        </div>
+
+        {toc.length > 1 && (
+          <nav aria-label="Daftar isi" class="hidden lg:block">
+            <div class="sticky top-8">
+              <h2 class="readout text-tulang-200">Daftar isi</h2>
+              {/* pl-px keeps the active link's -1px marker inside the scroll box, which clips its overflow. */}
+              <div
+                class="toc-scroll mt-3 max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain pl-px"
+                data-toc-scroll
+              >
+                <ol class="border-l border-malam-700">
+                  {toc.map((item) => (
+                    <li>
+                      <a
+                        href={`#${item.slug}`}
+                        data-toc={item.slug}
+                        class:list={[
+                          '-ml-px flex min-h-9 items-center border-l border-transparent py-1 text-sm leading-snug transition-colors duration-200 hover:text-tulang-50 aria-[current=true]:border-tulang-50 aria-[current=true]:text-tulang-50',
+                          item.depth === 3 ? 'pl-7 text-tulang-400' : 'pl-4 text-tulang-200',
+                        ]}
+                      >
+                        {item.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
-          </div>
-        </nav>
-      )}
+          </nav>
+        )}
+      </div>
     </div>
 
     {relatedCharacters.length > 0 && (

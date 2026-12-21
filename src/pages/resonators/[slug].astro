@@ -20,6 +20,7 @@ import BackToTop from '@/components/ui/BackToTop.astro';
 import TocFab from '@/components/navigation/TocFab.astro';
 import GhostText from '@/components/ui/GhostText.astro';
 import InlineText from '@/components/ui/InlineText.astro';
+import ReadingThemeToggle from '@/components/ui/ReadingThemeToggle.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import { coverAsset } from '@/data/covers';
 import { resonatorIcon, resonatorOption } from '@/data/resonators';
@@ -152,6 +153,7 @@ const updated = data.lastUpdated.toISOString().slice(0, 10);
 ---
 
 <BaseLayout
+  readingTheme
   title={`${data.name} · Lore Resonator`}
   description={data.introduction && plainText(data.introduction)}
   image={`/og/resonators/${entry.id}.jpg`}
@@ -295,69 +297,44 @@ const updated = data.lastUpdated.toISOString().slice(0, 10);
       </div>
     </header>
 
-    <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,max-content)_14rem] lg:gap-x-40">
-      {toc.length > 1 && (
-        <details class="toc-mobile group mb-10 border-y border-malam-700 lg:hidden">
-          <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold text-tulang-50 [&::-webkit-details-marker]:hidden">
-            Daftar isi
-            <svg
-              viewBox="0 0 20 20"
-              aria-hidden="true"
-              class="size-4 text-tulang-400 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-            >
-              <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </summary>
-          <nav aria-label="Daftar isi" class="pb-3">
-            <ol>
-              {toc.map((item) => (
-                <li>
-                  <a
-                    href={`#${item.slug}`}
-                    class:list={[
-                      'flex min-h-11 items-center text-sm hover:text-tulang-50 hover:underline',
-                      item.depth === 3 ? 'pl-4 text-tulang-400' : 'text-tulang-200',
-                    ]}
-                  >
-                    {item.text}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        </details>
-      )}
-
-      <div
-        class:list={[
-          'character-prose story-prose prose max-w-prose min-w-0 font-serif prose-invert prose-headings:scroll-mt-6 prose-headings:font-sans prose-h2:text-surya-200 prose-h3:text-tulang-400 prose-a:text-tulang-50 prose-strong:text-tulang-50 prose-code:before:content-none prose-code:after:content-none [--tw-prose-invert-body:var(--color-tulang-200)] prose-h2:first:mt-0',
-          ability && 'lift-ability',
-        ]}
-      >
-        <Content />
+    {/* The reading area: the bar and the story with its contents. Only this part follows the reading theme. */}
+    <div data-reading class="pb-12 sm:pb-16">
+      {/* Reading bar, as on Act pages: back to the index, then the reading-theme switch (its own row on phones). */}
+      <div class="border-b border-malam-700">
+        <div class="mx-auto flex max-w-6xl flex-col px-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <a href="/resonators" class="group flex min-h-12 items-center gap-2 text-tulang-400 hover:text-tulang-50">
+            <span aria-hidden="true">←</span>
+            <span class="font-semibold text-tulang-50 group-hover:underline">Daftar Resonator</span>
+          </a>
+          <ReadingThemeToggle />
+        </div>
       </div>
 
-      {toc.length > 1 && (
-        <nav aria-label="Daftar isi" class:list={['hidden lg:block', image && 'lg:pt-24']}>
-          <div class="sticky top-8">
-            <h2 class="readout text-tulang-200">Daftar isi</h2>
-            {/* pl-px keeps the active link's -1px marker inside the scroll box, which clips its overflow. */}
-            <div
-              class="toc-scroll mt-3 max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain pl-px"
-              data-toc-scroll
-            >
-              <ol class="toc border-l border-malam-700">
+      <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,max-content)_14rem] lg:gap-x-40">
+        {toc.length > 1 && (
+          <details class="toc-mobile group mb-10 border-y border-malam-700 lg:hidden">
+            <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold text-tulang-50 [&::-webkit-details-marker]:hidden">
+              Daftar isi
+              <svg
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+                class="size-4 text-tulang-400 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </summary>
+            <nav aria-label="Daftar isi" class="pb-3">
+              <ol>
                 {toc.map((item) => (
                   <li>
                     <a
                       href={`#${item.slug}`}
-                      data-toc={item.slug}
                       class:list={[
-                        '-ml-px flex min-h-9 items-center border-l border-transparent py-1 text-sm leading-snug transition-colors duration-200 hover:text-tulang-50 aria-[current=true]:border-tulang-50 aria-[current=true]:text-tulang-50',
-                        item.depth === 3 ? 'pl-7 text-tulang-400' : 'pl-4 text-tulang-200',
+                        'flex min-h-11 items-center text-sm hover:text-tulang-50 hover:underline',
+                        item.depth === 3 ? 'pl-4 text-tulang-400' : 'text-tulang-200',
                       ]}
                     >
                       {item.text}
@@ -365,10 +342,49 @@ const updated = data.lastUpdated.toISOString().slice(0, 10);
                   </li>
                 ))}
               </ol>
+            </nav>
+          </details>
+        )}
+
+        <div
+          class:list={[
+            'character-prose story-prose prose max-w-prose min-w-0 font-serif prose-invert prose-headings:scroll-mt-6 prose-headings:font-sans prose-h2:text-surya-200 prose-h3:text-tulang-400 prose-a:text-tulang-50 prose-strong:text-tulang-50 prose-code:before:content-none prose-code:after:content-none [--tw-prose-invert-body:var(--color-tulang-200)] prose-h2:first:mt-0',
+            ability && 'lift-ability',
+          ]}
+        >
+          <Content />
+        </div>
+
+        {toc.length > 1 && (
+          <nav aria-label="Daftar isi" class:list={['hidden lg:block', image && 'lg:pt-24']}>
+            <div class="sticky top-8">
+              <h2 class="readout text-tulang-200">Daftar isi</h2>
+              {/* pl-px keeps the active link's -1px marker inside the scroll box, which clips its overflow. */}
+              <div
+                class="toc-scroll mt-3 max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain pl-px"
+                data-toc-scroll
+              >
+                <ol class="toc border-l border-malam-700">
+                  {toc.map((item) => (
+                    <li>
+                      <a
+                        href={`#${item.slug}`}
+                        data-toc={item.slug}
+                        class:list={[
+                          '-ml-px flex min-h-9 items-center border-l border-transparent py-1 text-sm leading-snug transition-colors duration-200 hover:text-tulang-50 aria-[current=true]:border-tulang-50 aria-[current=true]:text-tulang-50',
+                          item.depth === 3 ? 'pl-7 text-tulang-400' : 'pl-4 text-tulang-200',
+                        ]}
+                      >
+                        {item.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
-          </div>
-        </nav>
-      )}
+          </nav>
+        )}
+      </div>
     </div>
 
     <div class="mx-auto mt-16 grid max-w-6xl gap-x-16 gap-y-14 px-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
