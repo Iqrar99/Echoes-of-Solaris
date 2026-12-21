@@ -229,7 +229,7 @@ const updated = data.lastUpdated.toISOString().slice(0, 10);
         </div>
 
         {image && (
-          <figure class="cover-art mt-8 aspect-[4/3] max-w-md overflow-hidden md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:aspect-[4/5] md:max-w-none md:self-end lg:-mb-28">
+          <figure class="cover-art mt-8 aspect-[6/5] max-w-md overflow-hidden md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:aspect-[4/5] md:max-w-none md:self-end lg:-mb-28">
             <img
               src={image}
               alt={`Potret ${data.name}`}
@@ -238,7 +238,7 @@ const updated = data.lastUpdated.toISOString().slice(0, 10);
               loading="eager"
               fetchpriority="high"
               decoding="async"
-              class="h-full w-full object-cover object-[50%_40%] md:object-top"
+              class="h-full w-full object-cover object-top"
             />
           </figure>
         )}
@@ -278,7 +278,7 @@ const updated = data.lastUpdated.toISOString().slice(0, 10);
       </div>
     </header>
 
-    <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_14rem]">
+    <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,max-content)_14rem] lg:gap-x-40">
       {toc.length > 1 && (
         <details class="toc-mobile group mb-10 border-y border-malam-700 lg:hidden">
           <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold text-tulang-50 [&::-webkit-details-marker]:hidden">
@@ -471,8 +471,23 @@ const updated = data.lastUpdated.toISOString().slice(0, 10);
   }
 
   /* The half-body art is cut out on a transparent ground; its cropped lower edge dissolves into the sea. */
+  /*
+   * On phones the art sits below the header text, so a head drawn up to the image's top edge would look sliced
+   * off: the top edge fades in as well. From md up the figure rises beside the title and keeps a hard top.
+   */
   .cover-art {
-    mask-image: linear-gradient(to bottom, var(--color-malam-950) 70%, transparent);
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      var(--color-malam-950) 12%,
+      var(--color-malam-950) 70%,
+      transparent
+    );
+  }
+  @media (width >= 48rem) {
+    .cover-art {
+      mask-image: linear-gradient(to bottom, var(--color-malam-950) 70%, transparent);
+    }
   }
 
   /* The ability name already sits in the header, so its one-line section is not repeated in the body. */

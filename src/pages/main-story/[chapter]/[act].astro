@@ -195,9 +195,9 @@ const relatedCharacters = sortByName(
       </div>
     </header>
 
-    <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_14rem]">
+    <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,max-content)_14rem] lg:gap-x-40">
       {toc.length > 1 && (
-        <details class="group mb-10 border-y border-malam-700 lg:hidden">
+        <details class="toc-mobile group mb-10 border-y border-malam-700 lg:hidden">
           <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold text-tulang-50 [&::-webkit-details-marker]:hidden">
             Daftar isi
             <svg
