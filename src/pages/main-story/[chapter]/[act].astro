@@ -1,8 +1,8 @@
 ---
 /**
  * Main Story Act page (spec §8): the story title and audio summary in the header
- * band, the story with a table of contents, then Previous/Next Acts in reading
- * order across chapter boundaries. Everything renders without JavaScript; the
+ * band, a compact Previous/Next bar, the story with a table of contents, then
+ * Previous/Next Acts in reading order across chapter boundaries. Everything renders without JavaScript; the
  * scripts add the reading-progress bar and remember the page for Continue Reading.
  */
 import type { GetStaticPaths } from 'astro';
@@ -56,11 +56,16 @@ export const getStaticPaths = (async () => {
     ]),
   );
   const actLabel = (actId: string) => labels.get(actId)!.label;
-  const link = (entry: { actId: string; chapterId: string } | undefined) =>
+  const link = (entry: { actId: string; chapterId: string } | undefined, chapterId: string) =>
     entry && {
       href: `/main-story/${entry.actId}`,
       title: plainText(actsById.get(entry.actId)?.data.title ?? entry.actId),
       label: `${chaptersById.get(entry.chapterId)?.data.name ?? ''} · ${actLabel(entry.actId)}`,
+      // The top bar names the Act alone, adding the chapter only when the link crosses into another one.
+      short:
+        entry.chapterId === chapterId
+          ? actLabel(entry.actId)
+          : `${chaptersById.get(entry.chapterId)?.data.name ?? ''} · ${actLabel(entry.actId)}`,
       section: `Main Story · ${chaptersById.get(entry.chapterId)?.data.name ?? ''}`,
     };
 
@@ -73,8 +78,8 @@ export const getStaticPaths = (async () => {
         entry: actsById.get(actId)!,
         chapter: chaptersById.get(chapterId)!,
         label: actLabel(actId),
-        previous: link(previous),
-        next: link(next),
+        previous: link(previous, chapterId),
+        next: link(next, chapterId),
       },
     };
   });
@@ -195,6 +200,46 @@ const relatedCharacters = sortByName(
         </div>
       </div>
     </header>
+
+    {/* A compact Previous/Next bar above the story, so readers can skip ahead without scrolling to the end. */}
+    <nav aria-label="Navigasi Act" class="border-b border-malam-700">
+      <ul class="mx-auto flex max-w-6xl items-stretch justify-between gap-4 px-4 text-sm">
+        <li class="min-w-0">
+          <a
+            href={previous?.href ?? '/main-story'}
+            rel={previous ? 'prev' : undefined}
+            class="group flex min-h-12 items-center gap-2 text-tulang-400 hover:text-tulang-50"
+          >
+            <span aria-hidden="true">←</span>
+            <span class="min-w-0 truncate">
+              {previous ? (
+                <>
+                  <span class="sr-only sm:not-sr-only">Sebelumnya · </span>
+                  <span class="font-semibold text-tulang-50 group-hover:underline">{previous.short}</span>
+                </>
+              ) : (
+                <span class="font-semibold text-tulang-50 group-hover:underline">Daftar Main Story</span>
+              )}
+            </span>
+          </a>
+        </li>
+        {next && (
+          <li class="min-w-0">
+            <a
+              href={next.href}
+              rel="next"
+              class="group flex min-h-12 items-center justify-end gap-2 text-right text-tulang-400 hover:text-tulang-50"
+            >
+              <span class="min-w-0 truncate">
+                <span class="sr-only sm:not-sr-only">Selanjutnya · </span>
+                <span class="font-semibold text-tulang-50 group-hover:underline">{next.short}</span>
+              </span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        )}
+      </ul>
+    </nav>
 
     <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,max-content)_14rem] lg:gap-x-40">
       {toc.length > 1 && (
