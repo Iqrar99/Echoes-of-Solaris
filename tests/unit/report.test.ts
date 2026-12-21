@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { onRequestPost } from '../../functions/api/report';
-import { discordPayload, parseReport, REPORT_LIMITS } from '@/lib/report';
+import { discordPayload, parseReport, REPORT_LIMITS, reportFormIssue } from '@/lib/report';
 
 const ORIGIN = 'https://echoes-of-solaris.pages.dev';
 
@@ -166,5 +166,48 @@ describe('POST /api/report', () => {
       statuses.push(response.status);
     }
     expect(statuses).toEqual([400, 400, 400, 400, 400, 429]);
+  });
+});
+
+describe('reportFormIssue', () => {
+  const valid = { category: 'typo', message: 'Nama tempat salah tulis.', contact: '', needsToken: false, token: '' };
+
+  it('allows a complete form', () => {
+    expect(reportFormIssue(valid)).toBeNull();
+    expect(reportFormIssue({ ...valid, needsToken: true, token: 'tok' })).toBeNull();
+  });
+
+  it('asks for a category', () => {
+    expect(reportFormIssue({ ...valid, category: '' })).toBe('Pilih jenis kesalahan.');
+    expect(reportFormIssue({ ...valid, category: 'toString' })).toBe('Pilih jenis kesalahan.');
+  });
+
+  it('counts the characters still missing, ignoring surrounding spaces', () => {
+    expect(reportFormIssue({ ...valid, message: '   ' })).toMatch(/^Tulis penjelasan/);
+    expect(reportFormIssue({ ...valid, message: '  abc  ' })).toBe(
+      `Penjelasan kurang ${REPORT_LIMITS.messageMin - 3} karakter lagi.`,
+    );
+    expect(reportFormIssue({ ...valid, message: 'x'.repeat(REPORT_LIMITS.messageMin) })).toBeNull();
+  });
+
+  it('rejects text over the limits', () => {
+    expect(reportFormIssue({ ...valid, message: 'x'.repeat(REPORT_LIMITS.messageMax + 1) })).toMatch(/maksimal/);
+    expect(reportFormIssue({ ...valid, contact: 'x'.repeat(REPORT_LIMITS.contact + 1) })).toMatch(/^Kontak/);
+  });
+
+  it('waits for the Turnstile token only when Turnstile is configured', () => {
+    expect(reportFormIssue({ ...valid, needsToken: true })).toBe('Selesaikan verifikasi keamanan.');
+  });
+
+  it('never enables the button for a message parseReport would reject', () => {
+    for (const message of [
+      '',
+      'short',
+      'x'.repeat(REPORT_LIMITS.messageMin),
+      'x'.repeat(REPORT_LIMITS.messageMax + 1),
+    ]) {
+      const parsed = parseReport(form({ message }));
+      expect(reportFormIssue({ ...valid, message }) === null).toBe(parsed.ok);
+    }
   });
 });

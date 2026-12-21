@@ -117,7 +117,9 @@ const fieldClass =
 
     <p data-report-status role="status" class="mt-4 text-sm empty:hidden"></p>
 
-    <div class="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <p id="report-submit-hint" data-report-hint class="mt-4 text-xs text-tulang-400 empty:hidden"></p>
+
+    <div class="mt-3 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
       <button
         type="button"
         data-report-close
@@ -127,7 +129,8 @@ const fieldClass =
       </button>
       <button
         type="submit"
-        class="chamfer inline-flex min-h-12 items-center justify-center bg-surya-400 px-6 font-semibold text-malam-950 transition-colors hover:bg-surya-300 disabled:cursor-wait disabled:opacity-60"
+        aria-describedby="report-submit-hint"
+        class="chamfer inline-flex min-h-12 items-center justify-center bg-surya-400 px-6 font-semibold text-malam-950 transition-colors hover:bg-surya-300 disabled:cursor-not-allowed disabled:bg-malam-600 disabled:text-tulang-400 aria-busy:cursor-wait"
       >
         Kirim laporan
       </button>
@@ -135,8 +138,59 @@ const fieldClass =
   </form>
 </dialog>
 
+{/*
+ * Success notice after a report is sent: the dialog closes and this shows for a few seconds. The live region stays in
+ * the page so screen readers announce the text when it is filled in; the card inside appears only while shown.
+ */}
+<div
+  data-report-toast
+  role="status"
+  aria-live="polite"
+  class="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4"
+>
+  <div
+    data-report-toast-card
+    hidden
+    class="chamfer pointer-events-auto flex w-full max-w-sm items-start gap-3 border-t-2 border-surya-400 bg-malam-800 py-4 pr-2 pl-5 shadow-lg shadow-malam-950/60 motion-safe:animate-[report-toast-in_200ms_ease-out]"
+  >
+    <svg
+      viewBox="0 0 20 20"
+      aria-hidden="true"
+      class="mt-0.5 size-5 shrink-0 text-surya-400"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+      <path d="m4 10.5 4 4 8-9" stroke-linecap="square"></path>
+    </svg>
+    <div class="min-w-0 flex-1">
+      <p class="font-semibold text-tulang-50">Laporan terkirim</p>
+      <p class="mt-1 text-sm text-tulang-200">Terima kasih! Laporan Anda sudah kami terima.</p>
+    </div>
+    <button
+      type="button"
+      data-report-toast-close
+      aria-label="Tutup pemberitahuan"
+      class="-mt-2 grid size-11 shrink-0 place-items-center text-tulang-200 hover:text-tulang-50"
+    >
+      <svg viewBox="0 0 20 20" aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="m5 5 10 10M15 5 5 15" stroke-linecap="square"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<style>
+  @keyframes report-toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+</style>
+
 <script>
-  import { REPORT_LIMITS } from '@/lib/report';
+  import { reportFormIssue } from '@/lib/report';
 
   declare global {
     interface Window {
@@ -154,30 +208,61 @@ const fieldClass =
     unavailable: 'Formulir laporan sedang tidak tersedia. Silakan hubungi kami lewat email.',
   };
   const FALLBACK_ERROR = 'Laporan gagal terkirim. Periksa koneksi Anda, lalu coba kirim ulang.';
+  const TOAST_MS = 5000;
 
   const dialog = document.querySelector<HTMLDialogElement>('#report-dialog');
   const form = dialog?.querySelector('form');
   if (dialog && form) {
     const status = form.querySelector<HTMLElement>('[data-report-status]')!;
     const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-    const message = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')!;
+    const hint = form.querySelector<HTMLElement>('[data-report-hint]')!;
     const captcha = form.querySelector<HTMLElement>('[data-report-captcha]')!;
     const sitekey = dialog.dataset['sitekey'];
     let widget: string | undefined;
+    let token = '';
+    let sending = false;
     let opener: HTMLElement | null = null;
 
-    const setStatus = (text: string, tone: 'error' | 'success' | 'info') => {
+    // "Kirim laporan" stays disabled until the form passes the same rules as the server, with a hint naming what is
+    // missing; it re-checks on every edit and stays disabled while a request is in flight.
+    const validate = () => {
+      const data = new FormData(form);
+      const issue = reportFormIssue({
+        category: String(data.get('category') ?? ''),
+        message: String(data.get('message') ?? ''),
+        contact: String(data.get('contact') ?? ''),
+        needsToken: Boolean(sitekey),
+        token,
+      });
+      hint.textContent = sending ? '' : (issue ?? '');
+      submit.disabled = sending || issue !== null;
+    };
+    form.addEventListener('input', validate);
+    form.addEventListener('change', validate);
+    validate();
+
+    const setStatus = (text: string, tone: 'error' | 'info') => {
       status.textContent = text;
-      status.className = `mt-4 text-sm empty:hidden ${
-        tone === 'error' ? 'text-tacet-400' : tone === 'success' ? 'text-surya-300' : 'text-tulang-200'
-      }`;
+      status.className = `mt-4 text-sm empty:hidden ${tone === 'error' ? 'text-tacet-400' : 'text-tulang-200'}`;
     };
 
     // Turnstile loads only when a reader opens the dialog, so story pages never pay for it.
     const loadCaptcha = () => {
       if (!sitekey || widget !== undefined) return;
       const render = () => {
-        widget = window.turnstile?.render(captcha, { sitekey, theme: 'dark', language: 'id', size: 'flexible' });
+        const setToken = (value: string) => {
+          token = value;
+          validate();
+        };
+        widget = window.turnstile?.render(captcha, {
+          sitekey,
+          theme: 'dark',
+          language: 'id',
+          size: 'flexible',
+          callback: setToken,
+          'expired-callback': () => setToken(''),
+          'error-callback': () => setToken(''),
+        });
       };
       if (window.turnstile) return render();
       const script = document.createElement('script');
@@ -196,6 +281,8 @@ const fieldClass =
       // defaultValue, so form.reset() after a successful send keeps the page context.
       form.querySelector<HTMLInputElement>('input[name="path"]')!.defaultValue = location.pathname;
       form.querySelector<HTMLInputElement>('input[name="title"]')!.defaultValue = title;
+      hideToast();
+      setStatus('', 'info');
       dialog.showModal();
       loadCaptcha();
     };
@@ -212,27 +299,50 @@ const fieldClass =
     });
     dialog.addEventListener('close', () => opener?.focus());
 
+    const toastCard = document.querySelector<HTMLElement>('[data-report-toast-card]')!;
+    let toastTimer: number | undefined;
+    const hideToast = () => {
+      window.clearTimeout(toastTimer);
+      toastCard.hidden = true;
+    };
+    const showToast = () => {
+      toastCard.hidden = false;
+      toastTimer = window.setTimeout(hideToast, TOAST_MS);
+    };
+    toastCard.querySelector('[data-report-toast-close]')!.addEventListener('click', () => {
+      hideToast();
+      opener?.focus();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !toastCard.hidden) hideToast();
+    });
+
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (message.value.trim().length < REPORT_LIMITS.messageMin) {
-        setStatus(`Penjelasan minimal ${REPORT_LIMITS.messageMin} karakter.`, 'error');
-        message.focus();
-        return;
-      }
-      submit.disabled = true;
+      validate();
+      if (submit.disabled) return;
+      sending = true;
+      submit.setAttribute('aria-busy', 'true');
+      validate();
       setStatus('Mengirim laporan …', 'info');
       try {
         const response = await fetch('/api/report', { method: 'POST', body: new FormData(form) });
         const body: { ok?: boolean; error?: string } = await response.json().catch(() => ({}));
         if (!response.ok || !body.ok) throw new Error(body.error ?? 'upstream');
+        // Done: reset the form, close the dialog (focus returns to the link that opened it) and confirm in a toast.
         form.reset();
-        setStatus('Terima kasih! Laporan Anda sudah kami terima.', 'success');
+        setStatus('', 'info');
+        dialog.close();
+        showToast();
       } catch (error) {
         setStatus(ERRORS[(error as Error).message] ?? FALLBACK_ERROR, 'error');
       } finally {
-        submit.disabled = false;
+        sending = false;
+        submit.removeAttribute('aria-busy');
         // A Turnstile token works once, so every attempt needs a fresh one.
+        token = '';
         if (widget !== undefined) window.turnstile?.reset(widget);
+        validate();
       }
     });
   }

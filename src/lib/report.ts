@@ -56,6 +56,32 @@ export function parseReport(form: FormData): ParsedReport {
   return { ok: true, report: { category, message, contact, path, title: title.slice(0, REPORT_LIMITS.title) } };
 }
 
+/**
+ * What the dialog still needs before "Kirim laporan" is enabled, as one short Indonesian hint, or `null` when the form
+ * can be sent. Mirrors `parseReport` so the button never enables for a report the Function would reject as invalid.
+ * `needsToken` is true when Turnstile is configured; `token` is the widget's current response.
+ */
+export function reportFormIssue(fields: {
+  category: string;
+  message: string;
+  contact: string;
+  needsToken: boolean;
+  token: string;
+}): string | null {
+  const message = fields.message.trim();
+  if (!isCategory(fields.category)) return 'Pilih jenis kesalahan.';
+  if (message.length < REPORT_LIMITS.messageMin) {
+    const left = REPORT_LIMITS.messageMin - message.length;
+    return message.length === 0
+      ? `Tulis penjelasan, minimal ${REPORT_LIMITS.messageMin} karakter.`
+      : `Penjelasan kurang ${left} karakter lagi.`;
+  }
+  if (message.length > REPORT_LIMITS.messageMax) return `Penjelasan maksimal ${REPORT_LIMITS.messageMax} karakter.`;
+  if (fields.contact.trim().length > REPORT_LIMITS.contact) return `Kontak maksimal ${REPORT_LIMITS.contact} karakter.`;
+  if (fields.needsToken && !fields.token) return 'Selesaikan verifikasi keamanan.';
+  return null;
+}
+
 const clip = (value: string, max: number) => (value.length > max ? `${value.slice(0, max - 1)}…` : value);
 
 /**
