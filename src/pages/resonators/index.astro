@@ -22,12 +22,8 @@ const resonators = (await getCollection('characters', (entry) => isVisible(entry
   (a, b) => compareResonators('name-asc')(a.data, b.data),
 );
 
-// "Rilis terbaru" only appears once Resonators span more than one game version (every 1.0 Resonator launched together).
-const sortOptions = [
-  { value: 'name-asc', label: 'Nama A–Z' },
-  { value: 'name-desc', label: 'Nama Z–A' },
-  ...(hasReleaseOrder(resonators.map((entry) => entry.data)) ? [{ value: 'release', label: 'Rilis terbaru' }] : []),
-];
+// The version chip only appears once Resonators span more than one game version (every 1.0 Resonator launched together).
+const hasVersions = hasReleaseOrder(resonators.map((entry) => entry.data));
 
 const [attributeGroup, weaponGroup] = resonatorFilterGroups;
 const optionOf = (group: typeof attributeGroup | typeof weaponGroup, value: string | undefined) =>
@@ -93,20 +89,64 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                 />
               </div>
             </div>
-            {/* Radio chips, not a <select>: a native dropdown list keeps the OS highlight colour (blue on Windows). */}
-            <fieldset id="resonator-sort" class="min-w-0">
-              <legend class="readout mb-2 text-tulang-400">Urutkan</legend>
-              <div class="flex">
-                {sortOptions.map((option, index) => (
-                  <label class:list={['relative shrink-0 cursor-pointer', index > 0 && '-ml-px']}>
-                    <input type="radio" name="sort" value={option.value} checked={index === 0} class="peer sr-only" />
-                    <span class="filter-chip relative flex min-h-11 items-center border border-malam-500 px-3 text-sm font-semibold whitespace-nowrap text-tulang-200 transition-colors duration-200 peer-checked:z-10 peer-checked:border-surya-400 peer-checked:bg-malam-800 peer-checked:text-tulang-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-surya-400 hover:border-tulang-200 hover:text-tulang-50 sm:px-4">
-                      {option.label}
-                    </span>
-                  </label>
-                ))}
+            {/*
+              Two toggle chips instead of a <select> (whose open list keeps the OS highlight colour): the name chip flips
+              A-Z / Z-A, the version chip flips newest / oldest. The arrow points the way the list runs.
+            */}
+            <div id="resonator-sort" role="group" aria-labelledby="resonator-sort-label" class="min-w-0">
+              <p id="resonator-sort-label" class="readout mb-2 text-tulang-400">
+                Urutkan
+              </p>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  data-sort-key="name"
+                  data-dir="asc"
+                  aria-pressed="true"
+                  aria-label="Nama, A ke Z"
+                  title="Nama A–Z"
+                  class="sort-chip filter-chip flex min-h-11 min-w-11 items-center justify-center gap-1.5 border border-malam-500 px-3 text-tulang-200 transition-colors duration-200 hover:border-tulang-200 hover:text-tulang-50 aria-pressed:border-surya-400 aria-pressed:bg-malam-800 aria-pressed:text-tulang-50"
+                >
+                  <span aria-hidden="true" class="font-wide flex flex-col text-xs leading-[0.9] font-extrabold">
+                    <span>A</span>
+                    <span>Z</span>
+                  </span>
+                  <svg
+                    viewBox="0 0 12 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                    class="sort-arrow h-4 w-3"
+                  >
+                    <path d="M6 1v13M1.5 9.5 6 14l4.5-4.5" stroke-linecap="square" />
+                  </svg>
+                </button>
+                {hasVersions && (
+                  <button
+                    type="button"
+                    data-sort-key="release"
+                    data-dir="desc"
+                    aria-pressed="false"
+                    aria-label="Versi, terbaru dulu"
+                    title="Versi terbaru dulu"
+                    class="sort-chip filter-chip flex min-h-11 min-w-11 items-center justify-center gap-1.5 border border-malam-500 px-3 text-sm font-semibold text-tulang-200 transition-colors duration-200 hover:border-tulang-200 hover:text-tulang-50 aria-pressed:border-surya-400 aria-pressed:bg-malam-800 aria-pressed:text-tulang-50"
+                  >
+                    Versi
+                    <svg
+                      viewBox="0 0 12 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      aria-hidden="true"
+                      class="sort-arrow h-4 w-3"
+                    >
+                      <path d="M6 1v13M1.5 9.5 6 14l4.5-4.5" stroke-linecap="square" />
+                    </svg>
+                  </button>
+                )}
               </div>
-            </fieldset>
+            </div>
             <button
               type="button"
               id="resonator-filter-toggle"
@@ -358,10 +398,12 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
     background-position: bottom;
     background-size: 100% 0%;
   }
-  label:hover .filter-chip {
+  label:hover .filter-chip,
+  .sort-chip:hover {
     background-size: 100% 100%;
   }
-  input:checked + .filter-chip {
+  input:checked + .filter-chip,
+  .sort-chip[aria-pressed='true'] {
     background-image: none;
   }
   .filter-reset {
@@ -374,6 +416,14 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
   /* The filter chips fold behind the Filter button at every width so the portraits lead; closed means gone. */
   .filter-panel:not([data-open]) {
     display: none;
+  }
+  /* The sort arrow points up for the reverse direction; it turns rather than swaps. */
+  .sort-arrow {
+    transition: rotate 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  [data-dir='asc'][data-sort-key='release'] .sort-arrow,
+  [data-dir='desc'][data-sort-key='name'] .sort-arrow {
+    rotate: 180deg;
   }
   /* Opening drops each filter group in from above, one after another; closing is instant so nothing lingers. */
   @media (prefers-reduced-motion: no-preference) {
@@ -407,7 +457,8 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
   }
   @media (prefers-reduced-motion: reduce) {
     .filter-chip,
-    .filter-reset {
+    .filter-reset,
+    .sort-arrow {
       transition-duration: 0ms;
     }
   }
@@ -416,11 +467,13 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
 <script>
   import {
     compareResonators,
+    flipSort,
     matchesName,
     matchesSelection,
     selectionFromParams,
     sortFromParams,
   } from '@/lib/resonator-filter';
+  import type { ResonatorSort } from '@/lib/resonator-filter';
 
   // Filters are an enhancement: the selection mirrors the URL (?q=jin&attribute=aero&weapon=sword&rarity=5&sort=name-desc).
   // The name search narrows whatever the filters leave; the sort reorders what remains.
@@ -433,14 +486,36 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
   const toggle = document.querySelector<HTMLButtonElement>('#resonator-filter-toggle');
   const panel = document.querySelector<HTMLElement>('#resonator-filter-panel');
   const active = document.querySelector<HTMLElement>('#resonator-filter-active');
-  const sortRadios = [...document.querySelectorAll<HTMLInputElement>('#resonator-sort input[type="radio"]')];
+  const sortChips = [...document.querySelectorAll<HTMLButtonElement>('#resonator-sort [data-sort-key]')];
   const list = document.querySelector<HTMLUListElement>('[data-resonators]');
 
   if (form && count && reset && empty && search) {
     const boxes = [...form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     const allowed: Record<string, string[]> = {};
     for (const box of boxes) (allowed[box.name] ??= []).push(box.value);
-    const sorts = sortRadios.map((radio) => radio.value);
+    const sorts = sortChips.flatMap((chip) => [`${chip.dataset['sortKey']}-asc`, `${chip.dataset['sortKey']}-desc`]);
+    let chosenSort: ResonatorSort = 'name-asc';
+    const sortLabels: Record<ResonatorSort, [string, string]> = {
+      'name-asc': ['Nama, A ke Z', 'Nama A–Z'],
+      'name-desc': ['Nama, Z ke A', 'Nama Z–A'],
+      'release-desc': ['Versi, terbaru dulu', 'Versi terbaru dulu'],
+      'release-asc': ['Versi, terlama dulu', 'Versi terlama dulu'],
+    };
+
+    // Each chip shows the active direction of its own key; an inactive chip keeps the direction it would start with.
+    const showSort = (sort: ResonatorSort) => {
+      chosenSort = sort;
+      for (const chip of sortChips) {
+        const key = chip.dataset['sortKey'];
+        const active = sort.startsWith(`${key}-`);
+        const chipSort = (active ? sort : key === 'name' ? 'name-asc' : 'release-desc') as ResonatorSort;
+        chip.setAttribute('aria-pressed', String(active));
+        chip.dataset['dir'] = chipSort.endsWith('-asc') ? 'asc' : 'desc';
+        const [label, title] = sortLabels[chipSort];
+        chip.setAttribute('aria-label', label);
+        chip.title = title;
+      }
+    };
     let currentSort = 'name-asc';
 
     // Reorders the tiles only when the sort changes, so the default A-Z (the built order) never moves a node.
@@ -481,8 +556,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
     const sync = () => {
       const params = new URLSearchParams(location.search);
       search.value = params.get('q') ?? '';
-      const sort = sortFromParams(params, sorts);
-      for (const radio of sortRadios) radio.checked = radio.value === sort;
+      showSort(sortFromParams(params, sorts));
       for (const box of boxes) box.checked = params.getAll(box.name).includes(box.value);
       apply();
     };
@@ -491,14 +565,22 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
       const params = new URLSearchParams();
       if (search.value.trim()) params.set('q', search.value.trim());
       for (const box of boxes) if (box.checked) params.append(box.name, box.value);
-      const sort = sortRadios.find((radio) => radio.checked)?.value;
-      if (sort && sort !== 'name-asc') params.set('sort', sort);
+      if (chosenSort !== 'name-asc') params.set('sort', chosenSort);
       const query = params.toString();
       history.replaceState(null, '', query ? `?${query}` : location.pathname);
       apply();
     };
 
     form.addEventListener('change', update);
+    for (const chip of sortChips) {
+      chip.addEventListener('click', () => {
+        // Pressing the active chip flips its direction; pressing the other chip switches to it as shown.
+        const key = chip.dataset['sortKey'];
+        const shown = `${key}-${chip.dataset['dir']}` as ResonatorSort;
+        showSort(chosenSort === shown ? flipSort(shown) : shown);
+        update();
+      });
+    }
     form.addEventListener('input', update);
     // Enter in the search box filters in place instead of reloading the page.
     form.addEventListener('submit', (event) => event.preventDefault());

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   compareResonators,
+  flipSort,
   hasReleaseOrder,
   matchesName,
   matchesSelection,
@@ -61,7 +62,7 @@ describe('sortFromParams', () => {
   it('falls back to A-Z for missing, unknown or unavailable values', () => {
     expect(sortFromParams(new URLSearchParams(''), available)).toBe('name-asc');
     expect(sortFromParams(new URLSearchParams('sort=bintang'), available)).toBe('name-asc');
-    expect(sortFromParams(new URLSearchParams('sort=release'), available)).toBe('name-asc');
+    expect(sortFromParams(new URLSearchParams('sort=release-desc'), available)).toBe('name-asc');
   });
 });
 
@@ -81,7 +82,18 @@ describe('compareResonators', () => {
     expect(names('name-desc')).toEqual(['Lynae', 'Jiyan', 'Chixia', 'Augusta', 'Aalto']);
   });
   it('puts the newest version first, compares versions as numbers, then A-Z, unknown last', () => {
-    expect(names('release')).toEqual(['Lynae', 'Augusta', 'Chixia', 'Jiyan', 'Aalto']);
+    expect(names('release-desc')).toEqual(['Lynae', 'Augusta', 'Chixia', 'Jiyan', 'Aalto']);
+  });
+  it('puts the oldest version first when ascending, still A-Z within a version and unknown last', () => {
+    expect(names('release-asc')).toEqual(['Chixia', 'Jiyan', 'Augusta', 'Lynae', 'Aalto']);
+  });
+});
+
+describe('flipSort', () => {
+  it('flips the direction of the same key', () => {
+    expect(flipSort('name-asc')).toBe('name-desc');
+    expect(flipSort('name-desc')).toBe('name-asc');
+    expect(flipSort('release-desc')).toBe('release-asc');
   });
 });
 
