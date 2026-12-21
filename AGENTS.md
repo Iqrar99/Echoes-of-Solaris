@@ -29,7 +29,8 @@ CI (`.github/workflows/ci.yml`) runs lint, format check, check, tests and `build
 
 - **Static-first.** Prefer build-time generation over runtime rendering. `output: 'static'` stays.
 - **Content is the source of truth.** Lore lives in MDX/YAML in Git, never in a database or CMS.
-- **Minimal backend.** The Worker exists only for shared state or secrets (reactions, reports). D1 holds reaction counts
+- **Minimal backend.** The Worker and Pages Functions exist only for shared state or secrets
+  (reactions; error reports in `functions/api/report.ts`). D1 holds reaction counts
   only, never lore.
 - **Progressive enhancement.** Pages must be readable with JavaScript disabled. Client JS is only for the audio player,
   reading progress, search, reactions, the report form and light animation.
@@ -174,7 +175,8 @@ content:
 
 - The Worker in `workers/api/` and the Pages Function in `functions/` are typechecked by `npm run check`
   (`tsc -p workers/api`, `tsc -p functions`), separately from the site.
-- Secrets (`TURNSTILE_SECRET_KEY`, `DISCORD_WEBHOOK_URL`, `GITHUB_TOKEN`) stay server-side in Worker secrets. Never
+- Secrets (`TURNSTILE_SECRET_KEY`, `DISCORD_FEEDBACK_WEBHOOK`, `GITHUB_TOKEN`) stay server-side in Worker or Pages
+  secrets. Never
   commit them, put them in client code, or add real values to `.env.example`.
 - Validate all API input, verify Turnstile tokens server-side, rate-limit public endpoints, and sanitize report text.
 - D1 schema changes go in a new numbered file in `workers/api/migrations/`; never edit an applied migration.
@@ -187,8 +189,9 @@ content:
 
 - `Seo.astro` sets title, description, canonical, Open Graph/Twitter cards and JSON-LD for every page. Story pages
   pass `breadcrumbs` and `article`; audio becomes an `AudioObject` only when the entry has a file.
-- Link-preview images are always 1200×630: `public/og/default.png`, or a per-Resonator card generated at build by
-  `src/pages/og/resonators/[slug].jpg.ts` (the cover set into the default card).
+- Link-preview images are always 1200×630, generated at build from the text-only base `src/assets/og/base.png`:
+  `/og/default.png` (`src/pages/og/default.png.ts`, Abby set on the right) or a per-Resonator card
+  (`src/pages/og/resonators/[slug].jpg.ts`, the cover set on the right).
 - `build:strict` runs `scripts/check-seo.mjs` after the build: missing titles or descriptions, relative canonical or
   og:image, invalid JSON-LD, and duplicate titles or canonicals among indexable pages fail it.
 
@@ -197,7 +200,8 @@ content:
 - **Cloudflare Pages deploys from Git.** The Pages project is connected to GitHub: every push to `main` builds and
   deploys production (`npm run build:strict`, output `dist`), and other branches get preview deployments. A merge to
   `main` is a release, so only merge work that passes `npm run validate`.
-- **Branches:** small changes go on a branch with a pull request against `main`. Larger batches of work collect on
-  `dev` first, then merge from `dev` into `main` when ready. Keep each PR focused on one change.
+- **Branches:** all work goes through `dev`: branch from `dev` and open the pull request against `dev`; the owner merges
+  `dev` into `main` when ready. Only the repository owner may send a small change straight to `main` (on a branch with a
+  pull request against `main`). Keep each PR focused on one change.
 - GitHub Actions CI only validates; do not add a deploy workflow (Pages builds the site itself).
 - Do not commit `dist/`, `.astro/`, `node_modules/`, `.env` or media that belongs on R2.

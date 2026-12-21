@@ -82,7 +82,8 @@ describe('security headers', () => {
   it('allows R2 for media and keeps scripts same-origin', () => {
     const csp = contentSecurityPolicy('https://pub-abc.r2.dev');
     expect(csp).toContain("media-src 'self' https://pub-abc.r2.dev");
-    expect(csp).toContain("script-src 'self' https://static.cloudflareinsights.com;");
+    expect(csp).toContain("script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com;");
+    expect(csp).toContain('frame-src https://challenges.cloudflare.com');
     expect(csp).not.toMatch(/script-src[^;]*unsafe/);
     expect(csp).toContain("frame-ancestors 'none'");
   });

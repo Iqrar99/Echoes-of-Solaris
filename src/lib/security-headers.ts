@@ -8,6 +8,7 @@
  * - style-src needs 'unsafe-inline': components set CSS custom properties through `style` attributes
  *   (`style="--i: 2"`), which hashes or nonces cannot cover. Inline style cannot run code.
  * - static.cloudflareinsights.com / cloudflareinsights.com: Cloudflare Web Analytics beacon and its reports.
+ * - challenges.cloudflare.com: the Turnstile script and its iframe, loaded only when the report dialog opens.
  */
 
 /** Origin (`https://host`) of the R2 bucket URL, or undefined when unset or not https. */
@@ -26,11 +27,12 @@ export function contentSecurityPolicy(r2Url: string | undefined): string {
   const withR2 = (...sources: string[]) => [...sources, ...(r2 ? [r2] : [])].join(' ');
   return [
     "default-src 'self'",
-    "script-src 'self' https://static.cloudflareinsights.com",
+    "script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com",
     "style-src 'self' 'unsafe-inline'",
     `img-src ${withR2("'self'", 'data:')}`,
     `media-src ${withR2("'self'")}`,
     "font-src 'self'",
+    'frame-src https://challenges.cloudflare.com',
     "connect-src 'self' https://cloudflareinsights.com",
     "manifest-src 'self'",
     "object-src 'none'",

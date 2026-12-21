@@ -3,7 +3,8 @@
  *
  *   GET  /api/reactions/:contentId
  *   POST /api/reactions
- *   POST /api/reports
+ *
+ * Reader error reports are a Pages Function (functions/api/report.ts), not part of this Worker.
  *
  * Endpoints are placeholders until Phase 6 (community features).
  */
@@ -12,7 +13,6 @@ export interface Env {
   DB: D1Database;
   GITHUB_REPOSITORY: string;
   TURNSTILE_SECRET_KEY: string;
-  DISCORD_WEBHOOK_URL: string;
   GITHUB_TOKEN: string;
 }
 
@@ -30,9 +30,6 @@ export default {
       return notImplemented();
     }
     if (request.method === 'POST' && pathname === '/api/reactions') {
-      return notImplemented();
-    }
-    if (request.method === 'POST' && pathname === '/api/reports') {
       return notImplemented();
     }
     return json({ error: 'not_found' }, 404);

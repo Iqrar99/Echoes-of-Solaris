@@ -1,5 +1,5 @@
 {
-  // Cloudflare Worker for shared dynamic features only (reactions, reports).
+  // Cloudflare Worker for shared dynamic features only (reactions).
   // Lore content is static and never served from here (spec §51).
   "name": "echoes-of-solaris-api",
   "main": "src/index.ts",
@@ -13,7 +13,7 @@
     },
   ],
   // Secrets are set with `wrangler secret put` and never committed:
-  //   TURNSTILE_SECRET_KEY, DISCORD_WEBHOOK_URL, GITHUB_TOKEN
+  //   TURNSTILE_SECRET_KEY, GITHUB_TOKEN
   "vars": {
     "GITHUB_REPOSITORY": "Iqrar99/Echoes-of-Solaris",
   },

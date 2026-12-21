@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "isolatedModules": true
   },
-  "include": ["**/*.ts", "../src/lib/audio-key.ts"]
+  "include": ["**/*.ts", "../src/lib/audio-key.ts", "../src/lib/report.ts"]
 }

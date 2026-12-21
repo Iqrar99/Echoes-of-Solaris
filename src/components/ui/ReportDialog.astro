@@ -1,0 +1,239 @@
+---
+import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
+
+import { site } from '@/data/site';
+import { REPORT_CATEGORIES, REPORT_LIMITS } from '@/lib/report';
+
+/**
+ * "Lapor kesalahan": one modal per page, opened by any `[data-report-open]` link. Without JavaScript those links are
+ * plain mailto links, so reporting still works. The native <dialog> gives the focus trap, Esc to close and focus return.
+ * The report goes to the same-origin Pages Function (functions/api/report.ts), never straight to Discord.
+ */
+const labelClass = 'readout text-tulang-400';
+const fieldClass =
+  'w-full border border-malam-600 bg-malam-900 px-3 py-2.5 text-base text-tulang-50 placeholder:text-tulang-400 focus-visible:border-surya-400';
+---
+
+<dialog
+  id="report-dialog"
+  aria-labelledby="report-title"
+  data-sitekey={PUBLIC_TURNSTILE_SITE_KEY}
+  class="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto bg-transparent p-0 text-tulang-200 backdrop:bg-malam-950/80"
+>
+  <form class="chamfer border-t-2 border-surya-400 bg-malam-800 px-5 pt-5 pb-6 sm:px-7 sm:pt-6" novalidate>
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <p class={labelClass}>{site.name}</p>
+        <h2 id="report-title" class="font-wide mt-1 text-xl font-bold text-tulang-50">
+          Lapor kesalahan
+        </h2>
+      </div>
+      <button
+        type="button"
+        data-report-close
+        aria-label="Tutup"
+        class="-mt-1 -mr-2 grid size-11 shrink-0 place-items-center text-tulang-200 hover:text-tulang-50"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="m5 5 10 10M15 5 5 15" stroke-linecap="square"></path>
+        </svg>
+      </button>
+    </div>
+
+    <p class="mt-3 text-sm leading-relaxed text-tulang-200">
+      Halaman: <span data-report-page class="font-semibold text-tulang-50"></span>
+    </p>
+
+    <fieldset class="mt-5">
+      <legend class={labelClass}>Jenis kesalahan</legend>
+      <div class="mt-2 flex flex-wrap gap-2">
+        {Object.entries(REPORT_CATEGORIES).map(([value, { label }], index) => (
+          <label class="chamfer relative inline-flex min-h-11 cursor-pointer items-center border border-malam-600 px-4 text-sm text-tulang-200 transition-colors has-checked:border-surya-400 has-checked:bg-surya-400 has-checked:font-semibold has-checked:text-malam-950 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-surya-400 hover:text-tulang-50">
+            <input type="radio" name="category" value={value} checked={index === 0} class="sr-only" />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <div class="mt-5">
+      <label for="report-message" class={labelClass}>
+        Penjelasan
+      </label>
+      <textarea
+        id="report-message"
+        name="message"
+        required
+        rows="5"
+        minlength={REPORT_LIMITS.messageMin}
+        maxlength={REPORT_LIMITS.messageMax}
+        aria-describedby="report-message-hint"
+        placeholder="Contoh: Di paragraf kedua, nama tempat seharusnya ditulis …"
+        class:list={[fieldClass, 'mt-2 resize-y font-serif leading-relaxed']}
+      ></textarea>
+      <p id="report-message-hint" class="mt-1 text-xs text-tulang-400">
+        Minimal {REPORT_LIMITS.messageMin} karakter. Sebutkan bagian yang keliru dan perbaikannya bila Anda tahu.
+      </p>
+    </div>
+
+    <div class="mt-5">
+      <label for="report-contact" class={labelClass}>
+        Kontak (opsional)
+      </label>
+      <input
+        id="report-contact"
+        name="contact"
+        type="text"
+        autocomplete="off"
+        maxlength={REPORT_LIMITS.contact}
+        aria-describedby="report-contact-hint"
+        class:list={[fieldClass, 'mt-2']}
+      />
+      <p id="report-contact-hint" class="mt-1 text-xs text-tulang-400">
+        Nama pengguna Discord atau email, jika Anda ingin dihubungi kembali. Jika memakai Discord, kami sarankan
+        bergabung dengan server
+        <a
+          href={site.social.discord}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-semibold text-surya-400 underline underline-offset-2 hover:text-surya-300"
+        >
+          WWI ⋆ Wuthering Waves Indonesia<span class="sr-only"> (membuka tab baru)</span>
+        </a>{' '}
+        (discord.gg/wwi) agar kami lebih mudah menghubungi Anda.
+      </p>
+    </div>
+
+    {/* Honeypot: hidden from people and assistive technology; bots that fill it are dropped (src/lib/report.ts). */}
+    <div aria-hidden="true" class="absolute -left-[9999px] size-px overflow-hidden">
+      <label>
+        Situs web <input type="text" name="website" tabindex="-1" autocomplete="off" />
+      </label>
+    </div>
+    <input type="hidden" name="path" />
+    <input type="hidden" name="title" />
+
+    <div data-report-captcha class="mt-5 min-h-[65px]"></div>
+
+    <p data-report-status role="status" class="mt-4 text-sm empty:hidden"></p>
+
+    <div class="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <button
+        type="button"
+        data-report-close
+        class="chamfer inline-flex min-h-12 items-center justify-center border border-malam-600 px-5 font-semibold text-tulang-200 hover:text-tulang-50"
+      >
+        Batal
+      </button>
+      <button
+        type="submit"
+        class="chamfer inline-flex min-h-12 items-center justify-center bg-surya-400 px-6 font-semibold text-malam-950 transition-colors hover:bg-surya-300 disabled:cursor-wait disabled:opacity-60"
+      >
+        Kirim laporan
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  import { REPORT_LIMITS } from '@/lib/report';
+
+  declare global {
+    interface Window {
+      turnstile?: {
+        render: (element: HTMLElement, options: Record<string, unknown>) => string;
+        reset: (widget: string) => void;
+      };
+    }
+  }
+
+  const ERRORS: Record<string, string> = {
+    invalid: 'Laporan belum lengkap. Periksa kembali isiannya.',
+    captcha: 'Verifikasi keamanan gagal. Selesaikan verifikasi lalu kirim ulang.',
+    rate_limited: 'Terlalu banyak laporan dalam waktu singkat. Coba lagi beberapa menit lagi.',
+    unavailable: 'Formulir laporan sedang tidak tersedia. Silakan hubungi kami lewat email.',
+  };
+  const FALLBACK_ERROR = 'Laporan gagal terkirim. Periksa koneksi Anda, lalu coba kirim ulang.';
+
+  const dialog = document.querySelector<HTMLDialogElement>('#report-dialog');
+  const form = dialog?.querySelector('form');
+  if (dialog && form) {
+    const status = form.querySelector<HTMLElement>('[data-report-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const message = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')!;
+    const captcha = form.querySelector<HTMLElement>('[data-report-captcha]')!;
+    const sitekey = dialog.dataset['sitekey'];
+    let widget: string | undefined;
+    let opener: HTMLElement | null = null;
+
+    const setStatus = (text: string, tone: 'error' | 'success' | 'info') => {
+      status.textContent = text;
+      status.className = `mt-4 text-sm empty:hidden ${
+        tone === 'error' ? 'text-tacet-400' : tone === 'success' ? 'text-surya-300' : 'text-tulang-200'
+      }`;
+    };
+
+    // Turnstile loads only when a reader opens the dialog, so story pages never pay for it.
+    const loadCaptcha = () => {
+      if (!sitekey || widget !== undefined) return;
+      const render = () => {
+        widget = window.turnstile?.render(captcha, { sitekey, theme: 'dark', language: 'id', size: 'flexible' });
+      };
+      if (window.turnstile) return render();
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.addEventListener('load', render);
+      document.head.append(script);
+    };
+
+    const open = (event: Event) => {
+      event.preventDefault();
+      opener = event.currentTarget as HTMLElement;
+      // The tab title names the Act and chapter too ("Judul · Chapter 1 Act 01"); drop the site name.
+      const title = document.title.replace(/\s*·\s*Echoes of Solaris$/, '').trim() || location.pathname;
+      form.querySelector<HTMLElement>('[data-report-page]')!.textContent = title;
+      // defaultValue, so form.reset() after a successful send keeps the page context.
+      form.querySelector<HTMLInputElement>('input[name="path"]')!.defaultValue = location.pathname;
+      form.querySelector<HTMLInputElement>('input[name="title"]')!.defaultValue = title;
+      dialog.showModal();
+      loadCaptcha();
+    };
+
+    document.querySelectorAll<HTMLElement>('[data-report-open]').forEach((link) => {
+      link.addEventListener('click', open);
+    });
+    form.querySelectorAll('[data-report-close]').forEach((button) => {
+      button.addEventListener('click', () => dialog.close());
+    });
+    // A click on the backdrop (the dialog box itself, outside the form) closes it too.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => opener?.focus());
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (message.value.trim().length < REPORT_LIMITS.messageMin) {
+        setStatus(`Penjelasan minimal ${REPORT_LIMITS.messageMin} karakter.`, 'error');
+        message.focus();
+        return;
+      }
+      submit.disabled = true;
+      setStatus('Mengirim laporan …', 'info');
+      try {
+        const response = await fetch('/api/report', { method: 'POST', body: new FormData(form) });
+        const body: { ok?: boolean; error?: string } = await response.json().catch(() => ({}));
+        if (!response.ok || !body.ok) throw new Error(body.error ?? 'upstream');
+        form.reset();
+        setStatus('Terima kasih! Laporan Anda sudah kami terima.', 'success');
+      } catch (error) {
+        setStatus(ERRORS[(error as Error).message] ?? FALLBACK_ERROR, 'error');
+      } finally {
+        submit.disabled = false;
+        // A Turnstile token works once, so every attempt needs a fresh one.
+        if (widget !== undefined) window.turnstile?.reset(widget);
+      }
+    });
+  }
+</script>
