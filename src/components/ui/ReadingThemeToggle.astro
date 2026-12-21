@@ -1,47 +1,100 @@
 ---
 /**
- * Light/dark switch for the story area of Act and Resonator pages (src/lib/reading-theme.ts). A toggle button:
- * pressed means the light paper page. Its look follows the `<html data-reading-theme>` attribute in CSS, which the
- * init script sets before paint, so the button never flips after load; the script keeps `aria-pressed` in step.
- * It needs JavaScript, so it is hidden when scripting is off and the page stays in the dark default.
+ * Light/dark switch for the reading area of Act and Resonator pages (src/lib/reading-theme.ts). A two-position
+ * switch (`role="switch"`, on = light paper): a gold chamfered thumb slides between the sun and the moon, and a
+ * readout beside it names the current theme, so readers see which theme is on instead of guessing what a press
+ * does. Its look follows `<html data-reading-theme>` in CSS, which the init script sets before paint, so it never
+ * flips after load; the script keeps `aria-checked` in step. It needs JavaScript, so it is hidden when scripting is
+ * off and the page stays in the dark default.
  */
 ---
 
 <button
   type="button"
-  aria-pressed="false"
+  role="switch"
+  aria-checked="false"
+  aria-label="Mode baca terang"
   data-reading-theme-toggle
-  class="reading-theme-toggle group inline-flex min-h-11 flex-none items-center gap-2 border border-malam-600 px-3 text-sm font-semibold text-tulang-200 transition-colors duration-200 hover:border-tulang-400 hover:text-tulang-50"
+  class="reading-theme-switch group inline-flex min-h-12 flex-none items-center gap-2.5 self-stretch border-l border-malam-700 pl-3 text-tulang-400 sm:pl-4"
 >
-  <svg viewBox="0 0 20 20" aria-hidden="true" class="size-4.5 flex-none" fill="none" stroke="currentColor">
-    <circle class="sun-core" cx="10" cy="10" r="3.4" stroke-width="1.6"></circle>
-    <path
-      d="M10 1.75v2M10 16.25v2M1.75 10h2M16.25 10h2M4.17 4.17l1.41 1.41M14.42 14.42l1.41 1.41M4.17 15.83l1.41-1.41M14.42 5.58l1.41-1.41"
-      stroke-width="1.6"
-      stroke-linecap="round"
-    ></path>
-  </svg>
-  <span>Mode terang</span>
+  <span class="readout state-label transition-colors duration-200 group-hover:text-tulang-50" aria-hidden="true">
+    <span class="label-dark">Gelap</span>
+    <span class="label-light">Terang</span>
+  </span>
+  <span class="track chamfer relative grid h-9 w-19 grid-cols-2 place-items-center border border-malam-500 bg-malam-950 transition-colors duration-200 group-hover:border-tulang-400">
+    <span class="thumb absolute top-0.75 left-0.75 h-[calc(100%-0.375rem)] w-[calc(50%-0.375rem)] bg-surya-400"></span>
+    <svg viewBox="0 0 20 20" aria-hidden="true" class="icon-sun relative size-4" fill="none" stroke="currentColor">
+      <circle cx="10" cy="10" r="3.4" stroke-width="1.6"></circle>
+      <path
+        d="M10 1.75v2M10 16.25v2M1.75 10h2M16.25 10h2M4.17 4.17l1.41 1.41M14.42 14.42l1.41 1.41M4.17 15.83l1.41-1.41M14.42 5.58l1.41-1.41"
+        stroke-width="1.6"
+        stroke-linecap="round"
+      ></path>
+    </svg>
+    <svg viewBox="0 0 20 20" aria-hidden="true" class="icon-moon relative size-4" stroke="currentColor">
+      <path d="M16.5 12.6A7 7 0 0 1 7.4 3.5a7 7 0 1 0 9.1 9.1Z" stroke-width="1.6" stroke-linejoin="round"></path>
+    </svg>
+  </span>
 </button>
 
 <style>
   @media (scripting: none) {
-    .reading-theme-toggle {
+    .reading-theme-switch {
       display: none;
     }
   }
 
-  /* Pressed (light page): gold edge and a filled sun, set from the attribute so it is right on first paint. */
-  :global(:root[data-reading-theme='light']) .reading-theme-toggle {
-    border-color: var(--color-surya-400);
-    color: var(--color-surya-400);
+  /*
+   * Dark (default): the thumb sits on the moon, filled. Light: it slides onto the sun. The state comes from the
+   * <html> attribute, so the first paint is right; the slide and the icon turn run only on a change, and the global
+   * reduced-motion rule stops them.
+   */
+  .thumb {
+    /* A small cut corner echoes the track's chamfer at the thumb's size. */
+    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    translate: calc(100% + 0.375rem) 0;
+    transition: translate 360ms var(--ease-out-expo);
   }
-  :global(:root[data-reading-theme='light']) .reading-theme-toggle:hover {
-    border-color: var(--color-surya-300);
-    color: var(--color-surya-300);
+  .icon-sun,
+  .icon-moon {
+    transition:
+      color 200ms ease-out,
+      fill 200ms ease-out,
+      rotate 480ms var(--ease-out-expo),
+      scale 480ms var(--ease-out-expo);
   }
-  :global(:root[data-reading-theme='light']) .sun-core {
+  .icon-sun {
+    color: var(--color-tulang-400);
+    rotate: -90deg;
+    scale: 0.8;
+  }
+  .icon-moon {
+    color: var(--color-malam-950);
     fill: currentColor;
+  }
+  .label-light {
+    display: none;
+  }
+
+  :global(:root[data-reading-theme='light']) .thumb {
+    translate: 0 0;
+  }
+  :global(:root[data-reading-theme='light']) .icon-sun {
+    color: var(--color-malam-950);
+    rotate: 0deg;
+    scale: 1;
+  }
+  :global(:root[data-reading-theme='light']) .icon-moon {
+    color: var(--color-tulang-400);
+    fill: transparent;
+    rotate: 40deg;
+    scale: 0.8;
+  }
+  :global(:root[data-reading-theme='light']) .label-dark {
+    display: none;
+  }
+  :global(:root[data-reading-theme='light']) .label-light {
+    display: inline;
   }
 </style>
 
@@ -54,17 +107,17 @@
   } from '@/lib/reading-theme';
 
   const root = document.documentElement;
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-reading-theme-toggle]')];
+  const switches = [...document.querySelectorAll<HTMLButtonElement>('[data-reading-theme-toggle]')];
   const current = () => parseReadingTheme(root.getAttribute(READING_THEME_ATTRIBUTE));
 
   const apply = (theme: ReadingTheme) => {
     if (theme === 'dark') root.removeAttribute(READING_THEME_ATTRIBUTE);
     else root.setAttribute(READING_THEME_ATTRIBUTE, theme);
-    for (const button of buttons) button.setAttribute('aria-pressed', String(theme === 'light'));
+    for (const control of switches) control.setAttribute('aria-checked', String(theme === 'light'));
   };
 
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
+  for (const control of switches) {
+    control.addEventListener('click', () => {
       const next: ReadingTheme = current() === 'light' ? 'dark' : 'light';
       apply(next);
       try {
