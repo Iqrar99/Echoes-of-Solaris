@@ -92,6 +92,12 @@ describe('security headers', () => {
     expect(contentSecurityPolicy(undefined)).toContain("media-src 'self';");
     expect(headersFile(undefined)).toMatch(/^\/\*\n {2}Content-Security-Policy: /);
   });
+
+  it('caches unhashed images for a week', () => {
+    expect(headersFile(undefined)).toContain(
+      '/images/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400',
+    );
+  });
 });
 
 describe('sitemap lastmod', () => {

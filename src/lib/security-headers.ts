@@ -58,5 +58,9 @@ export function headersFile(r2Url: string | undefined): string {
 
 /og/*
   Cache-Control: public, max-age=86400
+
+# Image names are not fingerprinted, so cache for a week and revalidate in the background instead of immutable.
+/images/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 `;
 }
