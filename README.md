@@ -12,9 +12,8 @@
 </p>
 
 <p align="center">
-  <a href="https://echoes-of-solaris.pages.dev"><img alt="Situs" src="https://img.shields.io/badge/situs-echoes--of--solaris.pages.dev-f5c542?style=flat-square&labelColor=111319" /></a>
-  <a href="https://github.com/Iqrar99/Echoes-of-Solaris/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Iqrar99/Echoes-of-Solaris/ci.yml?branch=main&style=flat-square&label=CI&labelColor=111319" /></a>
-  <a href="LICENSE"><img alt="Lisensi Apache 2.0" src="https://img.shields.io/github/license/Iqrar99/Echoes-of-Solaris?style=flat-square&labelColor=111319&color=b48cf2" /></a>
+  <a href="https://github.com/Iqrar99/Echoes-of-Solaris/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Iqrar99/Echoes-of-Solaris/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
+  <a href="LICENSE"><img alt="Lisensi Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-b48cf2?style=flat-square&labelColor=111319" /></a>
   <a href="https://discord.gg/wwi"><img alt="Discord WWI" src="https://img.shields.io/badge/Discord-WWI-5865F2?style=flat-square&logo=discord&logoColor=white&labelColor=111319" /></a>
 </p>
 
