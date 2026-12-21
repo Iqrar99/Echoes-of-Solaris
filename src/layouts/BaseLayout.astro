@@ -4,6 +4,7 @@ import '@/styles/global.css';
 import type { ComponentProps } from 'astro/types';
 
 import SiteHeader from '@/components/navigation/SiteHeader.astro';
+import ReportDialog from '@/components/ui/ReportDialog.astro';
 import Seo from '@/components/ui/Seo.astro';
 import SiteFooter from '@/components/ui/SiteFooter.astro';
 import { site } from '@/data/site';
@@ -38,5 +39,6 @@ const props = Astro.props;
       <slot />
     </main>
     <SiteFooter />
+    <ReportDialog />
   </body>
 </html>

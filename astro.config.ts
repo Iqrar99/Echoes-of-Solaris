@@ -41,6 +41,8 @@ export default defineConfig({
     schema: {
       // Public base URL of the R2 audio bucket; frontmatter audio holds only the object key.
       PUBLIC_R2_URL: envField.string({ context: 'server', access: 'public', optional: true }),
+      // Cloudflare Turnstile site key for the "Lapor kesalahan" dialog; its secret lives only in functions/api/report.ts.
+      PUBLIC_TURNSTILE_SITE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
     },
   },
   integrations: [

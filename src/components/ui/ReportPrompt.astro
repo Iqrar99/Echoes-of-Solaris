@@ -1,0 +1,27 @@
+---
+import { reportFallback } from '@/data/site';
+
+/**
+ * End-of-story invitation to report a mistake, just above the support note. The link opens the report dialog
+ * (ReportDialog.astro); without JavaScript it falls back to email.
+ */
+interface Props {
+  class?: string | undefined;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class={className}>
+  <p class="flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-malam-700 py-4 text-sm text-tulang-200">
+    Menemukan salah ketik, terjemahan yang keliru, atau fakta yang tidak tepat?
+    <a
+      href={reportFallback}
+      data-report-open
+      class="inline-flex min-h-11 items-center gap-2 font-semibold text-surya-400 underline-offset-4 hover:underline"
+    >
+      Lapor kesalahan
+      <span aria-hidden="true">→</span>
+    </a>
+  </p>
+</div>

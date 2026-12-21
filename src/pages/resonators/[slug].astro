@@ -12,6 +12,7 @@ import { getCollection, render } from 'astro:content';
 
 import AudioSummary from '@/components/audio/AudioSummary.astro';
 import RelatedResonators from '@/components/cards/RelatedResonators.astro';
+import ReportPrompt from '@/components/ui/ReportPrompt.astro';
 import SupportCard from '@/components/ui/SupportCard.astro';
 import ScheduleRow from '@/components/cards/ScheduleRow.astro';
 import BackToTop from '@/components/ui/BackToTop.astro';
@@ -439,7 +440,8 @@ const updated = data.lastUpdated.toISOString().slice(0, 10);
       </section>
     )}
 
-    <SupportCard class="mx-auto mt-16 max-w-6xl px-4" />
+    <ReportPrompt class="mx-auto mt-16 max-w-6xl px-4" />
+    <SupportCard class="mx-auto mt-6 max-w-6xl px-4" />
   </article>
   <BackToTop />
 </BaseLayout>

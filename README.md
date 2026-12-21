@@ -15,7 +15,7 @@ ringkasan audio, progres membaca, dan pencarian.
 | Content        | MDX in Git, validated with Astro content collections           |
 | Hosting        | Cloudflare Pages (Git integration, deploys from `main`)        |
 | Media          | Cloudflare R2 (audio `.m4a`, large images)                     |
-| API            | Cloudflare Worker in `workers/api` (reactions, reports)        |
+| API            | Worker in `workers/api` (reactions), Pages Functions (reports) |
 | Database       | Cloudflare D1 (reaction counts only, never lore content)       |
 | Bot protection | Cloudflare Turnstile                                           |
 | Quality        | ESLint, Prettier, `astro check`, Vitest, GitHub Actions CI     |
@@ -138,5 +138,34 @@ Pages project settings:
   (`https://echoes-of-solaris.pages.dev`) and `NODE_VERSION` (`22.12.0`). The build fails if `PUBLIC_R2_URL` is unset.
 - Bindings (Production and Preview): R2 bucket `AUDIO_BUCKET` pointing at the audio bucket, used by
   `functions/audio/[[path]].ts`.
+- Error reports ("Lapor kesalahan", see below): `PUBLIC_TURNSTILE_SITE_KEY` as a plain variable, and
+  `DISCORD_FEEDBACK_WEBHOOK` and `TURNSTILE_SECRET_KEY` as encrypted secrets.
+
+## Error reports
+
+Every Act and Resonator page, and the footer, has a "Lapor kesalahan" link. It opens a dialog
+(`src/components/ui/ReportDialog.astro`) where a reader picks a category, describes the mistake and may leave a
+contact. The page title and path are filled in automatically. The form posts to the same-origin Pages Function
+`functions/api/report.ts`, which checks Cloudflare Turnstile, a honeypot field, length limits and a small rate limit,
+then sends a Discord embed (category as title and colour, page link, message, contact, time). No IP address or other
+personal data is sent. Without JavaScript the link opens an email to the site address instead.
+
+Setup, once:
+
+1. Discord: Server Settings → Integrations → Webhooks → New Webhook, pick the channel, copy the URL. Never commit it or
+   paste it anywhere public; treat it as a password.
+2. Cloudflare dashboard → Turnstile → Add widget for the site's hostnames (the `pages.dev` domain and any custom
+   domain). Note the site key and secret key.
+3. Pages project → Settings → Variables and Secrets, for Production and Preview:
+   - `PUBLIC_TURNSTILE_SITE_KEY`: the Turnstile site key (plain text; it is public and read at build time).
+   - `TURNSTILE_SECRET_KEY`: the Turnstile secret key (type Secret).
+   - `DISCORD_FEEDBACK_WEBHOOK`: the Discord webhook URL (type Secret).
+4. Redeploy so the build picks up the site key. Until both secrets are set the endpoint answers 503 and the dialog tells
+   readers to use email.
+
+The Content Security Policy already allows `challenges.cloudflare.com` for the Turnstile script and frame
+(`src/lib/security-headers.ts`). To try the endpoint locally, build and run `npx wrangler pages dev dist` with a
+`.dev.vars` file holding the two secrets; Cloudflare's test keys (site key `1x00000000000000000000AA`, secret
+`1x0000000000000000000000000000000AA`) always pass.
 
 Larger batches of work collect on `dev` and merge into `main` when ready.

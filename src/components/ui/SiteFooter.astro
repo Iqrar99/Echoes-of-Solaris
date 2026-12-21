@@ -2,7 +2,7 @@
 import Waveform from '@/components/audio/Waveform.astro';
 import SiteLogo from '@/components/ui/SiteLogo.astro';
 import { navLinks, primaryNavigation } from '@/data/navigation';
-import { site } from '@/data/site';
+import { reportFallback, site } from '@/data/site';
 import { waveformBars } from '@/lib/content/feed';
 
 // Brand glyphs from Simple Icons (CC0), 24x24.
@@ -139,6 +139,19 @@ const headingClass = 'readout text-tulang-400';
             <path d="m3 5.5 7 5.5 7-5.5" stroke-linejoin="round"></path>
           </svg>
           {site.email}
+        </a>
+        <a href={reportFallback} data-report-open class:list={[linkClass, 'gap-2 text-sm']}>
+          <svg
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+            class="size-5 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          >
+            <path d="M4.5 17.5v-14h10l-2 3.5 2 3.5h-10" stroke-linejoin="round"></path>
+          </svg>
+          Lapor kesalahan
         </a>
         <h2 class:list={[headingClass, 'mt-6']}>Dukung</h2>
         <a

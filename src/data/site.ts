@@ -15,3 +15,6 @@ export const site = {
   /** Donation page, linked from the footer and the end of every story page. */
   support: 'https://trakteer.id/iqrar99/tip',
 } as const;
+
+/** Where "Lapor kesalahan" links go without JavaScript; with it they open the report dialog instead. */
+export const reportFallback = `mailto:${site.email}?subject=${encodeURIComponent('Lapor kesalahan')}`;

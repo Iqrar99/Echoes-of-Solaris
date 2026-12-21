@@ -29,7 +29,8 @@ CI (`.github/workflows/ci.yml`) runs lint, format check, check, tests and `build
 
 - **Static-first.** Prefer build-time generation over runtime rendering. `output: 'static'` stays.
 - **Content is the source of truth.** Lore lives in MDX/YAML in Git, never in a database or CMS.
-- **Minimal backend.** The Worker exists only for shared state or secrets (reactions, reports). D1 holds reaction counts
+- **Minimal backend.** The Worker and Pages Functions exist only for shared state or secrets
+  (reactions; error reports in `functions/api/report.ts`). D1 holds reaction counts
   only, never lore.
 - **Progressive enhancement.** Pages must be readable with JavaScript disabled. Client JS is only for the audio player,
   reading progress, search, reactions, the report form and light animation.
@@ -174,7 +175,8 @@ content:
 
 - The Worker in `workers/api/` and the Pages Function in `functions/` are typechecked by `npm run check`
   (`tsc -p workers/api`, `tsc -p functions`), separately from the site.
-- Secrets (`TURNSTILE_SECRET_KEY`, `DISCORD_WEBHOOK_URL`, `GITHUB_TOKEN`) stay server-side in Worker secrets. Never
+- Secrets (`TURNSTILE_SECRET_KEY`, `DISCORD_FEEDBACK_WEBHOOK`, `GITHUB_TOKEN`) stay server-side in Worker or Pages
+  secrets. Never
   commit them, put them in client code, or add real values to `.env.example`.
 - Validate all API input, verify Turnstile tokens server-side, rate-limit public endpoints, and sanitize report text.
 - D1 schema changes go in a new numbered file in `workers/api/migrations/`; never edit an applied migration.
