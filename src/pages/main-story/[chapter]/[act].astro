@@ -16,6 +16,7 @@ import Kicker from '@/components/ui/Kicker.astro';
 import BackToTop from '@/components/ui/BackToTop.astro';
 import TocFab from '@/components/navigation/TocFab.astro';
 import InlineText from '@/components/ui/InlineText.astro';
+import ReadingThemeToggle from '@/components/ui/ReadingThemeToggle.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { withBaseText } from '@/lib/content/annotations';
@@ -112,6 +113,7 @@ const relatedCharacters = sortByName(
 ---
 
 <BaseLayout
+  readingTheme
   title={`${title} · ${chapter.data.name} ${label}`}
   description={data.introduction ? plainText(data.introduction) : chapter.data.description}
   breadcrumbs={[
@@ -201,45 +203,53 @@ const relatedCharacters = sortByName(
       </div>
     </header>
 
-    {/* A compact Previous/Next bar above the story, so readers can skip ahead without scrolling to the end. */}
-    <nav aria-label="Navigasi Act" class="border-b border-malam-700">
-      <ul class="mx-auto flex max-w-6xl items-stretch justify-between gap-4 px-4 text-sm">
-        <li class="min-w-0">
-          <a
-            href={previous?.href ?? '/main-story'}
-            rel={previous ? 'prev' : undefined}
-            class="group flex min-h-12 items-center gap-2 text-tulang-400 hover:text-tulang-50"
-          >
-            <span aria-hidden="true">←</span>
-            <span class="min-w-0 truncate">
-              {previous ? (
-                <>
-                  <span class="sr-only sm:not-sr-only">Sebelumnya · </span>
-                  <span class="font-semibold text-tulang-50 group-hover:underline">{previous.short}</span>
-                </>
-              ) : (
-                <span class="font-semibold text-tulang-50 group-hover:underline">Daftar Main Story</span>
-              )}
-            </span>
-          </a>
-        </li>
-        {next && (
-          <li class="min-w-0">
-            <a
-              href={next.href}
-              rel="next"
-              class="group flex min-h-12 items-center justify-end gap-2 text-right text-tulang-400 hover:text-tulang-50"
-            >
-              <span class="min-w-0 truncate">
-                <span class="sr-only sm:not-sr-only">Selanjutnya · </span>
-                <span class="font-semibold text-tulang-50 group-hover:underline">{next.short}</span>
-              </span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </li>
-        )}
-      </ul>
-    </nav>
+    {/*
+      A compact Previous/Next bar above the story, so readers can skip ahead without scrolling to the end. The
+      reading-theme switch closes the bar, outside the navigation list.
+    */}
+    <div class="border-b border-malam-700">
+      <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 sm:gap-4">
+        <nav aria-label="Navigasi Act" class="min-w-0 flex-1">
+          <ul class="flex items-stretch justify-between gap-4 text-sm">
+            <li class="min-w-0">
+              <a
+                href={previous?.href ?? '/main-story'}
+                rel={previous ? 'prev' : undefined}
+                class="group flex min-h-12 items-center gap-2 text-tulang-400 hover:text-tulang-50"
+              >
+                <span aria-hidden="true">←</span>
+                <span class="min-w-0 truncate">
+                  {previous ? (
+                    <>
+                      <span class="sr-only sm:not-sr-only">Sebelumnya · </span>
+                      <span class="font-semibold text-tulang-50 group-hover:underline">{previous.short}</span>
+                    </>
+                  ) : (
+                    <span class="font-semibold text-tulang-50 group-hover:underline">Daftar Main Story</span>
+                  )}
+                </span>
+              </a>
+            </li>
+            {next && (
+              <li class="min-w-0">
+                <a
+                  href={next.href}
+                  rel="next"
+                  class="group flex min-h-12 items-center justify-end gap-2 text-right text-tulang-400 hover:text-tulang-50"
+                >
+                  <span class="min-w-0 truncate">
+                    <span class="sr-only sm:not-sr-only">Selanjutnya · </span>
+                    <span class="font-semibold text-tulang-50 group-hover:underline">{next.short}</span>
+                  </span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </li>
+            )}
+          </ul>
+        </nav>
+        <ReadingThemeToggle />
+      </div>
+    </div>
 
     <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,max-content)_14rem] lg:gap-x-40">
       {toc.length > 1 && (

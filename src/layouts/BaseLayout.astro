@@ -8,10 +8,14 @@ import ReportDialog from '@/components/ui/ReportDialog.astro';
 import Seo from '@/components/ui/Seo.astro';
 import SiteFooter from '@/components/ui/SiteFooter.astro';
 import { site } from '@/data/site';
+import readingThemeInit from '@/scripts/reading-theme-init.js?url';
 
-type Props = ComponentProps<typeof Seo>;
+type Props = ComponentProps<typeof Seo> & {
+  /** Story pages (Acts, Resonators): the main area follows the reader's light/dark choice (src/lib/reading-theme.ts). */
+  readingTheme?: boolean;
+};
 
-const props = Astro.props;
+const { readingTheme = false, ...props } = Astro.props;
 ---
 
 <!doctype html>
@@ -26,6 +30,8 @@ const props = Astro.props;
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <Seo {...props} />
+    {/* Blocking on purpose: the stored theme must be on <html> before the story paints, or it flashes dark. */}
+    {readingTheme && <script is:inline src={readingThemeInit} />}
   </head>
   <body class="flex min-h-dvh flex-col">
     <a
@@ -35,7 +41,7 @@ const props = Astro.props;
       Lompat ke konten
     </a>
     <SiteHeader />
-    <main id="konten" class="flex-1">
+    <main id="konten" class="flex-1" data-reading={readingTheme ? '' : undefined}>
       <slot />
     </main>
     <SiteFooter />

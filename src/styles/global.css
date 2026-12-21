@@ -58,6 +58,62 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/*
+ * Reading themes (Act and Resonator pages only; BaseLayout marks their <main> with `data-reading`). The page keeps
+ * using the night token names, and a theme remaps their values inside the story area, so every component follows
+ * without its own light variant: grounds (malam) become paper, bone text (tulang) becomes ink, and the golds darken
+ * until they read on paper. The header, footer and every other page stay dark. Dark is the default and does not
+ * follow the system (src/lib/reading-theme.ts). A further theme (sepia) is one more block like `light` below.
+ * Contrast on the paper grounds (950/900/800): ink 15.7/14.1/12.7, body 11.1/10.0/9.0, muted 6.6/6.0/5.4,
+ * gold 6.0/5.4/4.9, pale-sun headings 6.1/5.4/4.9, crimson 5.9/5.3/4.8, control edges 4.2/3.8/3.4 (WCAG AA).
+ */
+[data-reading] {
+  background-color: var(--color-malam-900);
+  color: var(--color-tulang-200);
+}
+
+:root[data-reading-theme='light'] [data-reading] {
+  color-scheme: light;
+  /* Paper grounds: the inset (950) is the palest, the header band (800) the deepest, as in the night order. */
+  --color-malam-950: #f6f2e8;
+  --color-malam-900: #ece6d7;
+  --color-malam-800: #e2dbc9;
+  --color-malam-700: #cdc5b1;
+  --color-malam-600: #b3ab97;
+  --color-malam-500: #7a7363;
+  /* Ink. */
+  --color-tulang-50: #1b1915;
+  --color-tulang-200: #38342c;
+  --color-tulang-400: #5a554b;
+  /* Golds darkened for paper; 300 stays the hover step, so it gets deeper instead of brighter. */
+  --color-surya-200: #7a5410;
+  --color-surya-300: #5f4100;
+  --color-surya-400: #7a5500;
+  --color-surya-500: #7f5800;
+  --color-gema-400: #6b3fbf;
+  --color-tacet-400: #b8142c;
+  scrollbar-color: var(--color-malam-600) var(--color-malam-900);
+
+  /* Typography's invert palette is fixed slate and white; point what the story pages do not set at the inks. */
+  & .prose {
+    --tw-prose-invert-headings: var(--color-tulang-50);
+    --tw-prose-invert-lead: var(--color-tulang-400);
+    --tw-prose-invert-links: var(--color-tulang-50);
+    --tw-prose-invert-bold: var(--color-tulang-50);
+    --tw-prose-invert-counters: var(--color-tulang-400);
+    --tw-prose-invert-bullets: var(--color-malam-600);
+    --tw-prose-invert-hr: var(--color-malam-700);
+    --tw-prose-invert-quotes: var(--color-tulang-50);
+    --tw-prose-invert-quote-borders: var(--color-malam-600);
+    --tw-prose-invert-captions: var(--color-tulang-400);
+    --tw-prose-invert-code: var(--color-tulang-50);
+    --tw-prose-invert-pre-code: var(--color-tulang-200);
+    --tw-prose-invert-pre-bg: var(--color-malam-950);
+    --tw-prose-invert-th-borders: var(--color-malam-600);
+    --tw-prose-invert-td-borders: var(--color-malam-700);
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;

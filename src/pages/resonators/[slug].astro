@@ -20,6 +20,7 @@ import BackToTop from '@/components/ui/BackToTop.astro';
 import TocFab from '@/components/navigation/TocFab.astro';
 import GhostText from '@/components/ui/GhostText.astro';
 import InlineText from '@/components/ui/InlineText.astro';
+import ReadingThemeToggle from '@/components/ui/ReadingThemeToggle.astro';
 import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import { coverAsset } from '@/data/covers';
 import { resonatorIcon, resonatorOption } from '@/data/resonators';
@@ -152,6 +153,7 @@ const updated = data.lastUpdated.toISOString().slice(0, 10);
 ---
 
 <BaseLayout
+  readingTheme
   title={`${data.name} · Lore Resonator`}
   description={data.introduction && plainText(data.introduction)}
   image={`/og/resonators/${entry.id}.jpg`}
@@ -294,6 +296,17 @@ const updated = data.lastUpdated.toISOString().slice(0, 10);
         </div>
       </div>
     </header>
+
+    {/* Reading bar, as on Act pages: back to the index, then the reading-theme switch. */}
+    <div class="border-b border-malam-700">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 text-sm">
+        <a href="/resonators" class="group flex min-h-12 items-center gap-2 text-tulang-400 hover:text-tulang-50">
+          <span aria-hidden="true">←</span>
+          <span class="font-semibold text-tulang-50 group-hover:underline">Daftar Resonator</span>
+        </a>
+        <ReadingThemeToggle />
+      </div>
+    </div>
 
     <div class="mx-auto grid max-w-6xl gap-x-16 px-4 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,max-content)_14rem] lg:gap-x-40">
       {toc.length > 1 && (

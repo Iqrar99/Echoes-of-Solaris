@@ -1,0 +1,84 @@
+---
+/**
+ * Light/dark switch for the story area of Act and Resonator pages (src/lib/reading-theme.ts). A toggle button:
+ * pressed means the light paper page. Its look follows the `<html data-reading-theme>` attribute in CSS, which the
+ * init script sets before paint, so the button never flips after load; the script keeps `aria-pressed` in step.
+ * It needs JavaScript, so it is hidden when scripting is off and the page stays in the dark default.
+ */
+---
+
+<button
+  type="button"
+  aria-pressed="false"
+  data-reading-theme-toggle
+  class="reading-theme-toggle group inline-flex min-h-11 flex-none items-center gap-2 border border-malam-600 px-3 text-sm font-semibold text-tulang-200 transition-colors duration-200 hover:border-tulang-400 hover:text-tulang-50"
+>
+  <svg viewBox="0 0 20 20" aria-hidden="true" class="size-4.5 flex-none" fill="none" stroke="currentColor">
+    <circle class="sun-core" cx="10" cy="10" r="3.4" stroke-width="1.6"></circle>
+    <path
+      d="M10 1.75v2M10 16.25v2M1.75 10h2M16.25 10h2M4.17 4.17l1.41 1.41M14.42 14.42l1.41 1.41M4.17 15.83l1.41-1.41M14.42 5.58l1.41-1.41"
+      stroke-width="1.6"
+      stroke-linecap="round"
+    ></path>
+  </svg>
+  <span>Mode terang</span>
+</button>
+
+<style>
+  @media (scripting: none) {
+    .reading-theme-toggle {
+      display: none;
+    }
+  }
+
+  /* Pressed (light page): gold edge and a filled sun, set from the attribute so it is right on first paint. */
+  :global(:root[data-reading-theme='light']) .reading-theme-toggle {
+    border-color: var(--color-surya-400);
+    color: var(--color-surya-400);
+  }
+  :global(:root[data-reading-theme='light']) .reading-theme-toggle:hover {
+    border-color: var(--color-surya-300);
+    color: var(--color-surya-300);
+  }
+  :global(:root[data-reading-theme='light']) .sun-core {
+    fill: currentColor;
+  }
+</style>
+
+<script>
+  import {
+    parseReadingTheme,
+    READING_THEME_ATTRIBUTE,
+    READING_THEME_KEY,
+    type ReadingTheme,
+  } from '@/lib/reading-theme';
+
+  const root = document.documentElement;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-reading-theme-toggle]')];
+  const current = () => parseReadingTheme(root.getAttribute(READING_THEME_ATTRIBUTE));
+
+  const apply = (theme: ReadingTheme) => {
+    if (theme === 'dark') root.removeAttribute(READING_THEME_ATTRIBUTE);
+    else root.setAttribute(READING_THEME_ATTRIBUTE, theme);
+    for (const button of buttons) button.setAttribute('aria-pressed', String(theme === 'light'));
+  };
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const next: ReadingTheme = current() === 'light' ? 'dark' : 'light';
+      apply(next);
+      try {
+        localStorage.setItem(READING_THEME_KEY, next);
+      } catch {
+        // Storage blocked: the choice lasts for this page only.
+      }
+    });
+  }
+
+  // Another tab changed the theme: follow it, so open story pages agree.
+  window.addEventListener('storage', (event) => {
+    if (event.key === READING_THEME_KEY) apply(parseReadingTheme(event.newValue));
+  });
+
+  apply(current());
+</script>
