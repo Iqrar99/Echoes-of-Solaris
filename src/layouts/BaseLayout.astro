@@ -11,7 +11,10 @@ import { site } from '@/data/site';
 import readingThemeInit from '@/scripts/reading-theme-init.js?url';
 
 type Props = ComponentProps<typeof Seo> & {
-  /** Story pages (Acts, Resonators): the main area follows the reader's light/dark choice (src/lib/reading-theme.ts). */
+  /**
+   * Story pages (Acts, Resonators): loads the reader's light/dark choice before paint (src/lib/reading-theme.ts). The
+   * page marks its own reading area with `data-reading`.
+   */
   readingTheme?: boolean;
 };
 
@@ -41,7 +44,7 @@ const { readingTheme = false, ...props } = Astro.props;
       Lompat ke konten
     </a>
     <SiteHeader />
-    <main id="konten" class="flex-1" data-reading={readingTheme ? '' : undefined}>
+    <main id="konten" class="flex-1">
       <slot />
     </main>
     <SiteFooter />

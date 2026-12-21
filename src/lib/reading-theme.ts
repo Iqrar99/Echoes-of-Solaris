@@ -1,6 +1,7 @@
 /**
- * Reading theme for story pages (Acts and Resonators): the night default or a light paper page. Only the story
- * area changes; the header, footer and the rest of the site stay dark. The choice is remembered in localStorage and
+ * Reading theme for story pages (Acts and Resonators): the night default or a light paper page. Only the reading
+ * area changes (the bar under the page header, the story and its table of contents); the page header with its audio
+ * player, everything after the story and the rest of the site stay dark. The choice is remembered in localStorage and
  * applied before first paint by `src/scripts/reading-theme-init.js`, which repeats the key and values below.
  * A new theme (sepia, later) needs a value here, a token block in global.css and the init script's list.
  */

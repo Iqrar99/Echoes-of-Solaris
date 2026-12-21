@@ -59,11 +59,13 @@
 }
 
 /*
- * Reading themes (Act and Resonator pages only; BaseLayout marks their <main> with `data-reading`). The page keeps
- * using the night token names, and a theme remaps their values inside the story area, so every component follows
- * without its own light variant: grounds (malam) become paper, bone text (tulang) becomes ink, and the golds darken
- * until they read on paper. The header, footer and every other page stay dark. Dark is the default and does not
- * follow the system (src/lib/reading-theme.ts). A further theme (sepia) is one more block like `light` below.
+ * Reading themes (Act and Resonator pages only): the reading area, marked `data-reading` (the bar under the page
+ * header, the story and its table of contents), keeps using the night token names, and a theme remaps their values
+ * inside it, so every component there follows without its own light variant: grounds (malam) become paper, bone
+ * text (tulang) becomes ink, and the golds darken until they read on paper. The page header with its audio player,
+ * the lists after the story, the floating buttons, the site header and footer and every other page stay dark.
+ * Dark is the default and does not follow the system (src/lib/reading-theme.ts). A further theme (sepia) is one
+ * more block like `light` below.
  * Contrast on the paper grounds (950/900/800): ink 15.7/14.1/12.7, body 11.1/10.0/9.0, muted 6.6/6.0/5.4,
  * gold 6.0/5.4/4.9, pale-sun headings 6.1/5.4/4.9, crimson 5.9/5.3/4.8, control edges 4.2/3.8/3.4 (WCAG AA).
  */
@@ -93,12 +95,6 @@
   --color-gema-400: #6b3fbf;
   --color-tacet-400: #b8142c;
   scrollbar-color: var(--color-malam-600) var(--color-malam-900);
-
-  /* White glyph icons (weapons) would vanish on paper: turn them into ink, at the weight of the label beside them. */
-  & [data-ink-icon] {
-    filter: brightness(0);
-    opacity: 0.8;
-  }
 
   /* Typography's invert palette is fixed slate and white; point what the story pages do not set at the inks. */
   & .prose {
