@@ -3,7 +3,7 @@
  * Mobile table of contents that floats above the back-to-top button, so a reader deep in a story can jump between
  * scenes without scrolling back to the inline "Daftar isi". It is a native popover: outside taps and Esc close it,
  * and the button opens it even without JavaScript. The script only shows the button once the reader is a screen
- * down (matching BackToTop), keeps aria-expanded in step, and closes the panel after a jump. Hidden from `lg`, where
+ * down (matching BackToTop) and the inline list is off screen, keeps aria-expanded in step, and closes the panel after a jump. Hidden from `lg`, where
  * the sticky sidebar table of contents takes over.
  */
 interface Props {
@@ -115,7 +115,10 @@ const { items } = Astro.props;
     let queued = false;
     const update = () => {
       queued = false;
-      const shown = window.scrollY > window.innerHeight;
+      // Waits while the page's own open list is on screen: a long one would otherwise get a second list on top.
+      const inline = document.querySelector('.toc-mobile')?.getBoundingClientRect();
+      const inlineInView = inline !== undefined && inline.bottom > 0 && inline.top < window.innerHeight;
+      const shown = window.scrollY > window.innerHeight && !inlineInView;
       button.toggleAttribute('data-shown', shown);
       // Out of reach while invisible, so keyboard users never tab onto a hidden control.
       button.inert = !shown;
