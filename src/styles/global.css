@@ -94,6 +94,12 @@
   --color-tacet-400: #b8142c;
   scrollbar-color: var(--color-malam-600) var(--color-malam-900);
 
+  /* White glyph icons (weapons) would vanish on paper: turn them into ink, at the weight of the label beside them. */
+  & [data-ink-icon] {
+    filter: brightness(0);
+    opacity: 0.8;
+  }
+
   /* Typography's invert palette is fixed slate and white; point what the story pages do not set at the inks. */
   & .prose {
     --tw-prose-invert-headings: var(--color-tulang-50);
