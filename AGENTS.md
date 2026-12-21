@@ -171,6 +171,12 @@ content:
 - **Accessibility is required** (spec §43): semantic HTML, a correct heading hierarchy, keyboard support, visible focus,
   labelled controls, sufficient contrast, meaningful alt text (empty alt for decorative images), and
   `prefers-reduced-motion` respected by every animation. ESLint's a11y rules must pass.
+- **Hidden must mean gone.** A closed or hidden control (popover, dialog, menu, floating button) must leave the
+  layout or stop taking input: `display: none`, `hidden`, `inert` or `pointer-events: none`. `opacity: 0` or
+  `visibility` transitions alone leave an invisible box that catches taps and swipes. Never put a bare display utility
+  (`flex`, `grid`, `block`) on a `[popover]` or `<dialog>`: it beats the browser's `display: none` for the closed
+  state, so use `hidden open:flex` (`tests/unit/popover-display.test.ts`). Check new show/hide UI on mobile with
+  `document.elementFromPoint` while it is closed.
 - Browser state (reading progress, last visited, preferences) goes in `localStorage`; never store anything sensitive.
 - Add or update Vitest tests in `tests/unit/` for logic in `src/lib/` and `src/content/`.
 

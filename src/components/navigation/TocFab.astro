@@ -49,7 +49,7 @@ const { items } = Astro.props;
   id="toc-fab-panel"
   popover
   aria-label="Daftar isi"
-  class="toc-fab-panel fixed inset-auto right-4 bottom-[7.5rem] m-0 flex max-h-[min(28rem,calc(100dvh-10rem))] w-[min(20rem,calc(100vw-2rem))] flex-col chamfer border-t-2 border-surya-400 bg-malam-800 p-0 text-tulang-200 sm:right-6 sm:bottom-[8rem] lg:hidden"
+  class="toc-fab-panel fixed inset-auto right-4 bottom-[7.5rem] m-0 hidden max-h-[min(28rem,calc(100dvh-10rem))] w-[min(20rem,calc(100vw-2rem))] flex-col chamfer border-t-2 border-surya-400 bg-malam-800 p-0 text-tulang-200 open:flex sm:right-6 sm:bottom-[8rem] lg:hidden"
 >
   <p class="readout px-4 pt-3 pb-2 text-tulang-400">Daftar isi</p>
   <div class="overflow-y-auto overscroll-contain px-4 pb-3" data-toc-fab-scroll>
@@ -73,7 +73,11 @@ const { items } = Astro.props;
 </nav>
 
 <style>
-  /* The panel grows out of the button's corner; closing plays it in reverse before the popover leaves the top layer. */
+  /*
+   * The panel's display is `hidden open:flex`, never a bare `flex`: an author display utility beats the browser's
+   * `[popover]:not(:popover-open) { display: none }`, which left the closed panel as an invisible box over the right
+   * half of the page that swallowed swipes and taps (tests/unit/popover-display.test.ts).
+   * The panel grows out of the button's corner; closing plays it in reverse before the popover leaves the top layer. */
   @media (prefers-reduced-motion: no-preference) {
     .toc-fab-panel {
       transform-origin: bottom right;
