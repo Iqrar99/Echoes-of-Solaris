@@ -85,6 +85,15 @@ export const resonatorFieldsSchema = z.object({
   attribute: z.enum(resonatorAttributes).optional(),
   weapon: z.enum(resonatorWeapons).optional(),
   rarity: z.union([z.literal(4), z.literal(5)]).optional(),
+  /*
+   * Game version the Resonator was first playable in ("1.0", "2.6"). Optional; the index offers a
+   * "Rilis terbaru" sort only once Resonators carry more than one version. Quoted in YAML so "2.10"
+   * does not turn into the number 2.1.
+   */
+  releaseVersion: z
+    .string({ error: 'releaseVersion ditulis dalam tanda kutip, misalnya releaseVersion: "1.0"' })
+    .regex(/^\d+\.\d+$/, { error: 'releaseVersion berformat versi game, misalnya "1.0" atau "2.6"' })
+    .optional(),
 });
 
 /**

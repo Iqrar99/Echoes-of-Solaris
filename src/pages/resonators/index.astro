@@ -1,10 +1,12 @@
 ---
 /**
  * Resonator index (spec §10, §24): every visible Resonator as a portrait tile,
- * alphabetically, filterable by attribute, weapon and rarity. Audio stays on
- * each Resonator's own page. Without JavaScript every tile shows and the
- * filters stay hidden (CSS `scripting: none`, so with JavaScript the form holds
- * its space from first paint instead of shifting the grid down).
+ * alphabetically, filterable by attribute, weapon and rarity and sortable by
+ * name, rarity or (once versions differ) release. Audio stays on each
+ * Resonator's own page. Without JavaScript every tile shows A-Z and the
+ * controls stay hidden (CSS `scripting: none`, so with JavaScript the form holds
+ * its space from first paint instead of shifting the grid down). The filter
+ * chips fold behind the Filter button at every width so the portraits lead.
  */
 import { getCollection } from 'astro:content';
 
@@ -14,10 +16,19 @@ import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { resonatorFilterGroups, resonatorIcon } from '@/data/resonators';
 import { includeDrafts, isVisible } from '@/lib/content/status';
+import { compareResonators, hasReleaseOrder } from '@/lib/resonator-filter';
 
 const resonators = (await getCollection('characters', (entry) => isVisible(entry.data.status, includeDrafts))).sort(
-  (a, b) => a.data.name.localeCompare(b.data.name, 'id'),
+  (a, b) => compareResonators('name-asc')(a.data, b.data),
 );
+
+// "Rilis terbaru" only appears once Resonators span more than one game version (every 1.0 Resonator launched together).
+const sortOptions = [
+  { value: 'name-asc', label: 'Nama A–Z' },
+  { value: 'name-desc', label: 'Nama Z–A' },
+  { value: 'rarity', label: 'Bintang tertinggi' },
+  ...(hasReleaseOrder(resonators.map((entry) => entry.data)) ? [{ value: 'release', label: 'Rilis terbaru' }] : []),
+];
 
 const [attributeGroup, weaponGroup] = resonatorFilterGroups;
 const optionOf = (group: typeof attributeGroup | typeof weaponGroup, value: string | undefined) =>
@@ -54,53 +65,81 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
           class="mt-10 space-y-4 border-t border-malam-700 pt-6"
           aria-label="Saring Resonator"
         >
-          <div class="max-w-md" role="search">
-            <label for="resonator-search" class="readout mb-2 block text-tulang-400">
-              Cari nama
-            </label>
-            <div class="relative">
+          <div class="flex flex-wrap items-end gap-3">
+            <div class="w-full sm:w-auto sm:max-w-md sm:flex-1" role="search">
+              <label for="resonator-search" class="readout mb-2 block text-tulang-400">
+                Cari nama
+              </label>
+              <div class="relative">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true"
+                  class="pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2 text-tulang-400"
+                >
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="m16 16 4.5 4.5" stroke-linecap="round" />
+                </svg>
+                <input
+                  id="resonator-search"
+                  name="q"
+                  type="search"
+                  autocomplete="off"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                  placeholder="Contoh: Jinhsi"
+                  class="chamfer min-h-11 w-full border border-malam-500 bg-malam-950 pr-3.5 pl-10 text-tulang-50 transition-colors duration-200 placeholder:text-tulang-400 hover:border-tulang-200 focus:border-surya-400"
+                />
+              </div>
+            </div>
+            <div class="min-w-0 flex-1 sm:flex-none">
+              <label for="resonator-sort" class="readout mb-2 block text-tulang-400">
+                Urutkan
+              </label>
+              <div class="relative">
+                <select
+                  id="resonator-sort"
+                  name="sort"
+                  class="chamfer min-h-11 w-full cursor-pointer appearance-none border border-malam-500 bg-malam-950 pr-10 pl-3.5 text-sm font-semibold text-tulang-50 transition-colors duration-200 hover:border-tulang-200 focus:border-surya-400 sm:w-52"
+                >
+                  {sortOptions.map((option) => (
+                    <option value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+                <svg
+                  viewBox="0 0 10 6"
+                  class="pointer-events-none absolute top-1/2 right-3.5 size-2.5 -translate-y-1/2 text-tulang-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  aria-hidden="true"
+                >
+                  <path d="M1 1l4 4 4-4" stroke-linecap="square" />
+                </svg>
+              </div>
+            </div>
+            <button
+              type="button"
+              id="resonator-filter-toggle"
+              aria-expanded="false"
+              aria-controls="resonator-filter-panel"
+              class="group inline-flex min-h-11 items-center gap-2 border border-malam-600 px-4 text-sm font-semibold text-tulang-50 transition-colors duration-200 hover:border-tulang-200 aria-expanded:border-tulang-200"
+            >
+              Filter<span id="resonator-filter-active" class="text-surya-400 tabular-nums" hidden></span>
               <svg
-                viewBox="0 0 24 24"
+                viewBox="0 0 10 6"
+                class="size-2.5 transition-transform duration-300 ease-(--ease-out-expo) group-aria-expanded:rotate-180"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.8"
+                stroke-width="1.5"
                 aria-hidden="true"
-                class="pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2 text-tulang-400"
               >
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="m16 16 4.5 4.5" stroke-linecap="round" />
+                <path d="M1 1l4 4 4-4" stroke-linecap="square" />
               </svg>
-              <input
-                id="resonator-search"
-                name="q"
-                type="search"
-                autocomplete="off"
-                spellcheck="false"
-                enterkeyhint="search"
-                placeholder="Contoh: Jinhsi"
-                class="chamfer min-h-11 w-full border border-malam-500 bg-malam-950 pr-3.5 pl-10 text-tulang-50 transition-colors duration-200 placeholder:text-tulang-400 hover:border-tulang-200 focus:border-surya-400"
-              />
-            </div>
+            </button>
           </div>
-          <button
-            type="button"
-            id="resonator-filter-toggle"
-            aria-expanded="false"
-            aria-controls="resonator-filter-panel"
-            class="group inline-flex min-h-11 items-center gap-2 border border-malam-600 px-4 text-sm font-semibold text-tulang-50 transition-colors duration-200 hover:border-tulang-200 aria-expanded:border-tulang-200 lg:hidden"
-          >
-            Filter<span id="resonator-filter-active" class="text-surya-400 tabular-nums" hidden></span>
-            <svg
-              viewBox="0 0 10 6"
-              class="size-2.5 transition-transform duration-300 ease-(--ease-out-expo) group-aria-expanded:rotate-180"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              aria-hidden="true"
-            >
-              <path d="M1 1l4 4 4-4" stroke-linecap="square" />
-            </svg>
-          </button>
           <div id="resonator-filter-panel" class="filter-panel space-y-4">
             {resonatorFilterGroups.map((group) => (
               <fieldset class="min-w-0">
@@ -200,6 +239,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                 data-attribute={attribute}
                 data-weapon={weapon}
                 data-rarity={rarity && String(rarity)}
+                data-release={resonator.data.releaseVersion}
               >
                 <a href={`/resonators/${resonator.id}`} class="group block">
                   <div class="relative aspect-square overflow-hidden border border-malam-700 bg-malam-800 transition-colors duration-200 group-hover:border-tulang-200">
@@ -344,11 +384,9 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
   .filter-reset:enabled:hover {
     background-size: 100% 100%;
   }
-  /* Phones and tablets fold the filter chips behind the Filter button so the first tiles show on the first screen. */
-  @media (width < 64rem) {
-    .filter-panel:not([data-open]) {
-      display: none;
-    }
+  /* The filter chips fold behind the Filter button at every width so the portraits lead; closed means gone. */
+  .filter-panel:not([data-open]) {
+    display: none;
   }
   /* Hover on a Resonator tile: the portrait pushes in slowly, like a camera settling on a face. */
   .tile-portrait {
@@ -368,10 +406,16 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
 </style>
 
 <script>
-  import { matchesName, matchesSelection, selectionFromParams } from '@/lib/resonator-filter';
+  import {
+    compareResonators,
+    matchesName,
+    matchesSelection,
+    selectionFromParams,
+    sortFromParams,
+  } from '@/lib/resonator-filter';
 
-  // Filters are an enhancement: the selection mirrors the URL (?q=jin&attribute=aero&weapon=sword&rarity=5).
-  // The name search narrows whatever the filters leave.
+  // Filters are an enhancement: the selection mirrors the URL (?q=jin&attribute=aero&weapon=sword&rarity=5&sort=rarity).
+  // The name search narrows whatever the filters leave; the sort reorders what remains.
   const form = document.querySelector<HTMLFormElement>('#resonator-filter');
   const items = [...document.querySelectorAll<HTMLLIElement>('[data-resonators] > li')];
   const count = document.querySelector<HTMLElement>('#resonator-count');
@@ -381,16 +425,34 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
   const toggle = document.querySelector<HTMLButtonElement>('#resonator-filter-toggle');
   const panel = document.querySelector<HTMLElement>('#resonator-filter-panel');
   const active = document.querySelector<HTMLElement>('#resonator-filter-active');
+  const sortSelect = document.querySelector<HTMLSelectElement>('#resonator-sort');
+  const list = document.querySelector<HTMLUListElement>('[data-resonators]');
 
   if (form && count && reset && empty && search) {
     const boxes = [...form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     const allowed: Record<string, string[]> = {};
     for (const box of boxes) (allowed[box.name] ??= []).push(box.value);
+    const sorts = sortSelect ? [...sortSelect.options].map((option) => option.value) : [];
+    let currentSort = 'name-asc';
+
+    // Reorders the tiles only when the sort changes, so the default A-Z (the built order) never moves a node.
+    const sortItems = (sort: ReturnType<typeof sortFromParams>) => {
+      if (!list || sort === currentSort) return;
+      currentSort = sort;
+      const compare = compareResonators(sort);
+      const fields = (item: HTMLLIElement) => ({
+        name: item.dataset['name'] ?? '',
+        rarity: Number(item.dataset['rarity'] ?? 0),
+        releaseVersion: item.dataset['release'],
+      });
+      list.append(...[...items].sort((a, b) => compare(fields(a), fields(b))));
+    };
 
     const apply = () => {
       const params = new URLSearchParams(location.search);
       const selection = selectionFromParams(params, allowed);
       const query = params.get('q')?.trim() ?? '';
+      sortItems(sortFromParams(params, sorts));
       let shown = 0;
       for (const item of items) {
         const match = matchesSelection(item.dataset, selection) && matchesName(item.dataset['name'] ?? '', query);
@@ -412,6 +474,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
     const sync = () => {
       const params = new URLSearchParams(location.search);
       search.value = params.get('q') ?? '';
+      if (sortSelect) sortSelect.value = sortFromParams(params, sorts);
       for (const box of boxes) box.checked = params.getAll(box.name).includes(box.value);
       apply();
     };
@@ -420,6 +483,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
       const params = new URLSearchParams();
       if (search.value.trim()) params.set('q', search.value.trim());
       for (const box of boxes) if (box.checked) params.append(box.name, box.value);
+      if (sortSelect && sortSelect.value !== 'name-asc') params.set('sort', sortSelect.value);
       const query = params.toString();
       history.replaceState(null, '', query ? `?${query}` : location.pathname);
       apply();
@@ -431,7 +495,9 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
     form.addEventListener('submit', (event) => event.preventDefault());
 
     reset.addEventListener('click', () => {
-      history.replaceState(null, '', location.pathname);
+      // Clearing the filters keeps the chosen order.
+      const sort = new URLSearchParams(location.search).get('sort');
+      history.replaceState(null, '', sort ? `?${new URLSearchParams({ sort })}` : location.pathname);
       sync();
       // The button disables itself once nothing is filtered, which would drop focus to the page; move it to the search.
       search.focus();
