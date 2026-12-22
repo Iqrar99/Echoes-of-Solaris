@@ -149,6 +149,7 @@ pages are readable with JavaScript disabled.
 
 - **surya-400:** primary action fills (play, search submit), focus outline, current nav item, playing waveform, text
   selection, readout indices, the on-air panel's top tab.
+- **surya-400, Bab count:** also the count on the Main Story Chapter cards, part of the jump link.
 - **surya-300:** hover for gold controls.
 - **surya-200:** h2 headings and annotation (`<ruby>`) text inside story prose only. Never actions or focus.
 - **surya-500 / gema-400 (rarity):** the rarity chip and bar on Resonator tiles and the rarity tag on the Resonator page, gold for 5★ and violet for 4★ as
@@ -210,6 +211,10 @@ Resonator portraits in the channel card and for the official attribute/weapon ic
 - **On-air panel:** a chamfered malam-800 panel with a 4rem gold tab on its top edge; meta line starts with a tacet
   "Mengudara" label whose square lamp blinks; then the title, English original title in Literata italic, intro, the
   hero audio player and two chamfered buttons (bone solid "Baca teks lengkap", translucent secondary).
+- **Chapter cards (Main Story index, "Lompat ke Chapter"):** one hairline grid under the page title, its heading outside
+  the grid. Each card has the narrow Chapter name, location pills, the Bab count in surya-400 (the maintainer's choice, so
+  the grid is not monotone) and one tick per Bab, the same scale as the Chapter rail. One row up to five Chapters, then
+  rows of three to five; two columns on phones. The Prologue card widens to fill a short row (`src/lib/chapter-grid.ts`).
 - **Chapter rail (Main Story index, from `xl`):** a receiver ruler in the left margin, one tick per Act and a long tick
   per Chapter; passed ticks are bone, the Act at the reading line is gold. Roman numerals with the name on hover or
   focus, full names from 90rem. `display: none` over the page header and footer.
