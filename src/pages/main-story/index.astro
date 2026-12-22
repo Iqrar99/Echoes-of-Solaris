@@ -6,6 +6,7 @@
  */
 import { getCollection } from 'astro:content';
 
+import ChapterRail from '@/components/navigation/ChapterRail.astro';
 import Kicker from '@/components/ui/Kicker.astro';
 import LocationPills from '@/components/ui/LocationPills.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -181,6 +182,10 @@ const continueTargets = Object.fromEntries(
       )}
     </div>
   </section>
+
+  {chapters.length > 1 && (
+    <ChapterRail chapters={chapters.map(({ id, name, numeral, acts }) => ({ id, name, numeral, acts: acts.length }))} />
+  )}
 
   <div class="mx-auto max-w-6xl px-4 pt-14">
     {chapters.length > 0 ? (

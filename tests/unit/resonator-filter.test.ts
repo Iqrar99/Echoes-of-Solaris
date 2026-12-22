@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   compareResonators,
+  defaultSort,
   flipSort,
   hasReleaseOrder,
   matchesName,
@@ -54,15 +55,26 @@ describe('matchesName', () => {
   });
 });
 
-describe('sortFromParams', () => {
-  const available = ['name-asc', 'name-desc'];
-  it('reads a known, available sort', () => {
-    expect(sortFromParams(new URLSearchParams('sort=name-desc'), available)).toBe('name-desc');
+describe('defaultSort', () => {
+  it('puts the newest version first when the release sort is available', () => {
+    expect(defaultSort(['name-asc', 'name-desc', 'release-asc', 'release-desc'])).toBe('release-desc');
   });
-  it('falls back to A-Z for missing, unknown or unavailable values', () => {
-    expect(sortFromParams(new URLSearchParams(''), available)).toBe('name-asc');
-    expect(sortFromParams(new URLSearchParams('sort=bintang'), available)).toBe('name-asc');
-    expect(sortFromParams(new URLSearchParams('sort=release-desc'), available)).toBe('name-asc');
+  it('is A-Z while there is no release sort', () => {
+    expect(defaultSort(['name-asc', 'name-desc'])).toBe('name-asc');
+  });
+});
+
+describe('sortFromParams', () => {
+  const nameOnly = ['name-asc', 'name-desc'];
+  const all = [...nameOnly, 'release-asc', 'release-desc'];
+  it('reads a known, available sort', () => {
+    expect(sortFromParams(new URLSearchParams('sort=name-desc'), nameOnly)).toBe('name-desc');
+    expect(sortFromParams(new URLSearchParams('sort=name-asc'), all)).toBe('name-asc');
+  });
+  it('falls back to the default for missing, unknown or unavailable values', () => {
+    expect(sortFromParams(new URLSearchParams(''), all)).toBe('release-desc');
+    expect(sortFromParams(new URLSearchParams('sort=bintang'), all)).toBe('release-desc');
+    expect(sortFromParams(new URLSearchParams('sort=release-desc'), nameOnly)).toBe('name-asc');
   });
 });
 

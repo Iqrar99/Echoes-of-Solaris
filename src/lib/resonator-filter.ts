@@ -43,7 +43,7 @@ export function matchesName(name: string, query: string): boolean {
 }
 
 /**
- * Sort orders for the index; the values are the English `?sort=` query values. `name-asc` is the default.
+ * Sort orders for the index; the values are the English `?sort=` query values; `defaultSort` picks the default.
  * Each key (name, release) has two directions, toggled by one chip on the page.
  */
 export const resonatorSorts = ['name-asc', 'name-desc', 'release-desc', 'release-asc'] as const;
@@ -54,10 +54,15 @@ export interface SortableResonator {
   releaseVersion?: string | undefined;
 }
 
+/** Newest version first, so new Resonators lead; A-Z while the release sort is unavailable (see `hasReleaseOrder`). */
+export function defaultSort(available: readonly string[]): ResonatorSort {
+  return available.includes('release-desc') ? 'release-desc' : 'name-asc';
+}
+
 /** Reads `?sort=`, falling back to the default for a missing, unknown or unavailable value. */
 export function sortFromParams(params: URLSearchParams, available: readonly string[]): ResonatorSort {
   const value = params.get('sort');
-  return resonatorSorts.find((sort) => sort === value && available.includes(sort)) ?? 'name-asc';
+  return resonatorSorts.find((sort) => sort === value && available.includes(sort)) ?? defaultSort(available);
 }
 
 /** "2.10" -> [2, 10], so versions compare numerically rather than as text. */

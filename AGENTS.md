@@ -102,8 +102,8 @@ content:
   Tables of contents and anchors use the base words only; tab titles, cards and search spell it out as
   "Sentinel (Oracle Engine)". Do not use `{...}` for this: MDX reads braces as JavaScript.
 - **`releaseVersion`** (characters only, optional) is the game version the Resonator was first playable in, quoted
-  (`releaseVersion: "2.6"`). The Resonator index adds a "Rilis terbaru" sort only once entries carry more than one
-  version; ties sort A-Z.
+  (`releaseVersion: "2.6"`). The Resonator index sorts newest version first by default, ties A-Z; while every
+  entry shares one version it has no version sort and falls back to A-Z.
 - **`spoiler`** (characters only, default `false`): set `true` to show the "Mengandung spoiler" chip on the Resonator
   page and the homepage. Main Story and Companion Quest entries always carry the chip.
 - **Multiline `introduction`:** write it as a `|-` block scalar; each line renders as a line break (no paragraph gap)
