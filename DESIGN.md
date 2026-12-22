@@ -218,6 +218,9 @@ Resonator portraits in the channel card and for the official attribute/weapon ic
 - **Chapter rail (Main Story index, from `xl`):** a receiver ruler in the left margin, one tick per Act and a long tick
   per Chapter; passed ticks are bone, the Act at the reading line is gold. Roman numerals with the name on hover or
   focus, full names from 90rem. `display: none` over the page header and footer.
+- **Act row picture (Main Story index):** the in-game Act picture fills the right side of the row and fades out towards
+  the title with a mask. The title column stops where the picture is still at about 20%, so text keeps its contrast over
+  any picture. Rows of a Chapter without pictures keep the compact list.
 - **Schedule row:** numbered (`01` to `06`) on the homepage; the index turns gold on hover and while its audio plays.
   Readout meta line (chapter · reading time · date), then the row player or "Audio menyusul".
 - **Channel card (paper band):** whole-card link with "Kanal 02" readout (the same number as in the header nav), uppercase narrow name, description, real
