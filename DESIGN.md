@@ -210,6 +210,9 @@ Resonator portraits in the channel card and for the official attribute/weapon ic
 - **On-air panel:** a chamfered malam-800 panel with a 4rem gold tab on its top edge; meta line starts with a tacet
   "Mengudara" label whose square lamp blinks; then the title, English original title in Literata italic, intro, the
   hero audio player and two chamfered buttons (bone solid "Baca teks lengkap", translucent secondary).
+- **Chapter rail (Main Story index, from `xl`):** a receiver ruler in the left margin, one tick per Act and a long tick
+  per Chapter; passed ticks are bone, the Act at the reading line is gold. Roman numerals with the name on hover or
+  focus, full names from 90rem. `display: none` over the page header and footer.
 - **Schedule row:** numbered (`01` to `06`) on the homepage; the index turns gold on hover and while its audio plays.
   Readout meta line (chapter · reading time · date), then the row player or "Audio menyusul".
 - **Channel card (paper band):** whole-card link with "Kanal 02" readout (the same number as in the header nav), uppercase narrow name, description, real
