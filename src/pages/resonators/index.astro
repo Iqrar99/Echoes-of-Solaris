@@ -1,9 +1,9 @@
 ---
 /**
  * Resonator index (spec §10, §24): every visible Resonator as a portrait tile,
- * alphabetically, filterable by attribute, weapon and rarity and sortable by
- * name or (once versions differ) release. Audio stays on each
- * Resonator's own page. Without JavaScript every tile shows A-Z and the
+ * newest version first (A-Z until versions differ), filterable by attribute,
+ * weapon and rarity and sortable by release or name. Audio stays on each
+ * Resonator's own page. Without JavaScript every tile shows in that order and the
  * controls stay hidden (CSS `scripting: none`, so with JavaScript the form holds
  * its space from first paint instead of shifting the grid down). The filter
  * chips fold behind the Filter button at every width so the portraits lead.
@@ -16,14 +16,17 @@ import SpoilerBadge from '@/components/ui/SpoilerBadge.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { resonatorFilterGroups, resonatorIcon } from '@/data/resonators';
 import { includeDrafts, isVisible } from '@/lib/content/status';
-import { compareResonators, hasReleaseOrder } from '@/lib/resonator-filter';
+import { compareResonators, defaultSort, hasReleaseOrder, resonatorSorts } from '@/lib/resonator-filter';
 
-const resonators = (await getCollection('characters', (entry) => isVisible(entry.data.status, includeDrafts))).sort(
-  (a, b) => compareResonators('name-asc')(a.data, b.data),
-);
+const visible = await getCollection('characters', (entry) => isVisible(entry.data.status, includeDrafts));
 
 // The version chip only appears once Resonators span more than one game version (every 1.0 Resonator launched together).
-const hasVersions = hasReleaseOrder(resonators.map((entry) => entry.data));
+const hasVersions = hasReleaseOrder(visible.map((entry) => entry.data));
+
+// Built in the default order, so the page never reorders on load.
+const initialSort = defaultSort(hasVersions ? resonatorSorts : ['name-asc', 'name-desc']);
+const compare = compareResonators(initialSort);
+const resonators = visible.sort((a, b) => compare(a.data, b.data));
 
 const [attributeGroup, weaponGroup] = resonatorFilterGroups;
 const optionOf = (group: typeof attributeGroup | typeof weaponGroup, value: string | undefined) =>
@@ -102,7 +105,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                   type="button"
                   data-sort-key="name"
                   data-dir="asc"
-                  aria-pressed="true"
+                  aria-pressed={initialSort === 'name-asc' ? 'true' : 'false'}
                   aria-label="Nama, A ke Z"
                   title="Nama A–Z"
                   class="sort-chip filter-chip flex min-h-11 min-w-11 items-center justify-center gap-1.5 border border-malam-500 px-3 text-tulang-200 transition-colors duration-200 hover:border-tulang-200 hover:text-tulang-50 aria-pressed:border-surya-400 aria-pressed:bg-malam-800 aria-pressed:text-tulang-50"
@@ -127,7 +130,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
                     type="button"
                     data-sort-key="release"
                     data-dir="desc"
-                    aria-pressed="false"
+                    aria-pressed={initialSort === 'release-desc' ? 'true' : 'false'}
                     aria-label="Versi, terbaru dulu"
                     title="Versi terbaru dulu"
                     class="sort-chip filter-chip flex min-h-11 min-w-11 items-center justify-center gap-1.5 border border-malam-500 px-3 text-sm font-semibold text-tulang-200 transition-colors duration-200 hover:border-tulang-200 hover:text-tulang-50 aria-pressed:border-surya-400 aria-pressed:bg-malam-800 aria-pressed:text-tulang-50"
@@ -467,6 +470,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
 <script>
   import {
     compareResonators,
+    defaultSort,
     flipSort,
     matchesName,
     matchesSelection,
@@ -494,7 +498,8 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
     const allowed: Record<string, string[]> = {};
     for (const box of boxes) (allowed[box.name] ??= []).push(box.value);
     const sorts = sortChips.flatMap((chip) => [`${chip.dataset['sortKey']}-asc`, `${chip.dataset['sortKey']}-desc`]);
-    let chosenSort: ResonatorSort = 'name-asc';
+    const initialSort = defaultSort(sorts);
+    let chosenSort = initialSort;
     const sortLabels: Record<ResonatorSort, [string, string]> = {
       'name-asc': ['Nama, A ke Z', 'Nama A–Z'],
       'name-desc': ['Nama, Z ke A', 'Nama Z–A'],
@@ -516,9 +521,9 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
         chip.title = title;
       }
     };
-    let currentSort = 'name-asc';
+    let currentSort = initialSort;
 
-    // Reorders the tiles only when the sort changes, so the default A-Z (the built order) never moves a node.
+    // Reorders the tiles only when the sort changes, so the default (the built order) never moves a node.
     const sortItems = (sort: ReturnType<typeof sortFromParams>) => {
       if (!list || sort === currentSort) return;
       currentSort = sort;
@@ -565,7 +570,7 @@ const countLabel = (shown: number) => (shown === total ? `${total} Resonator` : 
       const params = new URLSearchParams();
       if (search.value.trim()) params.set('q', search.value.trim());
       for (const box of boxes) if (box.checked) params.append(box.name, box.value);
-      if (chosenSort !== 'name-asc') params.set('sort', chosenSort);
+      if (chosenSort !== initialSort) params.set('sort', chosenSort);
       const query = params.toString();
       history.replaceState(null, '', query ? `?${query}` : location.pathname);
       apply();
