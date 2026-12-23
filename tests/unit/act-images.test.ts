@@ -12,7 +12,7 @@ describe('Act pictures', () => {
   });
 
   it('use a format the index loads', () => {
-    expect(images.filter((path) => !/\.(?:webp|png|jpg)$/.test(path))).toEqual([]);
+    expect(images.filter((path) => !/\.(?:avif|webp|png|jpg)$/.test(path))).toEqual([]);
   });
 
   it('exist once per Act', () => {
