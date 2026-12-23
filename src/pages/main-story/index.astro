@@ -4,11 +4,13 @@
  * order. Readable without JavaScript; the script only fills "Terakhir dibaca"
  * from this browser's last-visited record.
  */
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 
 import ChapterRail from '@/components/navigation/ChapterRail.astro';
 import Kicker from '@/components/ui/Kicker.astro';
 import LocationPills from '@/components/ui/LocationPills.astro';
+import { actImage } from '@/data/act-images';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { chapterGrid } from '@/lib/chapter-grid';
 import { readingMinutes } from '@/lib/content/feed';
@@ -51,6 +53,7 @@ const chapters = [...chapterEntries]
       audio: act.data.audio,
       audioDuration: act.data.audioDuration,
       draft: act.data.status === 'draft',
+      image: actImage(act.id),
     }));
     return {
       id: chapter.id,
@@ -61,6 +64,7 @@ const chapters = [...chapterEntries]
       cover: chapter.data.cover,
       description: chapter.data.description,
       acts,
+      hasImages: acts.some((act) => act.image),
       minutes: acts.reduce((total, act) => total + act.minutes, 0),
       audioCount: acts.filter((act) => act.audio).length,
     };
@@ -267,11 +271,28 @@ const continueTargets = Object.fromEntries(
                 <li class="border-t border-malam-700">
                   <a
                     href={act.href}
-                    class="group grid min-h-11 grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3 py-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:items-center"
+                    class:list={[
+                      'group relative grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3 py-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:items-center',
+                      // Every row of a Chapter with pictures is equally tall, also one still missing its own.
+                      chapter.hasImages ? 'min-h-24 items-center sm:min-h-28' : 'min-h-11',
+                    ]}
                   >
+                    {act.image && (
+                      <Image
+                        src={act.image}
+                        alt=""
+                        widths={[256, 384, 512]}
+                        sizes="(width >= 64rem) 408px, (width >= 40rem) 58vw, 52vw"
+                        loading="lazy"
+                        class="act-image absolute inset-y-0 right-0 h-full w-[52%] object-cover object-[50%_42%] group-hover:brightness-125 sm:w-[58%]"
+                      />
+                    )}
                     <span
                       aria-hidden="true"
-                      class="font-wide pt-0.5 text-lg font-bold text-tulang-400 tabular-nums sm:pt-0 sm:text-xl"
+                      class:list={[
+                        'font-wide relative text-lg font-bold text-tulang-400 tabular-nums sm:pt-0 sm:text-xl',
+                        !chapter.hasImages && 'pt-0.5',
+                      ]}
                     >
                       {act.number ?? (
                         <svg viewBox="0 0 12 12" class="size-3 fill-none stroke-current stroke-[1.5]">
@@ -279,7 +300,8 @@ const continueTargets = Object.fromEntries(
                         </svg>
                       )}
                     </span>
-                    <span class="min-w-0">
+                    {/* The width limit ends the text where the picture is still faint, whatever the picture shows. */}
+                    <span class:list={['relative min-w-0', act.image && 'max-w-[66%] sm:max-w-[48%]']}>
                       <span class="sr-only">{act.label}: </span>
                       {!act.number && (
                         <span
@@ -289,7 +311,12 @@ const continueTargets = Object.fromEntries(
                           {act.label}
                         </span>
                       )}
-                      <span class="line-clamp-2 font-sans text-lg leading-snug font-semibold text-tulang-50 group-hover:underline">
+                      <span
+                        class:list={[
+                          'font-sans text-lg leading-snug font-semibold text-tulang-50 group-hover:underline',
+                          act.image ? 'line-clamp-4' : 'line-clamp-2',
+                        ]}
+                      >
                         {act.title}
                       </span>
                       <span class="mt-1 flex flex-wrap items-center gap-x-1 gap-y-1.5 text-sm text-tulang-400 tabular-nums">
@@ -316,7 +343,10 @@ const continueTargets = Object.fromEntries(
                     {/* Per-Act progress ("Selesai" or a bar with percent) lands here once it is stored. */}
                     <span
                       data-act-progress={act.href}
-                      class="col-start-2 mt-2 text-sm tabular-nums sm:col-start-3 sm:mt-0 sm:w-28 sm:justify-self-end"
+                      class:list={[
+                        'relative col-start-2 text-sm tabular-nums empty:hidden',
+                        !act.image && 'mt-2 sm:col-start-3 sm:mt-0 sm:w-28 sm:justify-self-end',
+                      ]}
                     />
                   </a>
                 </li>
@@ -392,7 +422,22 @@ const continueTargets = Object.fromEntries(
     }
   }
 
+  /* Act pictures fade in from the title side: never above about 20% where the text can reach. */
+  .act-image {
+    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.22) 48%, #000);
+  }
+
+  @media (width >= 40rem) {
+    .act-image {
+      mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.18) 28%, #000 75%);
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
+    .act-image {
+      transition: filter 200ms;
+    }
+
     .jump-arrow {
       transition:
         color 200ms,

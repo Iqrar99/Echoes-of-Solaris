@@ -134,6 +134,10 @@ content:
 - **Resonator covers** are the exception: the files live in `src/assets/images/resonators/<slug>-cover.webp` (not
   `public/`) so astro:assets builds a srcset, but frontmatter still writes `cover: /images/resonators/<slug>-cover.webp`.
   `coverAsset` in `src/data/covers.ts` maps the path to the file; the OG card reads it from `src/assets` too.
+- **Act pictures** (Main Story index) are matched by path, without frontmatter:
+  `src/assets/images/main-story/<chapter>/<act-file>.webp` (`chapter-01/act-01.webp`, `chapter-01/interlude.webp`).
+  `.avif` works too. Use the original 512×288 in-game picture, never an upscaled one. An Act without a file shows no
+  picture; `tests/unit/act-images.test.ts` fails on a name that matches no Act.
 - **Audio is `.m4a` only and named by its R2 object key** (`audioSummary: jiyan.m4a`), never the full bucket URL. The
   site prefixes `PUBLIC_R2_URL` (`audioUrl` in `src/lib/url.ts`); unset, it falls back to `public/audio/`. The key
   matches the file's path under `audio-out/` from `npm run audio:compress`. Production sets `PUBLIC_R2_URL=/audio`:
