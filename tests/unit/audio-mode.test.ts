@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { initialMode, minutesLabel, rateLabel } from '@/lib/audio-mode';
+import { initialMode, minutesLabel, rateLabel, skipTarget } from '@/lib/audio-mode';
 
 describe('initialMode', () => {
   it('keeps the stored mode when it has audio', () => {
@@ -29,5 +29,14 @@ describe('labels', () => {
   it('uses a decimal comma for speeds', () => {
     expect(rateLabel(1)).toBe('1×');
     expect(rateLabel(1.25)).toBe('1,25×');
+  });
+});
+
+describe('skipTarget', () => {
+  it('moves by the given seconds and stays inside the audio', () => {
+    expect(skipTarget(30, 99, 10)).toBe(40);
+    expect(skipTarget(30, 99, -10)).toBe(20);
+    expect(skipTarget(4, 99, -10)).toBe(0);
+    expect(skipTarget(95, 99, 10)).toBe(99);
   });
 });

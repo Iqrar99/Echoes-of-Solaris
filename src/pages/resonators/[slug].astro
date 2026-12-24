@@ -288,7 +288,13 @@ const updated = data.lastUpdated.toISOString().slice(0, 10);
           )}
           <div class="mt-8 max-w-2xl">
             {data.audioSummary || data.audioDetail ? (
-              <AudioSummary title={data.name} seed={`characters/${entry.id}`} variant="hero" modes={audioModes} />
+              <AudioSummary
+                title={data.name}
+                seed={`characters/${entry.id}`}
+                variant="hero"
+                modes={audioModes}
+                artwork={data.portrait}
+              />
             ) : (
               <p class="text-sm text-tulang-400">Ringkasan audio untuk Resonator ini menyusul.</p>
             )}

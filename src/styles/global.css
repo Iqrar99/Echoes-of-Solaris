@@ -301,6 +301,24 @@ rt {
 }
 
 /*
+ * The sticky audio bar (AudioSummary.astro) is 4rem tall: while it is open, the floating buttons and their contents
+ * panel move above it, and the page gets the same room at its end so the footer can scroll clear.
+ */
+:root:has(.player-bar:popover-open) {
+  scroll-padding-bottom: 4rem;
+
+  & body {
+    padding-bottom: 4rem;
+  }
+  & :is(#toc-fab, #back-to-top, #toc-fab-panel) {
+    margin-bottom: 4rem;
+  }
+  & #toc-fab-panel {
+    max-height: min(28rem, calc(100dvh - 14rem));
+  }
+}
+
+/*
  * Cut corner: the receiver's panel shape, taken from in-game HUD frames. Clip-path also clips outlines (the ring's
  * corners would be cut off), so a focused control drops the cut and shows a complete square ring instead.
  */

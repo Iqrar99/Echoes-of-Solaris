@@ -8,10 +8,15 @@
  * mode switch above one shared set of controls; each mode keeps its own
  * <audio>, so switching keeps every mode's position. A mode without audio is
  * shown disabled as "Segera". Main Story and rows pass a single `src`.
+ *
+ * Once a hero's audio has started and its controls scroll away, a compact bar at the bottom of the screen takes over.
+ * The bar is a manual popover: closed it is display: none, open it sits in the top layer, so the hero's clipped
+ * ancestors cannot cut it off. Every variant feeds the system's media controls (lock screen, headset buttons).
  */
 import PlayIcon from '@/components/audio/PlayIcon.astro';
+import SkipIcon from '@/components/audio/SkipIcon.astro';
 import Waveform from '@/components/audio/Waveform.astro';
-import { type AudioMode, minutesLabel, PLAYBACK_RATES, rateLabel } from '@/lib/audio-mode';
+import { type AudioMode, minutesLabel, PLAYBACK_RATES, rateLabel, SKIP_SECONDS } from '@/lib/audio-mode';
 import { formatClock, waveformBars } from '@/lib/content/feed';
 import { audioUrl } from '@/lib/url';
 import { PUBLIC_R2_URL } from 'astro:env/server';
@@ -33,9 +38,11 @@ interface Props {
   variant?: 'hero' | 'row';
   /** Resonator audio modes, in switch order; hero variant only. */
   modes?: ModeTrack[] | undefined;
+  /** Square picture for the system's media controls; the site icon when absent. */
+  artwork?: string | undefined;
 }
 
-const { src, title, seconds, seed, variant = 'row', modes } = Astro.props;
+const { src, title, seconds, seed, variant = 'row', modes, artwork = '/icons/icon-512.png' } = Astro.props;
 const isHero = variant === 'hero';
 
 const MODE_TEXT: Record<AudioMode, { name: string; spoken: string }> = {
@@ -50,11 +57,15 @@ const tracks = (
 ).filter((track): track is typeof track & { src: string } => track.src !== undefined);
 const first = tracks[0];
 const showModes = isHero && modes !== undefined && modes.length > 1 && first !== undefined;
+const SKIPS = {
+  back: { seconds: -SKIP_SECONDS, label: `Mundur ${SKIP_SECONDS} detik` },
+  forward: { seconds: SKIP_SECONDS, label: `Maju ${SKIP_SECONDS} detik` },
+};
 const clock = (value: number | undefined) => (value === undefined ? '--:--' : formatClock(value));
 ---
 
 {first && (
-  <eos-audio class="block" data-variant={variant} data-title={title} style="--progress: 0%">
+  <eos-audio class="block" data-variant={variant} data-title={title} data-artwork={artwork} style="--progress: 0%">
     {tracks.map((track) => (
       <div data-native class:list={[showModes && 'mt-3 first:mt-0']}>
         {showModes && track.mode && <p class="readout mb-1 text-tulang-400">{MODE_TEXT[track.mode].name}</p>}
@@ -136,19 +147,39 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
               </span>
             ))}
           </button>
-          <div class="seek relative col-span-3 h-16 sm:h-20">
-            <Waveform bars={waveformBars(seed, 72)} class="h-full" />
-            <input
-              type="range"
-              data-seek
-              min="0"
-              max="100"
-              step="any"
-              value="0"
+          <div class="col-span-3 flex items-center gap-1 sm:gap-3">
+            <button
+              type="button"
+              data-skip={SKIPS.back.seconds}
+              aria-label={SKIPS.back.label}
               disabled
-              aria-label={`Posisi audio: ${title}`}
-              class="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-default"
-            />
+              class="grid size-11 shrink-0 place-items-center text-tulang-200 transition-colors duration-200 hover:text-surya-300 disabled:cursor-default disabled:text-malam-500"
+            >
+              <SkipIcon direction="back" />
+            </button>
+            <div class="seek relative h-16 min-w-0 flex-1 sm:h-20">
+              <Waveform bars={waveformBars(seed, 72)} class="h-full" />
+              <input
+                type="range"
+                data-seek
+                min="0"
+                max="100"
+                step="any"
+                value="0"
+                disabled
+                aria-label={`Posisi audio: ${title}`}
+                class="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-default"
+              />
+            </div>
+            <button
+              type="button"
+              data-skip={SKIPS.forward.seconds}
+              aria-label={SKIPS.forward.label}
+              disabled
+              class="grid size-11 shrink-0 place-items-center text-tulang-200 transition-colors duration-200 hover:text-surya-300 disabled:cursor-default disabled:text-malam-500"
+            >
+              <SkipIcon direction="forward" />
+            </button>
           </div>
         </div>
       ) : (
@@ -174,6 +205,73 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         Audio gagal dimuat. Coba lagi nanti.
       </p>
     </div>
+    {isHero && (
+      <div
+        popover="manual"
+        data-bar
+        role="region"
+        aria-label={`Pemutar audio: ${title}`}
+        class="player-bar inset-x-0 top-auto bottom-0 m-0 hidden w-full max-w-none border-0 border-t border-malam-600 bg-malam-800 p-0 text-tulang-200 open:block"
+      >
+        <div class="player-bar-progress absolute inset-x-0 -top-px h-0.5 bg-surya-400" aria-hidden="true" />
+        <div class="mx-auto flex h-16 max-w-6xl items-center gap-1 px-3 sm:gap-2 sm:px-4">
+          <button
+            type="button"
+            data-play
+            aria-label={`Putar ${first.spoken}: ${title}`}
+            class="chamfer mr-2 grid size-11 shrink-0 place-items-center bg-surya-400 p-3 text-malam-950 transition-colors duration-200 hover:bg-surya-300"
+          >
+            <PlayIcon />
+          </button>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-semibold text-tulang-50">{title}</p>
+            <p class="readout whitespace-nowrap text-tulang-400">
+              <span data-current class="text-tulang-50">
+                0:00
+              </span>
+              <span aria-hidden="true">/</span>
+              <span class="sr-only">dari</span>
+              <span data-total>{clock(first.seconds)}</span>
+            </p>
+          </div>
+          <button
+            type="button"
+            data-skip={SKIPS.back.seconds}
+            aria-label={SKIPS.back.label}
+            disabled
+            class="grid size-11 shrink-0 place-items-center text-tulang-200 transition-colors duration-200 hover:text-surya-300 disabled:cursor-default disabled:text-malam-500"
+          >
+            <SkipIcon direction="back" />
+          </button>
+          <button
+            type="button"
+            data-skip={SKIPS.forward.seconds}
+            aria-label={SKIPS.forward.label}
+            disabled
+            class="grid size-11 shrink-0 place-items-center text-tulang-200 transition-colors duration-200 hover:text-surya-300 disabled:cursor-default disabled:text-malam-500"
+          >
+            <SkipIcon direction="forward" />
+          </button>
+          <button
+            type="button"
+            data-bar-close
+            aria-label="Hentikan audio dan tutup pemutar"
+            class="grid size-11 shrink-0 place-items-center text-tulang-400 transition-colors duration-200 hover:text-tulang-50"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              aria-hidden="true"
+              class="size-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <path d="m5 5 10 10M15 5 5 15" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    )}
   </eos-audio>
 )}
 
@@ -257,6 +355,24 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
     padding: 1px 6px;
   }
 
+  .player-bar-progress {
+    transform: scaleX(var(--progress));
+    transform-origin: left;
+  }
+
+  /* The bar rises in; it leaves at once, so nothing invisible lingers over the page. */
+  @media (prefers-reduced-motion: no-preference) {
+    .player-bar:popover-open {
+      transition: translate 300ms var(--ease-out-expo);
+    }
+
+    @starting-style {
+      .player-bar:popover-open {
+        translate: 0 100%;
+      }
+    }
+  }
+
   /* While playing, the bars at the playhead breathe. */
   @media (prefers-reduced-motion: no-preference) {
     eos-audio[data-state='playing'] :global(.waveform-played rect) {
@@ -279,11 +395,22 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
 </style>
 
 <script>
-  import { AUDIO_MODE_KEY, type AudioMode, initialMode, PLAYBACK_RATES, rateLabel } from '@/lib/audio-mode';
+  import {
+    AUDIO_MODE_KEY,
+    type AudioMode,
+    initialMode,
+    PLAYBACK_RATES,
+    rateLabel,
+    SKIP_SECONDS,
+    skipTarget,
+  } from '@/lib/audio-mode';
   import { formatClock } from '@/lib/content/feed';
 
   /** Fired on `document` when any summary starts, so only one plays at a time. */
   const PLAY_EVENT = 'eos:audio-play';
+
+  /** Controls of the player the system's media controls act on: the last one started. */
+  let sessionOwner: Element | undefined;
 
   const readStoredMode = () => {
     try {
@@ -297,13 +424,16 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
     connectedCallback() {
       const audios = [...this.querySelectorAll<HTMLAudioElement>('audio')];
       const ui = this.querySelector<HTMLElement>('[data-ui]');
-      const button = this.querySelector<HTMLButtonElement>('[data-play]');
-      if (audios.length === 0 || !ui || !button) return;
+      if (audios.length === 0 || !ui) return;
 
       const title = this.dataset.title ?? '';
       const seek = this.querySelector<HTMLInputElement>('[data-seek]');
-      const current = this.querySelector<HTMLElement>('[data-current]');
-      const total = this.querySelector<HTMLElement>('[data-total]');
+      // The hero's sticky bar repeats these controls, so each may exist twice.
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>('[data-play]')];
+      const skips = [...this.querySelectorAll<HTMLButtonElement>('[data-skip]')];
+      const currents = [...this.querySelectorAll<HTMLElement>('[data-current]')];
+      const totals = [...this.querySelectorAll<HTMLElement>('[data-total]')];
+      const bar = this.querySelector<HTMLElement>('[data-bar]');
       const error = this.querySelector<HTMLElement>('[data-error]');
       const speed = this.querySelector<HTMLButtonElement>('[data-speed]');
       const radios = [...this.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
@@ -315,13 +445,25 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
       const startMode = initialMode(readStoredMode(), available);
       let audio = audios.find((element) => element.dataset.mode === startMode) ?? audios[0]!;
       let rate = 0;
+      let uiInView = true;
+      let barDismissed = false;
+
+      // The bar shows only while a started audio's own controls are off screen.
+      const syncBar = () => {
+        if (!bar) return;
+        const started = !audio.paused || (audio.currentTime > 0 && !audio.ended);
+        const open = started && !uiInView && !barDismissed;
+        if (open !== bar.matches(':popover-open')) bar.togglePopover(open);
+      };
 
       const render = () => {
         const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
         const ratio = duration > 0 ? audio.currentTime / duration : 0;
         this.style.setProperty('--progress', `${(ratio * 100).toFixed(2)}%`);
-        if (current) current.textContent = formatClock(audio.currentTime);
-        if (total) total.textContent = duration > 0 ? formatClock(duration) : (audio.dataset.length ?? '--:--');
+        const length = duration > 0 ? formatClock(duration) : (audio.dataset.length ?? '--:--');
+        currents.forEach((element) => (element.textContent = formatClock(audio.currentTime)));
+        totals.forEach((element) => (element.textContent = length));
+        skips.forEach((element) => (element.disabled = duration === 0));
         if (seek) {
           seek.disabled = duration === 0;
           seek.value = String(ratio * 100);
@@ -334,8 +476,66 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         const resumable = !playing && audio.currentTime > 0 && !audio.ended;
         const action = playing ? 'Jeda' : resumable ? 'Lanjutkan' : 'Putar';
         this.dataset.state = playing ? 'playing' : 'paused';
-        button.setAttribute('aria-label', `${action} ${audio.dataset.spoken ?? 'ringkasan audio'}: ${title}`);
+        const label = `${action} ${audio.dataset.spoken ?? 'ringkasan audio'}: ${title}`;
+        buttons.forEach((button) => button.setAttribute('aria-label', label));
         this.dataset.label = playing ? 'pause' : resumable ? 'resume' : 'start';
+        if (sessionOwner === ui && 'mediaSession' in navigator) {
+          navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+        }
+        syncBar();
+      };
+
+      const play = () => {
+        audio.play().catch(() => setPlaying(false));
+      };
+
+      const skip = (seconds: number) => {
+        if (Number.isFinite(audio.duration)) {
+          audio.currentTime = skipTarget(audio.currentTime, audio.duration, seconds);
+        }
+      };
+
+      // Tells the system where playback is, so its own progress bar can move and seek.
+      const syncPosition = () => {
+        if (sessionOwner !== ui || !('mediaSession' in navigator) || !Number.isFinite(audio.duration)) return;
+        navigator.mediaSession.setPositionState({
+          duration: audio.duration,
+          playbackRate: audio.playbackRate,
+          position: Math.min(audio.currentTime, audio.duration),
+        });
+      };
+
+      const claimSession = () => {
+        sessionOwner = ui;
+        if (!('mediaSession' in navigator)) return;
+        const session = navigator.mediaSession;
+        const spoken = audio.dataset.spoken ?? 'ringkasan audio';
+        session.metadata = new MediaMetadata({
+          title,
+          artist: 'Echoes of Solaris',
+          album: `${spoken.charAt(0).toUpperCase()}${spoken.slice(1)}`,
+          artwork: this.dataset.artwork ? [{ src: this.dataset.artwork }] : [],
+        });
+        const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
+          ['play', play],
+          ['pause', () => audio.pause()],
+          ['seekbackward', (details) => skip(-(details.seekOffset ?? SKIP_SECONDS))],
+          ['seekforward', (details) => skip(details.seekOffset ?? SKIP_SECONDS)],
+          [
+            'seekto',
+            (details) => {
+              if (details.seekTime !== undefined) audio.currentTime = details.seekTime;
+            },
+          ],
+        ];
+        for (const [action, handler] of handlers) {
+          try {
+            session.setActionHandler(action, handler);
+          } catch {
+            // This browser does not know the action; the others still work.
+          }
+        }
+        syncPosition();
       };
 
       const select = (next: HTMLAudioElement) => {
@@ -370,14 +570,27 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
       };
       window.addEventListener('pageshow', syncToRadios);
 
-      button.addEventListener('click', () => {
-        syncToRadios();
-        if (audio.paused) {
-          audio.play().catch(() => setPlaying(false));
-        } else {
+      buttons.forEach((button) =>
+        button.addEventListener('click', () => {
+          syncToRadios();
+          if (audio.paused) play();
+          else audio.pause();
+        }),
+      );
+
+      skips.forEach((element) => element.addEventListener('click', () => skip(Number(element.dataset.skip))));
+
+      if (bar) {
+        this.querySelector('[data-bar-close]')?.addEventListener('click', () => {
+          barDismissed = true;
           audio.pause();
-        }
-      });
+          syncBar();
+        });
+        new IntersectionObserver((entries) => {
+          uiInView = entries.at(-1)?.isIntersecting ?? true;
+          syncBar();
+        }).observe(ui);
+      }
 
       seek?.addEventListener('input', () => {
         if (Number.isFinite(audio.duration)) {
@@ -406,6 +619,8 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         element.addEventListener(
           'play',
           ifActive(() => {
+            barDismissed = false;
+            claimSession();
             setPlaying(true);
             document.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: { source: this } }));
           }),
@@ -420,6 +635,9 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         );
         element.addEventListener('timeupdate', ifActive(render));
         element.addEventListener('loadedmetadata', ifActive(render));
+        for (const type of ['loadedmetadata', 'seeked', 'ratechange']) {
+          element.addEventListener(type, ifActive(syncPosition));
+        }
         element.addEventListener(
           'error',
           ifActive(() => {
