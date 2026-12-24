@@ -1,0 +1,96 @@
+---
+/**
+ * Skip button of the audio player: a boxed "−10" or "+10". `eos-audio` handles the click, enables the button once the
+ * audio's length is known and plays the gold flash that confirms a press. `compact` is the sticky bar's size.
+ */
+import { SKIP_SECONDS } from '@/lib/audio-mode';
+
+interface Props {
+  direction: 'back' | 'forward';
+  compact?: boolean;
+}
+
+const { direction, compact = false } = Astro.props;
+const back = direction === 'back';
+---
+
+<button
+  type="button"
+  data-skip={back ? -SKIP_SECONDS : SKIP_SECONDS}
+  aria-label={`${back ? 'Mundur' : 'Maju'} ${SKIP_SECONDS} detik`}
+  disabled
+  class:list={['skip', direction, compact ? 'h-11 w-12' : 'size-14']}
+>
+  <span class="amount">
+    {back ? '−' : '+'}
+    {SKIP_SECONDS}
+  </span>
+  {!compact && <span class="unit">detik</span>}
+</button>
+
+<style>
+  .skip {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    border: 1px solid var(--color-malam-500);
+    background: var(--color-malam-950);
+    color: var(--color-tulang-50);
+    font-family: var(--font-sans);
+    line-height: 1;
+    touch-action: manipulation;
+    transition:
+      color 200ms ease-out,
+      border-color 200ms ease-out,
+      background-color 200ms ease-out,
+      scale 300ms var(--ease-out-expo);
+  }
+
+  .amount {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: translate 300ms var(--ease-out-expo);
+  }
+
+  .unit {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    opacity: 0.8;
+  }
+
+  .skip:disabled {
+    cursor: default;
+    border-color: var(--color-malam-600);
+    color: var(--color-tulang-400);
+  }
+
+  @media (hover: hover) {
+    .skip:enabled:hover {
+      border-color: var(--color-surya-400);
+      background: var(--color-malam-700);
+      color: var(--color-surya-300);
+    }
+  }
+
+  /* The number leans the way the audio will jump, and the box gives under a press. */
+  @media (prefers-reduced-motion: no-preference) {
+    @media (hover: hover) {
+      .back:enabled:hover .amount {
+        translate: -3px 0;
+      }
+
+      .forward:enabled:hover .amount {
+        translate: 3px 0;
+      }
+    }
+
+    .skip:enabled:active {
+      scale: 0.92;
+      transition-duration: 80ms;
+    }
+  }
+</style>
