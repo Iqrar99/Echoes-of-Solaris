@@ -201,9 +201,12 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
           </p>
         </div>
       )}
-      <p data-error hidden role="status" class="mt-2 text-sm text-tacet-400">
-        Audio gagal dimuat. Coba lagi nanti.
-      </p>
+      <p
+        data-error="Audio gagal dimuat. Tekan putar untuk mencoba lagi."
+        hidden
+        role="status"
+        class="mt-2 text-sm text-tacet-400"
+      />
     </div>
     {isHero && (
       <div
@@ -233,9 +236,7 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
               <span class="sr-only">dari</span>
               <span data-total>{clock(first.seconds)}</span>
             </p>
-            <p data-error hidden role="status" class="truncate text-xs text-tacet-400">
-              Audio gagal dimuat.
-            </p>
+            <p data-error="Audio gagal dimuat." hidden role="status" class="truncate text-xs text-tacet-400" />
           </div>
           <button
             type="button"
@@ -358,9 +359,13 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
     padding: 1px 6px;
   }
 
-  /* The error takes the clock's line, so the bar keeps its height. */
-  eos-audio[data-failed] .bar-time {
+  /* A notice takes the clock's line, so the bar keeps its height. */
+  eos-audio[data-notice] .bar-time {
     display: none;
+  }
+
+  eos-audio[data-notice='waiting'] [data-error] {
+    color: var(--color-tulang-200);
   }
 
   .player-bar-progress {
@@ -417,6 +422,15 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
   /** Fired on `document` when any summary starts, so only one plays at a time. */
   const PLAY_EVENT = 'eos:audio-play';
 
+  /** Tells the site's other open tabs that audio started here, so they pause too. */
+  const tabs = 'BroadcastChannel' in window ? new BroadcastChannel(PLAY_EVENT) : undefined;
+  tabs?.addEventListener('message', () =>
+    document.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: { source: null } })),
+  );
+
+  /** A wait for data shorter than this is not worth a message. */
+  const WAITING_DELAY = 2000;
+
   /** Controls of the player the system's media controls act on: the last one started. */
   let sessionOwner: Element | undefined;
 
@@ -456,9 +470,27 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
       let uiInView = true;
       let barDismissed = false;
 
-      const showError = (failed: boolean) => {
-        errors.forEach((element) => (element.hidden = !failed));
-        this.toggleAttribute('data-failed', failed);
+      // One line reports trouble: audio still waiting for data (slow or lost connection), or failed.
+      let waitingTimer = 0;
+      const showNotice = (notice?: 'waiting' | 'failed') => {
+        window.clearTimeout(waitingTimer);
+        errors.forEach((element) => {
+          element.hidden = notice === undefined;
+          element.textContent = notice === 'waiting' ? 'Memuat audio…' : (element.dataset.error ?? '');
+        });
+        if (notice) this.dataset.notice = notice;
+        else delete this.dataset.notice;
+      };
+
+      // Watches the clock itself: `waiting` events are not reliable across browsers.
+      let lastTime = -1;
+      const watchProgress = () => {
+        if (audio.paused || audio.error || audio.currentTime === lastTime) return;
+        lastTime = audio.currentTime;
+        showNotice();
+        waitingTimer = window.setTimeout(() => {
+          if (!audio.paused && !audio.error) showNotice('waiting');
+        }, WAITING_DELAY);
       };
 
       // The bar shows only while a started audio's own controls are off screen.
@@ -563,7 +595,7 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         if (next === audio) return;
         audio.pause();
         audio = next;
-        showError(false);
+        showNotice();
         render();
         setPlaying(false);
       };
@@ -594,7 +626,8 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
       buttons.forEach((button) =>
         button.addEventListener('click', () => {
           syncToRadios();
-          if (audio.paused) play();
+          // After an error some browsers still report the audio as playing.
+          if (audio.paused || audio.error) play();
           else audio.pause();
         }),
       );
@@ -641,21 +674,33 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
           'play',
           ifActive(() => {
             barDismissed = false;
-            showError(false);
+            showNotice();
+            lastTime = -1;
+            watchProgress();
             claimSession();
             setPlaying(true);
             document.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: { source: this } }));
+            tabs?.postMessage(null);
           }),
         );
         element.addEventListener(
           'pause',
-          ifActive(() => setPlaying(false)),
+          ifActive(() => {
+            if (!audio.error) showNotice();
+            setPlaying(false);
+          }),
         );
         element.addEventListener(
           'ended',
           ifActive(() => setPlaying(false)),
         );
-        element.addEventListener('timeupdate', ifActive(render));
+        element.addEventListener(
+          'timeupdate',
+          ifActive(() => {
+            render();
+            watchProgress();
+          }),
+        );
         element.addEventListener('loadedmetadata', ifActive(render));
         for (const type of ['loadedmetadata', 'seeked', 'ratechange']) {
           element.addEventListener(type, ifActive(syncPosition));
@@ -663,14 +708,14 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         element.addEventListener(
           'error',
           ifActive(() => {
-            showError(true);
+            showNotice('failed');
             setPlaying(false);
           }),
         );
       });
 
       document.addEventListener(PLAY_EVENT, (event) => {
-        if ((event as CustomEvent<{ source: Element }>).detail.source !== this) audio.pause();
+        if ((event as CustomEvent<{ source: Element | null }>).detail.source !== this) audio.pause();
       });
 
       render();
