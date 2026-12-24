@@ -561,6 +561,11 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
             },
           ],
         ];
+        // Android 13+ gives its media controls only previous/next slots and ignores the seek actions, so there those two
+        // skip instead. Elsewhere they stay unset: iOS would swap its own ±10 buttons for them.
+        if (/Android/i.test(navigator.userAgent)) {
+          handlers.push(['previoustrack', () => skip(-SKIP_SECONDS)], ['nexttrack', () => skip(SKIP_SECONDS)]);
+        }
         for (const [action, handler] of handlers) {
           try {
             session.setActionHandler(action, handler);
