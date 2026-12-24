@@ -109,12 +109,12 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         </fieldset>
       )}
       {isHero ? (
-        <div class="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 sm:gap-x-6">
+        <div class="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 max-[22.49rem]:gap-x-2 sm:gap-x-6">
           <button
             type="button"
             data-play
             aria-label={`Putar ${first.spoken}: ${title}`}
-            class="chamfer inline-flex min-h-14 items-center gap-3 bg-surya-400 py-2 pr-6 pl-2 font-semibold text-malam-950 transition-[background-color,transform] duration-200 hover:bg-surya-300 focus-visible:outline-malam-950 active:scale-[0.98]"
+            class="chamfer inline-flex min-h-14 items-center gap-3 bg-surya-400 py-2 pr-6 pl-2 max-[22.49rem]:gap-2 max-[22.49rem]:pr-4 font-semibold text-malam-950 transition-[background-color,transform] duration-200 hover:bg-surya-300 focus-visible:outline-malam-950 active:scale-[0.98]"
           >
             <span class="grid size-10 place-items-center bg-malam-950 p-2.5 text-surya-400">
               <PlayIcon />
@@ -225,13 +225,16 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
           </button>
           <div class="min-w-0 flex-1">
             <p class="truncate text-sm font-semibold text-tulang-50">{title}</p>
-            <p class="readout whitespace-nowrap text-tulang-400">
+            <p class="bar-time readout whitespace-nowrap text-tulang-400">
               <span data-current class="text-tulang-50">
                 0:00
               </span>
               <span aria-hidden="true">/</span>
               <span class="sr-only">dari</span>
               <span data-total>{clock(first.seconds)}</span>
+            </p>
+            <p data-error hidden role="status" class="truncate text-xs text-tacet-400">
+              Audio gagal dimuat.
             </p>
           </div>
           <button
@@ -355,6 +358,11 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
     padding: 1px 6px;
   }
 
+  /* The error takes the clock's line, so the bar keeps its height. */
+  eos-audio[data-failed] .bar-time {
+    display: none;
+  }
+
   .player-bar-progress {
     transform: scaleX(var(--progress));
     transform-origin: left;
@@ -434,7 +442,7 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
       const currents = [...this.querySelectorAll<HTMLElement>('[data-current]')];
       const totals = [...this.querySelectorAll<HTMLElement>('[data-total]')];
       const bar = this.querySelector<HTMLElement>('[data-bar]');
-      const error = this.querySelector<HTMLElement>('[data-error]');
+      const errors = [...this.querySelectorAll<HTMLElement>('[data-error]')];
       const speed = this.querySelector<HTMLButtonElement>('[data-speed]');
       const radios = [...this.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
 
@@ -448,10 +456,17 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
       let uiInView = true;
       let barDismissed = false;
 
+      const showError = (failed: boolean) => {
+        errors.forEach((element) => (element.hidden = !failed));
+        this.toggleAttribute('data-failed', failed);
+      };
+
       // The bar shows only while a started audio's own controls are off screen.
       const syncBar = () => {
-        if (!bar) return;
-        const started = !audio.paused || (audio.currentTime > 0 && !audio.ended);
+        // Browsers without the popover API keep the hero's controls only; the bar stays display: none.
+        if (!bar || !('togglePopover' in bar)) return;
+        // A failed audio keeps the bar too, so the error is seen where the reader is.
+        const started = audio.error !== null || !audio.paused || (audio.currentTime > 0 && !audio.ended);
         const open = started && !uiInView && !barDismissed;
         if (open !== bar.matches(':popover-open')) bar.togglePopover(open);
       };
@@ -486,6 +501,12 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
       };
 
       const play = () => {
+        // A failed element stays failed until it loads again; retry from where it stopped.
+        if (audio.error) {
+          const position = audio.currentTime;
+          audio.load();
+          audio.currentTime = position;
+        }
         audio.play().catch(() => setPlaying(false));
       };
 
@@ -542,7 +563,7 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         if (next === audio) return;
         audio.pause();
         audio = next;
-        if (error) error.hidden = true;
+        showError(false);
         render();
         setPlaying(false);
       };
@@ -620,6 +641,7 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
           'play',
           ifActive(() => {
             barDismissed = false;
+            showError(false);
             claimSession();
             setPlaying(true);
             document.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: { source: this } }));
@@ -641,8 +663,8 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         element.addEventListener(
           'error',
           ifActive(() => {
+            showError(true);
             setPlaying(false);
-            if (error) error.hidden = false;
           }),
         );
       });
