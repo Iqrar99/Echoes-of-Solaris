@@ -24,3 +24,11 @@ export const PLAYBACK_RATES = [1, 1.25, 1.5, 2] as const;
 export function rateLabel(rate: number): string {
   return `${String(rate).replace('.', ',')}×`;
 }
+
+/** Step of the skip buttons and the system's skip controls. */
+export const SKIP_SECONDS = 10;
+
+/** Position after skipping `seconds` (negative goes back), kept inside the audio. */
+export function skipTarget(current: number, duration: number, seconds: number): number {
+  return Math.min(duration, Math.max(0, current + seconds));
+}

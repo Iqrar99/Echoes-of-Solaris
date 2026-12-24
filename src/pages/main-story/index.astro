@@ -277,6 +277,7 @@ const continueTargets = Object.fromEntries(
                       chapter.hasImages ? 'min-h-24 items-center sm:min-h-28' : 'min-h-11',
                     ]}
                   >
+                    {/* Cropped from above the middle: the in-game pictures keep their subject in the upper half. */}
                     {act.image && (
                       <Image
                         src={act.image}
@@ -284,7 +285,7 @@ const continueTargets = Object.fromEntries(
                         widths={[256, 384, 512]}
                         sizes="(width >= 64rem) 408px, (width >= 40rem) 58vw, 52vw"
                         loading="lazy"
-                        class="act-image absolute inset-y-0 right-0 h-full w-[52%] object-cover object-[50%_42%] group-hover:brightness-125 sm:w-[58%]"
+                        class="act-image absolute inset-y-0 right-0 h-full w-[52%] object-cover object-[50%_20%] group-hover:brightness-125 sm:w-[58%]"
                       />
                     )}
                     <span
