@@ -840,6 +840,12 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
           'timeupdate',
           ifActive(() => {
             if (jumpedToEnd()) return;
+            // Chrome can fall back to 0 without a seek when paused on a dead connection: keep the place.
+            if (audio.paused && audio.currentTime === 0 && lastHeard > 0) {
+              pending.set(audio, lastHeard);
+              render();
+              return;
+            }
             lastHeard = audio.currentTime;
             watchProgress();
             if (!audio.paused && Math.abs(audio.currentTime - savedAt) >= 5) savePosition();
