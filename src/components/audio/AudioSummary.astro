@@ -75,6 +75,7 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
           data-mode={track.mode}
           data-spoken={track.spoken}
           data-length={clock(track.seconds)}
+          data-seconds={track.seconds}
           aria-label={`${track.spoken.charAt(0).toUpperCase()}${track.spoken.slice(1)}: ${title}`}
         />
       </div>
@@ -398,6 +399,7 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
     skipTarget,
   } from '@/lib/audio-mode';
   import { formatClock } from '@/lib/content/feed';
+  import { AUDIO_POSITION_KEY, parseAudioPositions, withAudioPosition } from '@/lib/progress/audio-position';
 
   /** Fired on `document` when any summary starts, so only one plays at a time. */
   const PLAY_EVENT = 'eos:audio-play';
@@ -411,6 +413,12 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
   /** A wait for data shorter than this is not worth a message. */
   const WAITING_DELAY = 2000;
 
+  /** Seconds before each automatic retry of an audio whose connection broke; after the last one the listener retries. */
+  const RETRY_DELAYS = [1, 3, 6, 12, 20, 30];
+
+  /** How long to wait for a device that is offline to come back before giving up. */
+  const OFFLINE_LIMIT = 5 * 60 * 1000;
+
   /** Controls of the player the system's media controls act on: the last one started. */
   let sessionOwner: Element | undefined;
 
@@ -421,6 +429,16 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
       return null;
     }
   };
+
+  const readPositions = () => {
+    try {
+      return parseAudioPositions(localStorage.getItem(AUDIO_POSITION_KEY));
+    } catch {
+      return {};
+    }
+  };
+
+  const pathOf = (element: HTMLAudioElement) => new URL(element.src).pathname;
 
   class EosAudio extends HTMLElement {
     connectedCallback() {
@@ -448,7 +466,35 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
       let audio = audios.find((element) => element.dataset.mode === startMode) ?? audios[0]!;
       let rate = 0;
       let uiInView = true;
-      let barDismissed = false;
+      // Until the first play: a remembered position alone must not open the bar.
+      let barDismissed = true;
+
+      // Where an audio should start once its length is known: remembered from an earlier visit, or lost to a reload of
+      // the element after an error.
+      const pending = new Map<HTMLAudioElement, number>();
+      const stored = readPositions();
+      audios.forEach((element) => {
+        const seconds = stored[pathOf(element)];
+        if (seconds !== undefined) pending.set(element, seconds);
+      });
+      const position = () => pending.get(audio) ?? audio.currentTime;
+
+      let savedAt = -1;
+      const savePosition = () => {
+        if (pending.has(audio) || audio.error || !Number.isFinite(audio.duration)) return;
+        savedAt = audio.currentTime;
+        try {
+          const next = withAudioPosition(readPositions(), pathOf(audio), audio.currentTime, audio.duration);
+          localStorage.setItem(AUDIO_POSITION_KEY, JSON.stringify(next));
+        } catch {
+          // Storage blocked: the position lasts for this page only.
+        }
+      };
+
+      // Reconnecting: whether the listener wants sound, and how many retries in a row brought none.
+      let wantsPlay = false;
+      let retries = 0;
+      let retryTimer = 0;
 
       // One line reports trouble: audio still waiting for data (slow or lost connection), or failed.
       let waitingTimer = 0;
@@ -464,9 +510,17 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
 
       // Watches the clock itself: `waiting` events are not reliable across browsers.
       let lastTime = -1;
+
+      // Firefox can jump to the end when the connection breaks, before it reports the error. The last place really
+      // heard (or sought) tells that apart from an audio that played to its end.
+      let lastHeard = 0;
+      const jumpedToEnd = () =>
+        lastHeard > 0 && audio.currentTime >= audio.duration - 1 && audio.currentTime - lastHeard > 3;
+
       const watchProgress = () => {
         if (audio.paused || audio.error || audio.currentTime === lastTime) return;
         lastTime = audio.currentTime;
+        retries = 0;
         showNotice();
         waitingTimer = window.setTimeout(() => {
           if (!audio.paused && !audio.error) showNotice('waiting');
@@ -478,29 +532,32 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         // Browsers without the popover API keep the hero's controls only; the bar stays display: none.
         if (!bar || !('togglePopover' in bar)) return;
         // A failed audio keeps the bar too, so the error is seen where the reader is.
-        const started = audio.error !== null || !audio.paused || (audio.currentTime > 0 && !audio.ended);
+        const started = audio.error !== null || !audio.paused || (position() > 0 && !audio.ended);
         const open = started && !uiInView && !barDismissed;
         if (open !== bar.matches(':popover-open')) bar.togglePopover(open);
       };
 
       const render = () => {
         const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
-        const ratio = duration > 0 ? audio.currentTime / duration : 0;
+        const seconds = position();
+        // The length from the frontmatter places a remembered position before the audio itself has loaded.
+        const span = duration || Number(audio.dataset.seconds ?? 0);
+        const ratio = span > 0 ? Math.min(1, seconds / span) : 0;
         this.style.setProperty('--progress', `${(ratio * 100).toFixed(2)}%`);
         const length = duration > 0 ? formatClock(duration) : (audio.dataset.length ?? '--:--');
-        currents.forEach((element) => (element.textContent = formatClock(audio.currentTime)));
+        currents.forEach((element) => (element.textContent = formatClock(seconds)));
         totals.forEach((element) => (element.textContent = length));
         skips.forEach((element) => (element.disabled = duration === 0));
         if (seek) {
           seek.disabled = duration === 0;
           seek.value = String(ratio * 100);
-          seek.setAttribute('aria-valuetext', `${formatClock(audio.currentTime)} dari ${formatClock(duration)}`);
+          seek.setAttribute('aria-valuetext', `${formatClock(seconds)} dari ${formatClock(span)}`);
         }
       };
 
       const setPlaying = (playing: boolean) => {
         // Paused mid-way reads "Lanjutkan"; "Dengarkan" is only for the start (or after it ended).
-        const resumable = !playing && audio.currentTime > 0 && !audio.ended;
+        const resumable = !playing && position() > 0 && !audio.ended;
         const action = playing ? 'Jeda' : resumable ? 'Lanjutkan' : 'Putar';
         this.dataset.state = playing ? 'playing' : 'paused';
         const label = `${action} ${audio.dataset.spoken ?? 'ringkasan audio'}: ${title}`;
@@ -513,14 +570,71 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
       };
 
       const play = () => {
-        // A failed element stays failed until it loads again; retry from where it stopped.
+        window.clearTimeout(retryTimer);
+        wantsPlay = true;
+        // A failed element stays failed until it loads again; it then picks up where it stopped.
         if (audio.error) {
-          const position = audio.currentTime;
+          const seconds = position();
           audio.load();
-          audio.currentTime = position;
+          pending.set(audio, seconds);
         }
-        audio.play().catch(() => setPlaying(false));
+        // A failed load reports itself through `error`; anything else (autoplay refused) just leaves it paused.
+        audio.play().catch(() => {
+          if (audio.paused && !audio.error && retries === 0) setPlaying(false);
+        });
       };
+
+      const pause = () => {
+        window.clearTimeout(retryTimer);
+        wantsPlay = false;
+        retries = 0;
+        audio.pause();
+        if (audio.error) showNotice('failed');
+        setPlaying(false);
+      };
+
+      const giveUp = () => {
+        wantsPlay = false;
+        retries = 0;
+        showNotice('failed');
+        setPlaying(false);
+      };
+
+      // An audio that had been loading fine lost its connection: keep trying for a while. One that never loaded (a
+      // missing file) fails at once.
+      const loadedOnce = new WeakSet<HTMLAudioElement>();
+      const handleError = () => {
+        window.clearTimeout(retryTimer);
+        if (loadedOnce.has(audio) && !pending.has(audio)) {
+          pending.set(audio, jumpedToEnd() ? lastHeard : audio.currentTime);
+          render();
+        }
+        const delay = RETRY_DELAYS[retries];
+        if (!wantsPlay || !loadedOnce.has(audio) || delay === undefined) {
+          giveUp();
+          return;
+        }
+        showNotice('waiting');
+        syncBar();
+        if (navigator.onLine) {
+          retries += 1;
+          retryTimer = window.setTimeout(play, delay * 1000);
+        } else {
+          // The `online` event below resumes it.
+          retryTimer = window.setTimeout(giveUp, OFFLINE_LIMIT);
+        }
+      };
+
+      window.addEventListener('online', () => {
+        // Failed, or stuck on a connection that died with the old network: start a fresh one right away.
+        if (!wantsPlay || (!audio.error && this.dataset.notice !== 'waiting')) return;
+        if (!audio.error) {
+          const seconds = position();
+          audio.load();
+          pending.set(audio, seconds);
+        }
+        play();
+      });
 
       const skip = (seconds: number) => {
         if (Number.isFinite(audio.duration)) {
@@ -551,7 +665,7 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         });
         const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
           ['play', play],
-          ['pause', () => audio.pause()],
+          ['pause', pause],
           ['seekbackward', (details) => skip(-(details.seekOffset ?? SKIP_SECONDS))],
           ['seekforward', (details) => skip(details.seekOffset ?? SKIP_SECONDS)],
           [
@@ -578,8 +692,11 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
 
       const select = (next: HTMLAudioElement) => {
         if (next === audio) return;
-        audio.pause();
+        pause();
         audio = next;
+        savedAt = -1;
+        lastTime = -1;
+        lastHeard = 0;
         showNotice();
         render();
         setPlaying(false);
@@ -611,9 +728,9 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
       buttons.forEach((button) =>
         button.addEventListener('click', () => {
           syncToRadios();
-          // After an error some browsers still report the audio as playing.
-          if (audio.paused || audio.error) play();
-          else audio.pause();
+          // While it reconnects, the button still offers to stop it.
+          if (this.dataset.state === 'playing') pause();
+          else play();
         }),
       );
 
@@ -631,7 +748,7 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
       if (bar) {
         this.querySelector('[data-bar-close]')?.addEventListener('click', () => {
           barDismissed = true;
-          audio.pause();
+          pause();
           syncBar();
         });
         new IntersectionObserver((entries) => {
@@ -664,13 +781,29 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         const ifActive = (handler: () => void) => () => {
           if (element === audio) handler();
         };
+        // The length is known: jump to where this audio should start. Not every WebKit build sends `loadedmetadata`, so
+        // the later events check too.
+        const handleLoaded = () => {
+          if (element.error || !Number.isFinite(element.duration) || element.duration === 0) return;
+          loadedOnce.add(element);
+          const seconds = pending.get(element);
+          pending.delete(element);
+          if (seconds !== undefined && seconds < element.duration) element.currentTime = seconds;
+          if (element === audio) render();
+        };
+        for (const type of ['loadedmetadata', 'durationchange', 'canplay', 'timeupdate'])
+          element.addEventListener(type, handleLoaded);
         element.addEventListener(
           'play',
           ifActive(() => {
             barDismissed = false;
-            showNotice();
-            lastTime = -1;
-            watchProgress();
+            wantsPlay = true;
+            // A retry keeps its notice until the clock really moves.
+            if (retries === 0) {
+              showNotice();
+              lastTime = -1;
+              watchProgress();
+            }
             claimSession();
             setPlaying(true);
             document.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: { source: this } }));
@@ -680,37 +813,61 @@ const clock = (value: number | undefined) => (value === undefined ? '--:--' : fo
         element.addEventListener(
           'pause',
           ifActive(() => {
-            if (!audio.error) showNotice();
+            // Reloading to reconnect also pauses in some browsers; only a real pause ends the wish to play.
+            if (audio.error || pending.has(audio) || jumpedToEnd()) return;
+            wantsPlay = false;
+            savePosition();
+            showNotice();
             setPlaying(false);
           }),
         );
         element.addEventListener(
           'ended',
-          ifActive(() => setPlaying(false)),
+          ifActive(() => {
+            const finish = () => {
+              if (audio.error || !audio.ended) return;
+              wantsPlay = false;
+              savePosition();
+              showNotice();
+              setPlaying(false);
+            };
+            // Give the error behind a false end a moment to arrive.
+            if (jumpedToEnd()) window.setTimeout(finish, 500);
+            else finish();
+          }),
         );
         element.addEventListener(
           'timeupdate',
           ifActive(() => {
-            render();
+            if (jumpedToEnd()) return;
+            // Chrome can fall back to 0 without a seek when paused on a dead connection: keep the place.
+            if (audio.paused && audio.currentTime === 0 && lastHeard > 0) {
+              pending.set(audio, lastHeard);
+              render();
+              return;
+            }
+            lastHeard = audio.currentTime;
             watchProgress();
+            if (!audio.paused && Math.abs(audio.currentTime - savedAt) >= 5) savePosition();
           }),
         );
-        element.addEventListener('loadedmetadata', ifActive(render));
         for (const type of ['loadedmetadata', 'seeked', 'ratechange']) {
           element.addEventListener(type, ifActive(syncPosition));
         }
         element.addEventListener(
-          'error',
+          'seeking',
           ifActive(() => {
-            showNotice('failed');
-            setPlaying(false);
+            if (!audio.error) lastHeard = audio.currentTime;
           }),
         );
+        element.addEventListener('error', ifActive(handleError));
       });
 
       document.addEventListener(PLAY_EVENT, (event) => {
-        if ((event as CustomEvent<{ source: Element | null }>).detail.source !== this) audio.pause();
+        if ((event as CustomEvent<{ source: Element | null }>).detail.source !== this && wantsPlay) pause();
       });
+
+      window.addEventListener('pagehide', savePosition);
 
       render();
       setPlaying(false);
